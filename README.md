@@ -160,3 +160,12 @@ Example device payload:
 ```
 
 The sensor's actual hardware, calibration and analytical method determine whether its N/P/K values are chemically accurate. Some low-cost RS485 NPK probes derive N/P/K from electrical conductivity rather than independently measuring each nutrient; do not use such readings as laboratory-grade values. See the sensor caveat and methodology notes in the vendor/device documentation. The API does not silently convert units or interpret nutrient sufficiency.
+
+
+## AKEBO Soil Sensor Administration
+
+The protected administration page is available at `/admin/soil-sensors`. Configure the server-side environment variable `AKEBO_ADMIN_EMAILS` as a comma-separated list of exact administrator email addresses. Only authenticated accounts whose email matches this allowlist can access the page and its API. Do not expose this variable through a `NEXT_PUBLIC_` variable.
+
+Administrators can inspect registered devices, owning farmer and field, last contact, reading count and latest measurements, and disable/reactivate device credentials. Disabled devices are rejected by the ingestion endpoint. The one-time device token is never returned by the admin listing API because only its hash is stored.
+
+Farm owners continue to provision devices from their field's Soil Intelligence panel. Device registration token is shown once and must be saved securely. Add the same admin allowlist value to the Vercel Production environment and redeploy before using this page.
