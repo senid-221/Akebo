@@ -90,3 +90,8 @@ Apply the new migration to the production Neon database before using alerts:
 ```bash
 npm run db:deploy
 ```
+
+
+## National crop monitoring map and verified trends
+
+The national agriculture intelligence API now includes a 365-day observation window, verified-only district counts, a 12-month verified trend, and active advisory totals. District marker positions use published district-centre coordinates from the [Open Admin Data Rwanda administrative divisions dataset](https://github.com/open-admin-data/rwanda-administrative-divisions), licensed CC BY 4.0. These are centre points, not district boundary polygons and not farm locations. Verified counts are hidden below the minimum group size of three. Submitted observations and reviewer-verified observations are kept separate.
