@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       temperature: value.temperature ?? null, temperatureUnit: value.temperatureUnit ?? null,
       ec: value.ec ?? null, ecUnit: value.ecUnit ?? null,
       calibrationStatus: value.calibrationStatus ?? null, measurementMethod: value.measurementMethod ?? null,
-      rawPayload: value,
+      rawPayload: JSON.parse(JSON.stringify(value)),
     } });
     await tx.soilSensorDevice.update({ where: { id: device.id }, data: { lastSeenAt: new Date() } });
     return saved;
