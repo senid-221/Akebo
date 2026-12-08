@@ -2,45 +2,53 @@
 
 **AI-powered agriculture intelligence and farm management for Rwanda.**
 
-AKEBO brings agricultural knowledge, farm records, climate information, and AI tools together in one workspace. The agaseke-inspired icon represents a basket of knowledge and useful tools.
+AKEBO is being built as a practical farm workspace for Rwanda, combining farm records, crop planning, safe AI agriculture guidance, and production tracking. The agaseke-inspired mark represents a basket of knowledge and useful tools.
 
-## MVP direction
+## Implemented in the repository
 
-- Farm and field records
-- AI Agriculture Advisor API (OpenAI Responses API; server-side key only)
-- Agriculture advisor (Kinyarwanda and English)
-- Crop health photo assessment (with uncertainty and safe guidance)
-- Farm task calendar and season planning
-- Weather and soil-data integrations, starting with official/authorized sources
-- Harvest, input-cost, and sales records
+- Email/password registration and login with persistent PostgreSQL users.
+- Server-side session cookies; session tokens are stored hashed in the database.
+- Password hashing with scrypt and login/registration rate limits.
+- Authenticated farm and field records, scoped to the signed-in owner.
+- Crop-cycle records for fields.
+- Farm task planner: create tasks, set due dates, and update task status.
+- Expense records in RWF, categorized and attached to a field.
+- Harvest records: crop, quantity in kg, optional sales amount in RWF.
+- Farm workspace UI for fields, crops, tasks, expenses, and harvest records.
+- AI Agriculture Advisor through the OpenAI Responses API, with Kinyarwanda/English answers and optional saved-farm context.
+- AI Crop Doctor photo triage using uploaded JPEG, PNG, or WebP images.
+- Health endpoint and GitHub Actions CI workflow.
 
-## Stack
+## Current limitations / not yet verified
+
+- This repository review confirms code exists; it does **not** prove that production deployment, database migrations, or live API credentials are configured.
+- Run `npm run db:deploy` against the intended PostgreSQL database before using the new tables in production.
+- Configure `DATABASE_URL`, `OPENAI_API_KEY`, and optionally `OPENAI_MODEL` in the deployment environment. Keep secrets server-side.
+- Weather forecasts, official soil data, market prices, government/agriculture data, and external source citations are not yet integrated as live verified services.
+- The task planner is not yet a full calendar/season planner.
+- Expense and harvest totals are basic record summaries; a complete profit/loss report, inventory, sales orders, and payment workflow are not yet implemented.
+- Email verification, password reset/recovery, account administration, and production monitoring still need implementation.
+- AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
+
+## Technology
 
 - Next.js App Router + TypeScript
 - PostgreSQL (Neon-compatible)
 - Prisma ORM
-- AI provider integration through server-side API routes
+- OpenAI Responses API via server-side routes
 
 ## Local development
 
 1. Install Node.js 20.9+ and npm.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and configure the database and AI provider.
-4. Run `npm run db:deploy` to apply the checked-in migration.
+4. Run `npm run db:deploy` to apply checked-in migrations.
 5. Run `npm run dev`.
 
-## Environment and security
+## Safety and data
 
-See `.env.example`. Never expose database URLs or AI keys through `NEXT_PUBLIC_` variables.
+Agricultural guidance should be localized and evidence-based. AKEBO should communicate uncertainty and avoid prescribing pesticide or fertilizer dosages without reliable crop-, soil-, and location-specific sources. Official Rwanda sources to evaluate include [RwaSIS](https://rwasis.rab.gov.rw/) and [Meteo Rwanda](https://www.meteorwanda.gov.rw/services/climate-services-for-agriculture); API access and permission must be confirmed before integration.
 
-The farm API is currently protected by a server-only bootstrap bearer key (`AKEBO_API_SECRET`) because per-user authentication has not yet been implemented. Do not expose that key in a browser bundle. Replace this gate with authenticated user sessions and ownership checks before enabling user-facing farm management or production deployment.
+## Verification
 
-## Data and safety
-
-Agricultural advice must be localized and evidence-based. AKEBO should show uncertainty, distinguish AI suggestions from verified agronomist advice, and avoid prescribing pesticide or fertilizer dosages without reliable crop-, soil-, and location-specific sources.
-
-Official Rwanda sources to evaluate for integrations include [RwaSIS](https://rwasis.rab.gov.rw/) for soil and crop guidance and [Meteo Rwanda](https://www.meteorwanda.gov.rw/services/climate-services-for-agriculture) for agricultural climate services. API access, licensing, and integration permissions must be confirmed before production use.
-
-## Current status
-
-This repository currently contains the first application scaffold, dashboard UI, Prisma data model, initial SQL migration, health endpoint, and protected farm/field API routes. Database provisioning, AI frontend wiring, real weather/soil integrations, email verification, password recovery, rate limiting, and production deployment verification remain to be completed. The auth and farm API build must pass CI before deployment. The dashboard intentionally shows empty states rather than fabricated farm data.
+GitHub Actions currently runs Prisma client generation, ESLint, and a Next.js production build on pushes and pull requests to `main`. Check the latest run in the [Actions tab](https://github.com/senid-221/Akebo/actions) before treating a commit as verified. CI does not deploy the app or apply production database migrations.
