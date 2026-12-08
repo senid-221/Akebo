@@ -9,14 +9,12 @@ type Farm={id:string;name:string};
 type Field={id:string;name:string;farmId:string;farmName:string;areaHectare:number|null};
 type Harvest={id:string;crop:string;quantityKg:string|number;saleAmountRwf:string|number|null;harvestDate:string;yieldKgPerHectare:number|null;field:{id:string;name:string;areaHectare:number|null}};
 type Expense={amountRwf:string|number;farmId:string};
-type Summary={quantityKg:string;salesRwf:string;count:number};
 const money=(v:number|string)=>new Intl.NumberFormat("en-RW",{maximumFractionDigits:0}).format(Number(v||0));
 const kg=(v:number|string)=>new Intl.NumberFormat("en",{maximumFractionDigits:1}).format(Number(v||0));
 const dateText=(v:string)=>new Date(v).toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"});
 function HarvestContent(){
  const [farms,setFarms]=useState<Farm[]>([]),[farmId,setFarmId]=useState("");
  const [fields,setFields]=useState<Field[]>([]),[harvests,setHarvests]=useState<Harvest[]>([]),[expenses,setExpenses]=useState<Expense[]>([]);
- const [summary,setSummary]=useState<Summary>({quantityKg:"0",salesRwf:"0",count:0});
  const [crop,setCrop]=useState(""),[fieldId,setFieldId]=useState(""),[quantity,setQuantity]=useState(""),[sale,setSale]=useState(""),[harvestDate,setHarvestDate]=useState(new Date().toISOString().slice(0,10));
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[showForm,setShowForm]=useState(false),[error,setError]=useState("");
  async function load(){
@@ -31,7 +29,6 @@ function HarvestContent(){
    ]);
    const allHarvests=harvestGroups.flatMap(x=>x.harvests as Harvest[]);
    setFields(fieldGroups.flat());setHarvests(allHarvests);setExpenses(expenseGroups.flat());
-   setSummary({quantityKg:harvestGroups.reduce((s,x)=>s+Number(x.summary.quantityKg||0),0).toString(),salesRwf:harvestGroups.reduce((s,x)=>s+Number(x.summary.salesRwf||0),0).toString(),count:harvestGroups.reduce((s,x)=>s+Number(x.summary.count||0),0)});
    if(!farmId&&saved.length)setFarmId(saved[0].id);
   }catch(e){setError(e instanceof Error?e.message:"Could not load harvest records.");}
   finally{setLoading(false);}
