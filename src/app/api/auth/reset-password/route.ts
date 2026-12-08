@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Use a valid reset link and a password of at least 10 characters." }, { status: 400 });
   try {
-    const limit = await enforceAuthRateLimit(request, "reset-token", "password-reset-complete");
+    const limit = await enforceAuthRateLimit(request, parsed.data.token, "password-reset-complete");
     if (!limit.allowed) return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
     const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");
     const record = await prisma.passwordResetToken.findUnique({ where: { tokenHash } });
