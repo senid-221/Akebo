@@ -77,6 +77,7 @@ model Field {
   cropCycles  CropCycle[]
   tasks       FarmTask[]
   expenses    FarmExpense[]
+  inputs      FarmInput[]
   harvests    Harvest[]
   soilTests   SoilTestRecord[]
   soilSensorDevices SoilSensorDevice[]
