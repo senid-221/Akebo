@@ -5,7 +5,7 @@ import { AgasekeMark } from "@/components/agaseke-mark";
 import { AIWorkspace } from "@/components/ai-workspace";
 
 type User = { id: string; name: string; email: string };
-type Farm = { id: string; name: string; district: string | null; sector: string | null; areaHectare: number | null; _count?: { fields: number } };
+type Farm = { id: string; name: string; district: string | null; sector: string | null; areaHectare: number | null; _count?: { fields: number } };\ntype Field = { id: string; name: string; areaHectare: number | null; soilType: string | null; cropCycles: { id: string; crop: string; variety: string | null; status: string; plantingDate: string | null; expectedHarvestDate: string | null }[] };
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -60,7 +60,7 @@ function FarmWorkspace() {
   const [district, setDistrict] = useState("");
   const [area, setArea] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [selectedFarm, setSelectedFarm] = useState<Farm | null>(null);\n  const [fields, setFields] = useState<Field[]>([]);\n  const [fieldsLoading, setFieldsLoading] = useState(false);\n  const [fieldName, setFieldName] = useState("");\n  const [fieldArea, setFieldArea] = useState("");\n  const [cropNames, setCropNames] = useState<Record<string, string>>({});\n  const [fieldError, setFieldError] = useState("");\n  const [fieldSaving, setFieldSaving] = useState(false);
 
   async function loadFarms() {
     const response = await fetch("/api/farms", { cache: "no-store" });
@@ -70,6 +70,44 @@ function FarmWorkspace() {
   }
 
   useEffect(() => { loadFarms().catch(err => setError(err.message)).finally(() => setLoading(false)); }, []);
+
+  async function manageFarm(farm: Farm) {
+    setSelectedFarm(farm); setFieldError(""); setFieldsLoading(true);
+    try {
+      const response = await fetch(`/api/farms/${farm.id}/fields`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load fields.");
+      setFields(data.fields ?? []);
+    } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not load fields."); }
+    finally { setFieldsLoading(false); }
+  }
+
+  async function createField(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!selectedFarm) return;
+    setFieldError(""); setFieldSaving(true);
+    try {
+      const response = await fetch(`/api/farms/${selectedFarm.id}/fields`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: fieldName, areaHectare: fieldArea ? Number(fieldArea) : null }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save field.");
+      setFields(current => [data.field, ...current]); setFieldName(""); setFieldArea("");
+      setFarms(current => current.map(f => f.id === selectedFarm.id ? { ...f, _count: { fields: (f._count?.fields ?? 0) + 1 } } : f));
+    } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not save field."); }
+    finally { setFieldSaving(false); }
+  }
+
+  async function createCrop(event: FormEvent<HTMLFormElement>, field: Field) {
+    event.preventDefault(); if (!selectedFarm) return;
+    const crop = (cropNames[field.id] ?? "").trim(); if (!crop) return;
+    setFieldError(""); setFieldSaving(true);
+    try {
+      const response = await fetch(`/api/farms/${selectedFarm.id}/fields/${field.id}/crop-cycles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ crop, status: "ACTIVE" }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save crop.");
+      setFields(current => current.map(item => item.id === field.id ? { ...item, cropCycles: [data.cropCycle, ...(item.cropCycles ?? [])] } : item));
+      setCropNames(current => ({ ...current, [field.id]: "" }));
+    } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not save crop."); }
+    finally { setFieldSaving(false); }
+  }
 
   async function createFarm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setSaving(true);
@@ -82,5 +120,5 @@ function FarmWorkspace() {
     finally { setSaving(false); }
   }
 
-  return <section className="farm-workspace" id="farm-workspace"><div className="farm-workspace-head"><div><div className="auth-eyebrow">YOUR AGRICULTURE RECORDS</div><h2>My farms</h2><p>Saved in your account. Only you can access your farm records.</p></div><button className="auth-submit compact" onClick={() => setShowForm(v => !v)}>{showForm ? "Cancel" : "+ Add farm"}</button></div>{showForm && <form className="farm-form" onSubmit={createFarm}><label>Farm name<input value={name} onChange={e => setName(e.target.value)} required minLength={2} maxLength={120} placeholder="e.g. Umurima wanjye"/></label><label>District<input value={district} onChange={e => setDistrict(e.target.value)} maxLength={100} placeholder="District"/></label><label>Area (hectares)<input type="number" min="0.01" max="100000" step="0.01" value={area} onChange={e => setArea(e.target.value)} placeholder="Optional"/></label><button className="auth-submit compact" disabled={saving}>{saving ? "Saving…" : "Save farm"}</button></form>}{error && <p className="auth-error">{error}</p>}{loading ? <p className="auth-muted">Loading your farms…</p> : farms.length ? <div className="farm-list">{farms.map(farm => <div className="farm-list-item" key={farm.id}><div className="farm-list-icon">♧</div><div><strong>{farm.name}</strong><small>{[farm.district, farm.sector].filter(Boolean).join(" · ") || "Location not added"}{farm.areaHectare ? ` · ${farm.areaHectare} ha` : ""}</small></div><span>{farm._count?.fields ?? 0} fields</span></div>)}</div> : <div className="farm-empty">No farms saved yet. Add your first farm to begin recording crops and farm activities.</div>}</section>;
+  return <section className="farm-workspace" id="farm-workspace"><div className="farm-workspace-head"><div><div className="auth-eyebrow">YOUR AGRICULTURE RECORDS</div><h2>My farms</h2><p>Saved in your account. Only you can access your farm records.</p></div><button className="auth-submit compact" onClick={() => setShowForm(v => !v)}>{showForm ? "Cancel" : "+ Add farm"}</button></div>{showForm && <form className="farm-form" onSubmit={createFarm}><label>Farm name<input value={name} onChange={e => setName(e.target.value)} required minLength={2} maxLength={120} placeholder="e.g. Umurima wanjye"/></label><label>District<input value={district} onChange={e => setDistrict(e.target.value)} maxLength={100} placeholder="District"/></label><label>Area (hectares)<input type="number" min="0.01" max="100000" step="0.01" value={area} onChange={e => setArea(e.target.value)} placeholder="Optional"/></label><button className="auth-submit compact" disabled={saving}>{saving ? "Saving…" : "Save farm"}</button></form>}{error && <p className="auth-error">{error}</p>}{loading ? <p className="auth-muted">Loading your farms…</p> : farms.length ? <div className="farm-list">{farms.map(farm => <div className="farm-list-item" key={farm.id}><div className="farm-list-icon">♧</div><div><strong>{farm.name}</strong><small>{[farm.district, farm.sector].filter(Boolean).join(" · ") || "Location not added"}{farm.areaHectare ? ` · ${farm.areaHectare} ha` : ""}</small></div><span>{farm._count?.fields ?? 0} fields</span><button className="auth-submit compact" type="button" onClick={() => manageFarm(farm)}>Manage</button></div>)}</div> : <div className="farm-empty">No farms saved yet. Add your first farm to begin recording crops and farm activities.</div>}{selectedFarm && <div className="field-manager"><div className="farm-workspace-head"><div><h3>{selectedFarm.name} · Fields & crops</h3><p>Keep planting records connected to this farm.</p></div><button type="button" className="auth-submit compact" onClick={() => setSelectedFarm(null)}>Close</button></div><form className="farm-form" onSubmit={createField}><label>Field name<input value={fieldName} onChange={e => setFieldName(e.target.value)} required minLength={2} maxLength={120} placeholder="e.g. Field A"/></label><label>Area (ha)<input type="number" min="0.01" step="0.01" value={fieldArea} onChange={e => setFieldArea(e.target.value)} placeholder="Optional"/></label><button className="auth-submit compact" disabled={fieldSaving}>{fieldSaving ? "Saving…" : "Add field"}</button></form>{fieldError && <p className="auth-error">{fieldError}</p>}{fieldsLoading ? <p className="auth-muted">Loading fields…</p> : fields.length ? <div className="farm-list">{fields.map(field => <article className="farm-list-item field-record" key={field.id}><div><strong>{field.name}</strong><small>{field.areaHectare ? `${field.areaHectare} ha` : "Area not recorded"}{field.soilType ? ` · ${field.soilType}` : ""}</small>{field.cropCycles?.length ? <small>Crop records: {field.cropCycles.map(c => `${c.crop} · ${c.status}`).join(", ")}</small> : <small>No crop recorded yet</small>}<form className="crop-inline-form" onSubmit={event => createCrop(event, field)}><input value={cropNames[field.id] ?? ""} onChange={e => setCropNames(current => ({ ...current, [field.id]: e.target.value }))} placeholder="Crop name" minLength={2} maxLength={100} required/><button className="auth-submit compact" disabled={fieldSaving}>{fieldSaving ? "…" : "Add crop"}</button></form></div></article>)}</div> : <div className="farm-empty">No fields added to this farm yet.</div>}</div>}</section>;
 }
