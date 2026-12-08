@@ -61,6 +61,7 @@ model Farm {
   updatedAt   DateTime    @updatedAt
   fields      Field[]
   diseaseReports DiseaseReport[]
+  recommendations FarmRecommendation[]
 
   @@index([ownerId])
   @@index([district, sector])
@@ -340,4 +341,29 @@ model SoilSensorAlert {
 
   @@unique([deviceId, code])
   @@index([deviceId, status, lastSeenAt])
+}
+
+
+model FarmRecommendation {
+  id          String   @id @default(cuid())
+  farmId      String
+  farm        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  fieldId     String?
+  field       Field?   @relation(fields: [fieldId], references: [id], onDelete: SetNull)
+  key         String
+  category    String
+  priority    String   @default("MEDIUM")
+  title       String
+  rationale   String
+  nextAction  String
+  evidence    Json
+  missingData Json
+  status      String   @default("OPEN")
+  dueDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([farmId, key])
+  @@index([farmId, status, priority])
+  @@index([fieldId, createdAt])
 }

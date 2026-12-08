@@ -620,3 +620,34 @@ a{color:inherit;text-decoration:none}
 .soil-alert-history>div>b{font-size:11px;color:var(--foreground,#26382d)}
 .soil-alert-history>div>p{font-size:11px;line-height:1.5;margin:0;color:var(--muted-foreground,#718078)}
 .soil-alert-history>div>small{font-size:9px;line-height:1.5;color:var(--muted-foreground,#849087)}
+
+
+/* Evidence-led farm decision engine */
+.farm-decision{margin:14px 0;padding:14px;border:1px solid var(--line,#e6e9e4);border-radius:12px;background:var(--surface,#fff)}
+.farm-decision-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.farm-decision-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink,#24382e)}
+.farm-decision-head p,.farm-decision-muted{font-size:11px;line-height:1.5;color:var(--muted,#718078);margin:5px 0}
+.farm-decision-refresh,.farm-decision-buttons button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line,#dce2dc);border-radius:8px;padding:7px 9px;background:var(--surface,#fff);font-size:11px;cursor:pointer;color:var(--ink,#24382e)}
+.farm-decision-list{display:grid;gap:9px;margin-top:10px}
+.farm-decision-item{padding:11px;border:1px solid var(--line,#e6e9e4);border-radius:10px;background:var(--surface,#fff)}
+.farm-decision-item-top{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+.farm-decision-priority,.farm-decision-category{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#718078)}
+.farm-decision-priority{font-weight:800;padding:3px 6px;border-radius:5px;background:#edf1ed}
+.farm-decision-priority.high{background:#f8eee3;color:#8a4d1d}
+.farm-decision-priority.medium{background:#edf1ed;color:#53675b}
+.farm-decision-priority.low{background:#f1f2f0;color:#69746d}
+.farm-decision-item>strong{font-size:12px;color:var(--ink,#24382e)}
+.farm-decision-item>p,.farm-decision-action{font-size:11px;line-height:1.5;color:var(--muted,#718078);margin:6px 0}
+.farm-decision-action{color:var(--ink,#344d3e)}
+.farm-decision-item details{margin-top:7px;font-size:10px;color:var(--muted,#718078)}
+.farm-decision-item summary{cursor:pointer;font-weight:650}
+.farm-decision-item details ul{padding-left:18px;line-height:1.5}
+.farm-decision-missing{display:flex;gap:5px;align-items:flex-start;margin-top:7px;font-size:10px;color:#8a632b;line-height:1.4}
+.farm-decision-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.farm-decision-buttons button:first-child{background:#edf3ee;border-color:#d4e0d5;color:#315c3d}
+.farm-decision-buttons button.secondary{background:transparent}
+.farm-decision-buttons span{font-size:10px;color:var(--muted,#718078)}
+.farm-decision-foot{display:flex;align-items:center;gap:5px;margin-top:10px;color:var(--muted,#718078);font-size:9px}
+.farm-decision-error{font-size:11px;color:#a33d32}
+.farm-decision-empty{padding:10px;border-radius:8px;background:#f5f7f4;color:var(--muted,#718078);font-size:11px}
+@media(max-width:560px){.farm-decision-head{align-items:center}.farm-decision{padding:10px}.farm-decision-refresh{white-space:nowrap}}
