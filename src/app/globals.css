@@ -601,3 +601,12 @@ a{color:inherit;text-decoration:none}
 .soil-install-steps li span{font-size:11px;line-height:1.55;color:var(--muted-foreground,#68766e)}
 .soil-install-steps li small{font-size:10px;color:var(--muted-foreground,#78857d)}
 @media(min-width:700px){.soil-install-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.soil-install-steps li:last-child{grid-column:1/-1}}
+
+/* Soil sensor fault screening */
+.soil-fault-list{display:grid;gap:8px;margin:12px 0;padding:11px;border:1px solid var(--border,#e4e9e3);border-radius:9px;background:var(--card,#fff)}
+.soil-fault-list>strong{font-size:11px;color:var(--foreground,#26382d)}
+.soil-fault-list>p{font-size:11px;line-height:1.55;color:var(--muted-foreground,#718078);margin:0}
+.soil-fault-item{padding:9px 10px;border:1px solid #ead8b4;border-radius:8px;background:#fffaf0}
+.soil-fault-item>span{font-size:10px;font-weight:800;color:#8a5b17}
+.soil-fault-item>p{font-size:11px;line-height:1.55;color:#6f5b3d;margin:4px 0 0}
+.soil-calibration-content h4{font-size:12px;margin:15px 0 8px;color:var(--foreground,#26382d)}
