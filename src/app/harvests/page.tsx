@@ -21,7 +21,7 @@ function HarvestContent(){
   setLoading(true);setError("");
   try{
    const fr=await fetch("/api/farms",{cache:"no-store"});const fd=await fr.json();if(!fr.ok)throw new Error(fd.error||"Could not load farms.");
-   const saved:F[]=fd.farms??[];setFarms(saved);
+   const saved:Farm[]=fd.farms??[];setFarms(saved);
    const [fieldGroups,harvestGroups,expenseGroups]=await Promise.all([
     Promise.all(saved.map(async f=>{const r=await fetch(`/api/farms/${f.id}/fields`,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load fields.");return (d.fields??[]).map((x:{id:string;name:string;areaHectare:number|null})=>({id:x.id,name:x.name,areaHectare:x.areaHectare,farmId:f.id,farmName:f.name}) as Field);})),
     Promise.all(saved.map(async f=>{const r=await fetch(`/api/farms/${f.id}/harvests`,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load harvests.");return {harvests:d.harvests??[],summary:d.summary??{quantityKg:"0",salesRwf:"0",count:0}};})),
