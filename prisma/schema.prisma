@@ -32,6 +32,15 @@ model Session {
   @@index([expiresAt])
 }
 
+model AuthRateLimit {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([updatedAt])
+}
+
 model Farm {
   id          String      @id @default(cuid())
   name        String
