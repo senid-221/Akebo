@@ -11,7 +11,7 @@ import { AgricultureAlertCenter } from "@/components/agriculture-alert-center";
 import { HarvestYieldIntelligence } from "@/components/harvest-yield-intelligence";
 
 const nav = [
-  { label: "WORKSPACE", items: [{ name: "Overview", href: "#dashboard", icon: Activity, active: true }, { name: "My farms & fields", href: "/farms", icon: MapPinned }, { name: "Crop health", href: "#crop-health", icon: Leaf }] },
+  { label: "WORKSPACE", items: [{ name: "Overview", href: "#dashboard", icon: Activity, active: true }, { name: "My farms & fields", href: "/farms", icon: MapPinned }, { name: "Crop health", href: "/crop-health", icon: Leaf }] },
   { label: "INTELLIGENCE", items: [{ name: "AI Advisor", href: "#ai-workspace", icon: MessageCircle }, { name: "Soil & sensors", href: "/soil", icon: Sprout }, { name: "Weather & climate", href: "#farm-intelligence", icon: CloudSun }] },
   { label: "FARM OPERATIONS", items: [{ name: "Tasks & calendar", href: "#farm-workspace", icon: CalendarDays }, { name: "Inputs & costs", href: "#farm-workspace", icon: Wallet }, { name: "Harvest records", href: "#farm-workspace", icon: Wheat }] },
 ];
