@@ -61,7 +61,7 @@ export async function enforceAuthRateLimit(
 }
 
 
-type AILimitAction = "ai-advisor" | "ai-crop-doctor";
+type AILimitAction = "ai-advisor" | "ai-crop-doctor" | "ai-yield-analysis";
 
 /** Persistent per-user and per-IP limits for paid AI requests. */
 export async function enforceAIUsageLimit(
@@ -70,8 +70,8 @@ export async function enforceAIUsageLimit(
   action: AILimitAction,
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
   const windowMinutes = 60;
-  const userLimit = action === "ai-advisor" ? 20 : 6;
-  const ipLimit = action === "ai-advisor" ? 40 : 12;
+  const userLimit = action === "ai-advisor" ? 20 : action === "ai-crop-doctor" ? 6 : 10;
+  const ipLimit = action === "ai-advisor" ? 40 : action === "ai-crop-doctor" ? 12 : 20;
   const keys = [
     { type: "user", value: userId, limit: userLimit },
     { type: "ip", value: requestAddress(request), limit: ipLimit },
