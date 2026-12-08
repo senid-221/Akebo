@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiAuthorized } from "@/lib/api-auth";
+import { getAuthenticatedUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -8,6 +9,7 @@ export const maxDuration = 60;
 const advisorRequestSchema = z.object({
   question: z.string().trim().min(3).max(4000),
   language: z.enum(["rw", "en"]).default("rw"),
+  farmId: z.string().cuid().optional(),
   farmContext: z.object({
     district: z.string().trim().max(100).optional(),
     crop: z.string().trim().max(100).optional(),
@@ -26,9 +28,8 @@ Do not invent weather forecasts, soil test results, market prices, government pr
 For suspected poisoning or acute exposure to agrochemicals, advise immediate local emergency/medical assistance and following the product label's emergency instructions.`;
 
 export async function POST(request: NextRequest) {
-  if (!isApiAuthorized(request)) {
-    return NextResponse.json({ error: "Unauthorized. User session authentication is not configured yet." }, { status: 401 });
-  }
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
@@ -39,8 +40,20 @@ export async function POST(request: NextRequest) {
   const parsed = advisorRequestSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid advisor request.", details: parsed.error.flatten() }, { status: 400 });
 
-  const { question, language, farmContext } = parsed.data;
-  const context = farmContext ? `Farm context (user supplied; not verified):\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\n")}` : "No farm context supplied.";
+  const { question, language, farmContext, farmId } = parsed.data;
+  let savedFarmContext = "No saved farm selected.";
+  if (farmId) {
+    const farm = await prisma.farm.findFirst({ where: { id: farmId, ownerId: user.id }, include: { fields: { include: { cropCycles: { where: { status: "ACTIVE" }, select: { crop: true, variety: true } } } } } });
+    if (!farm) return NextResponse.json({ error: "Farm not found." }, { status: 404 });
+    savedFarmContext = [
+      `Farm: ${farm.name}`, farm.district ? `District: ${farm.district}` : "",
+      farm.sector ? `Sector: ${farm.sector}` : "", farm.village ? `Village: ${farm.village}` : "",
+      farm.areaHectare ? `Farm area (hectares): ${farm.areaHectare}` : "",
+      ...farm.fields.flatMap(field => field.cropCycles.map(cycle => `Active crop: ${cycle.crop}${cycle.variety ? ` (${cycle.variety})` : ""}; field: ${field.name}`)),
+    ].filter(Boolean).join("\\n");
+  }
+  const extraContext = farmContext ? `Additional details provided by farmer (not verified):\\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\\n")}` : "";
+  const context = [savedFarmContext, extraContext].filter(Boolean).join("\\n");
 
   try {
     const upstream = await fetch("https://api.openai.com/v1/responses", {
