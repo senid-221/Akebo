@@ -52,11 +52,12 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
     const chronological = [...recentReadings].reverse();
     const numericKeys = ["ph", "moisture", "temperature", "nitrogen", "phosphorus", "potassium", "ec"] as const;
     for (const key of numericKeys) {
-      const values = chronological.map(item => item[key]).filter((value): value is number => value !== null);
-      if (values.length >= 5 && values.slice(-5).every(value => value === values[values.length - 1])) {
-        const first = chronological.find(item => item[key] !== null);
-        const last = chronological[chronological.length - 1];
-        if (first && last.measuredAt.getTime() - first.measuredAt.getTime() >= 20 * 60_000) {
+      const measured = chronological.filter(item => item[key] !== null);
+      const lastFive = measured.slice(-5);
+      if (lastFive.length === 5 && lastFive.every(item => item[key] === lastFive[0][key])) {
+        const first = lastFive[0];
+        const last = lastFive[4];
+        if (last.measuredAt.getTime() - first.measuredAt.getTime() >= 20 * 60_000) {
           faults.push({ code: `FLATLINE_${key.toUpperCase()}`, severity: "WARNING", message: `${key.toUpperCase()} has repeated the exact same value across five or more readings over at least 20 minutes. Check the probe and wiring; stable conditions can also cause this.` });
         }
       }
