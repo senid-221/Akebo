@@ -416,3 +416,14 @@ a{color:inherit;text-decoration:none}
 .profitability-summary strong.negative{color:#a34f39}
 .expense-form{margin-top:10px}
 @media(max-width:520px){.profitability-summary{grid-template-columns:1fr}.profitability-summary>div{padding:10px}.profitability-summary strong{font-size:15px}}
+
+
+/* Downloadable harvest and farm-cost reports */
+.farm-report-export{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px;border:1px solid #e5ece4;border-radius:10px;background:#fbfdfb}
+.farm-report-export>div:first-child{display:grid;gap:4px}
+.farm-report-export strong{font-size:11px;color:#38523f}
+.farm-report-export small{font-size:9px;color:#839087;line-height:1.45}
+.farm-report-export>div:last-child{display:flex;gap:7px;flex-wrap:wrap}
+.farm-report-export button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #dce7dc;border-radius:8px;padding:8px 10px;background:#fff;color:#42644c;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
+.farm-report-export button:disabled{opacity:.5;cursor:wait}
+@media(max-width:520px){.farm-report-export{align-items:stretch;flex-direction:column}.farm-report-export>div:last-child{display:grid;grid-template-columns:1fr 1fr}.farm-report-export button{width:100%;padding:9px 5px}}
