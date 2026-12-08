@@ -230,3 +230,34 @@ a{color:inherit;text-decoration:none}
 .agri-notice-dot{width:7px;height:7px;border-radius:50%;background:#5b8b62;flex:none;margin-top:4px}
 @media(max-width:800px){.agri-review-notifications{width:calc(100% - 30px)}}
 @media(max-width:520px){.agri-review-panel,.agri-notice-panel{padding:15px}.agri-review-head h2{font-size:15px}.agri-review-actions{justify-content:stretch}.agri-review-actions button{flex:1;justify-content:center;padding:8px 5px;font-size:9px}}
+
+
+/* Authorized district-level agriculture alerts */
+.agri-alert-center{width:min(calc(100% - 48px),1050px);margin:0 auto 22px;padding:19px;background:#fff;border:1px solid #e3eae2;border-radius:16px}
+.agri-alert-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
+.agri-alert-head h2{display:flex;align-items:center;gap:8px;font-size:17px;color:#263d31;margin:6px 0}
+.agri-alert-head p,.agri-alert-muted{font-size:11px;color:#718078;line-height:1.6;margin:0}
+.agri-alert-head>button{border:1px solid #e2e9e1;background:#fff;color:#42644c;border-radius:8px;padding:8px;display:grid;place-items:center}
+.agri-alert-safety{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:9px;background:#f2f7f0;color:#49664e;font-size:10px;line-height:1.6;margin-bottom:14px}
+.agri-alert-safety svg{flex:none}
+.agri-alert-form{display:grid;gap:12px}
+.agri-alert-form label{display:grid;gap:6px;font-size:10px;font-weight:600;color:#506256}
+.agri-alert-form input,.agri-alert-form select,.agri-alert-form textarea{width:100%;min-width:0;border:1px solid #dfe7df;border-radius:8px;padding:9px 10px;background:#fff;color:#34483a;font:inherit;font-size:11px;outline:none}
+.agri-alert-form input:focus,.agri-alert-form select:focus,.agri-alert-form textarea:focus{border-color:#72967a;box-shadow:0 0 0 2px #72967a20}
+.agri-alert-form textarea{resize:vertical;line-height:1.6}
+.agri-alert-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.agri-alert-form-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.agri-alert-form-footer span{font-size:9px;color:#849087;line-height:1.5}
+.agri-alert-form-footer button{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #315b46;background:#315b46;color:#fff;border-radius:8px;padding:9px 13px;font-size:10px}
+.agri-alert-form-footer button:disabled{opacity:.5;cursor:not-allowed}
+.agri-alert-feedback{font-size:10px;color:#42644c;padding:9px 11px;background:#f2f7f0;border-radius:8px;margin:12px 0}
+.agri-alert-history{margin-top:17px;border-top:1px solid #edf0eb;padding-top:13px}
+.agri-alert-history h3{font-size:12px;color:#344d3e;margin:0 0 8px}
+.agri-alert-history article{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #f0f2ee}
+.agri-alert-history article strong{display:block;font-size:11px;color:#344d3e}
+.agri-alert-history article small{display:block;font-size:9px;color:#849087;margin-top:4px}
+.agri-alert-level{font-size:9px;padding:5px 7px;border-radius:20px;background:#edf4eb;color:#42644c}
+.agri-alert-level.watch{background:#f8f1df;color:#826a2e}
+.agri-alert-level.urgent{background:#f9e9e6;color:#a34c3e}
+@media(max-width:800px){.agri-alert-center{width:calc(100% - 30px)}.agri-alert-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.agri-alert-center{padding:15px}.agri-alert-form-footer{align-items:stretch;flex-direction:column}.agri-alert-form-footer button{width:100%}.agri-alert-history article{grid-template-columns:minmax(0,1fr) auto}.agri-alert-history article>small{grid-column:1/-1;margin-top:-5px}}
