@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck, AlertTriangle, RefreshCw, MapPinned, Activity } from "lucide-react";
 
 type Group = { name: string; count: number };
@@ -130,7 +130,7 @@ export function NationalAgricultureIntelligence() {
       </div>
       <div className="national-intel-status"><strong>Unverified report workflow</strong><span>New: {data.statuses.OPEN ?? "fewer than 3"}</span><span>Monitoring: {data.statuses.MONITORING ?? "fewer than 3"}</span><span>Resolved: {data.statuses.RESOLVED ?? "fewer than 3"}</span></div>
       <p className="national-intel-disclaimer"><AlertTriangle size={14}/>{data.notice}</p>
-      <p className="national-intel-updated">Updated {new Date(data.generatedAt).toLocaleString()}</p>
+      <p className="national-intel-updated">Updated {new Date(data.generatedAt).toLocaleString()} · District-centre coordinates: <a href="https://github.com/open-admin-data/rwanda-administrative-divisions" target="_blank" rel="noreferrer">Open Admin Data (CC BY 4.0)</a></p>
     </>}
   </section>;
 }
