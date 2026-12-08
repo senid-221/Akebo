@@ -13,7 +13,7 @@ import { HarvestYieldIntelligence } from "@/components/harvest-yield-intelligenc
 const nav = [
   { label: "WORKSPACE", items: [{ name: "Overview", href: "#dashboard", icon: Activity, active: true }, { name: "My farms & fields", href: "#farm-workspace", icon: MapPinned }, { name: "Crop health", href: "#crop-health", icon: Leaf }] },
   { label: "INTELLIGENCE", items: [{ name: "AI Advisor", href: "#ai-workspace", icon: MessageCircle }, { name: "Soil & sensors", href: "#farm-intelligence", icon: Sprout }, { name: "Weather & climate", href: "#farm-intelligence", icon: CloudSun }] },
-  { label: "FARM OPERATIONS", items: [{ name: "Tasks & calendar", href: "#farm-workspace", icon: CalendarDays }, { name: "Inputs & costs", href: "#farm-workspace", icon: Wallet }, { name: "Harvest records", href: "#farm-workspace", icon: Wheat }] },
+  { label: "FARM OPERATIONS", items: [{ name: "Tasks & calendar", href: "#task-calendar", icon: CalendarDays }, { name: "Inputs & costs", href: "#farm-expenses", icon: Wallet }, { name: "Harvest records", href: "#harvest-records", icon: Wheat }] },
 ];
 
 function AgasekeMark({ className = "" }: { className?: string }) {
