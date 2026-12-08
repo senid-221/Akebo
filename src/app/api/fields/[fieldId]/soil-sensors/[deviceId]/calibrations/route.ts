@@ -1,0 +1,88 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { getAuthenticatedUser, isSameOriginRequest } from "@/lib/auth";
+
+export const runtime = "nodejs";
+
+const schema = z.object({
+  parameter: z.enum(["PH", "NITROGEN", "PHOSPHORUS", "POTASSIUM", "MOISTURE", "TEMPERATURE", "EC"]),
+  sensorValue: z.number().finite(),
+  referenceValue: z.number().finite(),
+  unit: z.string().trim().min(1).max(30),
+  referenceMethod: z.string().trim().min(3).max(120),
+  observedAt: z.string().datetime({ offset: true }),
+  notes: z.string().trim().max(1000).optional().nullable(),
+});
+
+async function ownedDevice(fieldId: string, deviceId: string, userId: string) {
+  return prisma.soilSensorDevice.findFirst({
+    where: { id: deviceId, fieldId, field: { farm: { ownerId: userId } } },
+    select: { id: true, name: true, status: true, lastSeenAt: true },
+  });
+}
+
+export async function GET(_request: NextRequest, context: { params: Promise<{ fieldId: string; deviceId: string }> }) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const { fieldId, deviceId } = await context.params;
+  const device = await ownedDevice(fieldId, deviceId, user.id);
+  if (!device) return NextResponse.json({ error: "Sensor device not found." }, { status: 404 });
+
+  const [calibrations, readingCount, latestReading, firstReading] = await Promise.all([
+    prisma.soilSensorCalibration.findMany({
+      where: { deviceId }, orderBy: { observedAt: "desc" }, take: 50,
+      select: { id: true, parameter: true, sensorValue: true, referenceValue: true, unit: true, referenceMethod: true, observedAt: true, notes: true, createdAt: true },
+    }),
+    prisma.soilSensorReading.count({ where: { deviceId } }),
+    prisma.soilSensorReading.findFirst({ where: { deviceId }, orderBy: { measuredAt: "desc" }, select: { measuredAt: true } }),
+    prisma.soilSensorReading.findFirst({ where: { deviceId }, orderBy: { measuredAt: "asc" }, select: { measuredAt: true } }),
+  ]);
+
+  const lastSeenAgeSeconds = device.lastSeenAt ? Math.max(0, Math.floor((Date.now() - device.lastSeenAt.getTime()) / 1000)) : null;
+  return NextResponse.json({
+    device,
+    diagnostics: {
+      status: device.status,
+      connection: lastSeenAgeSeconds !== null && lastSeenAgeSeconds <= 300 ? "RECENT" : lastSeenAgeSeconds === null ? "NEVER_CONNECTED" : "STALE",
+      lastSeenAt: device.lastSeenAt,
+      lastSeenAgeSeconds,
+      readingCount,
+      latestReadingAt: latestReading?.measuredAt ?? null,
+      firstReadingAt: firstReading?.measuredAt ?? null,
+      calibrationRecordCount: calibrations.length,
+      calibrationEvidence: calibrations.length ? "REFERENCE_COMPARISONS_RECORDED" : "NO_REFERENCE_COMPARISON_RECORDED",
+    },
+    calibrations: calibrations.map(record => ({
+      ...record,
+      absoluteDifference: Math.abs(record.sensorValue - record.referenceValue),
+      percentageDifference: record.referenceValue === 0 ? null : Math.abs((record.sensorValue - record.referenceValue) / record.referenceValue) * 100,
+      verification: "RECORDED_NOT_INDEPENDENTLY_VERIFIED",
+    })),
+  });
+}
+
+export async function POST(request: NextRequest, context: { params: Promise<{ fieldId: string; deviceId: string }> }) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  const { fieldId, deviceId } = await context.params;
+  const device = await ownedDevice(fieldId, deviceId, user.id);
+  if (!device) return NextResponse.json({ error: "Sensor device not found." }, { status: 404 });
+
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid reference comparison.", details: parsed.error.flatten() }, { status: 400 });
+
+  const record = await prisma.soilSensorCalibration.create({
+    data: { ...parsed.data, observedAt: new Date(parsed.data.observedAt), deviceId, recordedByUserId: user.id },
+    select: { id: true, parameter: true, sensorValue: true, referenceValue: true, unit: true, referenceMethod: true, observedAt: true, notes: true, createdAt: true },
+  });
+  return NextResponse.json({
+    record,
+    absoluteDifference: Math.abs(record.sensorValue - record.referenceValue),
+    percentageDifference: record.referenceValue === 0 ? null : Math.abs((record.sensorValue - record.referenceValue) / record.referenceValue) * 100,
+    verification: "RECORDED_NOT_INDEPENDENTLY_VERIFIED",
+  }, { status: 201 });
+}
