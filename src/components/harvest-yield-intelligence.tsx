@@ -18,7 +18,11 @@ export function HarvestYieldIntelligence() {
   const [fields, setFields] = useState<Field[]>([]);
   const [harvests, setHarvests] = useState<Harvest[]>([]);
   const [cropYears, setCropYears] = useState<CropYear[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);\n  const [comparisonRows, setComparisonRows] = useState<FarmComparison[]>([]);\n  const [comparisonYear, setComparisonYear] = useState("all");\n  const [comparisonCrop, setComparisonCrop] = useState("all");\n  const [comparisonLoading, setComparisonLoading] = useState(false);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [comparisonRows, setComparisonRows] = useState<FarmComparison[]>([]);
+  const [comparisonYear, setComparisonYear] = useState("all");
+  const [comparisonCrop, setComparisonCrop] = useState("all");
+  const [comparisonLoading, setComparisonLoading] = useState(false);
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [totalSalesAll, setTotalSalesAll] = useState(0);
   const [expenseCategory, setExpenseCategory] = useState("Seeds");
@@ -36,7 +40,8 @@ export function HarvestYieldIntelligence() {
   const [notice, setNotice] = useState("");
   const [analysis, setAnalysis] = useState("");
   const [analysisLanguage, setAnalysisLanguage] = useState<"rw" | "en">("rw");
-  const [analyzing, setAnalyzing] = useState(false);\n  const [exporting, setExporting] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   async function loadFarmRecords(selectedFarmId?: string) {
     setError("");
@@ -99,7 +104,18 @@ export function HarvestYieldIntelligence() {
   const totalKg = useMemo(() => harvests.reduce((sum, h) => sum + Number(h.quantityKg), 0), [harvests]);
   const totalSales = totalSalesAll;
   const recordedCashDifference = totalSales - totalExpenses;
-  const selectedField = fields.find(field => field.id === fieldId);\n  const comparisonYears = [...new Set(comparisonRows.map(row => row.year))].sort((a, b) => b - a);\n  const comparisonCrops = [...new Set(comparisonRows.map(row => row.crop))].sort((a, b) => a.localeCompare(b));\n  const filteredComparisons = comparisonRows.filter(row => (comparisonYear === "all" || String(row.year) === comparisonYear) && (comparisonCrop === "all" || row.crop.toLocaleLowerCase() === comparisonCrop.toLocaleLowerCase()));\n\n  async function loadFarmComparisons() {\n    setComparisonLoading(true);\n    try {\n      const response = await fetch("/api/farms/comparison", { cache: "no-store" });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Could not load farm comparisons.");\n      setComparisonRows(data.comparisons ?? []);\n    } catch (e) { setError(e instanceof Error ? e.message : "Could not load farm comparisons."); }\n    finally { setComparisonLoading(false); }\n  }
+  const selectedField = fields.find(field => field.id === fieldId);
+  const comparisonYears = [...new Set(comparisonRows.map(row => row.year))].sort((a, b) => b - a);\n  const comparisonCrops = [...new Set(comparisonRows.map(row => row.crop))].sort((a, b) => a.localeCompare(b));\n  const filteredComparisons = comparisonRows.filter(row => (comparisonYear === "all" || String(row.year) === comparisonYear) && (comparisonCrop === "all" || row.crop.toLocaleLowerCase() === comparisonCrop.toLocaleLowerCase()));\n
+  async function loadFarmComparisons() {
+    setComparisonLoading(true);
+    try {
+      const response = await fetch("/api/farms/comparison", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load farm comparisons.");
+      setComparisonRows(data.comparisons ?? []);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not load farm comparisons."); }
+    finally { setComparisonLoading(false); }
+  }
 
   async function changeFarm(nextId: string) {
     setFarmId(nextId);
