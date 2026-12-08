@@ -68,6 +68,7 @@ export function CropRiskForecast() {
   const [savingStage, setSavingStage] = useState<string | null>(null);
   const [stageMessage, setStageMessage] = useState("");
   const [taskDrafts, setTaskDrafts] = useState<Record<string, string>>({});
+  const [taskDueDates, setTaskDueDates] = useState<Record<string, string>>({});
   const [taskSaving, setTaskSaving] = useState<string | null>(null);
   const [taskMessage, setTaskMessage] = useState("");
   const [cropPlanDrafts, setCropPlanDrafts] = useState<Record<string, CropPlanDraft>>({});
@@ -149,19 +150,21 @@ export function CropRiskForecast() {
   const createFarmTask = useCallback(async (farmId: string, fieldId: string) => {
     const title = (taskDrafts[fieldId] ?? "").trim();
     if (title.length < 3) return;
+    const dueDate = taskDueDates[fieldId] ?? "";
     setTaskSaving(fieldId); setTaskMessage("");
     try {
       const response = await fetch(`/api/farms/${farmId}/fields/${fieldId}/tasks`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, dueDate: dueDate ? new Date(dueDate + "T12:00:00.000Z").toISOString() : null }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not create task.");
       setData(current => current ? { ...current, myFarms: current.myFarms.map(farm => ({ ...farm, fields: farm.fields.map(field => field.id === fieldId ? { ...field, tasks: [...field.tasks, result.task] } : field) })) } : current);
       setTaskDrafts(current => ({ ...current, [fieldId]: "" }));
+      setTaskDueDates(current => ({ ...current, [fieldId]: "" }));
       setTaskMessage("Farm task saved.");
     } catch (err) { setTaskMessage(err instanceof Error ? err.message : "Could not save task."); }
     finally { setTaskSaving(null); }
-  }, [taskDrafts]);
+  }, [taskDrafts, taskDueDates]);
 
   const updateFarmTask = useCallback(async (farmId: string, fieldId: string, taskId: string, status: string) => {
     setTaskSaving(taskId); setTaskMessage("");
@@ -234,6 +237,7 @@ export function CropRiskForecast() {
                 </div>)}
                 <div className="crop-risk-task-add">
                   <input aria-label="New farm task" placeholder="Add a field task…" value={taskDrafts[field.id] ?? ""} onChange={event => setTaskDrafts(current => ({ ...current, [field.id]: event.target.value }))}/>
+                  <input aria-label="Task due date" type="date" value={taskDueDates[field.id] ?? ""} onChange={event => setTaskDueDates(current => ({ ...current, [field.id]: event.target.value }))}/>
                   <button type="button" disabled={(taskDrafts[field.id] ?? "").trim().length < 3 || taskSaving === field.id} onClick={() => void createFarmTask(farm.id, field.id)}>{taskSaving === field.id ? "Saving…" : "Add task"}</button>
                 </div>
               </div>
