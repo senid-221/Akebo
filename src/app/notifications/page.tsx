@@ -42,7 +42,7 @@ function NotificationsContent() {
   }
 
   return <main className="akebo-page notifications-page">
-    <header className="akebo-page-header"><div><Link href="/" className="akebo-back-link">← Back to dashboard</Link><div className="akebo-eyebrow">FARM UPDATES</div><h1>Notifications</h1><p>Updates about your farm records, sensor devices and agriculture advisories.</p></div><div className="notifications-count"><Bell size={16}/> {unreadCount} unread</div></header>
+    <header className="akebo-page-head"><div><Link href="/" className="akebo-back">← Back to dashboard</Link><div className="akebo-eyebrow">FARM UPDATES</div><h1>Notifications</h1><p>Updates about your farm records, sensor devices and agriculture advisories.</p></div><div className="notifications-count"><Bell size={16}/> {unreadCount} unread</div></header>
     <section className="akebo-page-panel">
       <div className="notifications-toolbar"><span>{items.length} recent notifications</span><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
       {error && <p className="akebo-inline-error" role="alert">{error}</p>}
