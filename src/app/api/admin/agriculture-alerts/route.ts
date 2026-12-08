@@ -29,8 +29,7 @@ export async function GET() {
         take: 20,
         select: {
           id: true, title: true, district: true, crop: true, level: true,
-          expiresAt: true, createdAt: true, issuedByEmail: true,
-          _count: { select: { } },
+          expiresAt: true, createdAt: true,
         },
       }),
     ]);
