@@ -17,3 +17,42 @@ a{color:inherit;text-decoration:none}
 .contentgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:18px}.panel{padding:20px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.paneltitle{font-size:14px;font-weight:750}.paneldesc{font-size:11px;color:var(--muted);margin-top:4px}.textlink{font-size:11px;color:var(--green);font-weight:700}.farmrow{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #eef1ed}.farmthumb{width:54px;height:54px;border-radius:12px;background:#e9f0e4;display:grid;place-items:center;color:#426d4d;flex:none}.farmname{font-size:13px;font-weight:700}.farmmeta{font-size:11px;color:var(--muted);margin-top:5px}.status{margin-left:auto;background:#edf5ed;color:#4c7b50;padding:6px 8px;border-radius:20px;font-size:10px;white-space:nowrap}.task{display:flex;gap:12px;padding:13px 0;border-top:1px solid #eef1ed}.taskdot{width:8px;height:8px;background:var(--gold);border-radius:50%;margin-top:5px;flex:none}.tasktitle{font-size:12px;font-weight:700}.taskmeta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}.advisor{background:#fbf6ed;border:1px solid #f0e6d3;border-radius:13px;padding:15px;margin-top:15px}.advisorhead{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;color:#78552a}.advisor p{font-size:11px;line-height:1.6;color:#7c6a51;margin:10px 0 0}.bottomgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.empty{padding:25px 14px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6;background:#fafcf9;border:1px dashed #dce5dc;border-radius:12px}.primary{border:0;background:var(--green);color:white;padding:11px 15px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}.muted{color:var(--muted)}
 @media(max-width:1100px){.shell{grid-template-columns:220px minmax(0,1fr)}.main{padding:24px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.contentgrid{grid-template-columns:1fr}.bottomgrid{grid-template-columns:1fr}}
 @media(max-width:720px){.shell{display:block}.sidebar{display:none}.main{padding:20px 15px 32px}.topbar{align-items:flex-start}.title{font-size:24px}.actions .pill{display:none}.hero{padding:20px}.heroicon{width:66px;height:66px}.stats{gap:10px}.stat{padding:14px}.statvalue{font-size:22px}.panel{padding:16px}.contentgrid{gap:12px}}
+
+
+/* Account and secure farmer workspace */
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f7f2}
+.auth-card{width:min(100%,430px);background:#fff;border:1px solid #e3eae2;border-radius:20px;padding:32px;box-shadow:0 18px 55px rgba(23,60,49,.08);text-align:center}
+.auth-card>svg{width:58px;height:58px;margin:0 auto 12px}
+.auth-eyebrow{font-size:10px;letter-spacing:1.6px;color:#718078;text-transform:uppercase}
+.auth-card h1{font-size:24px;letter-spacing:-.6px;margin:9px 0}
+.auth-muted{font-size:12px;color:#718078;line-height:1.6}
+.auth-form{display:grid;gap:13px;text-align:left;margin-top:22px}
+.auth-form label,.farm-form label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#344d3e}
+.auth-form input,.farm-form input{width:100%;min-width:0;border:1px solid #dfe7df;border-radius:9px;padding:12px;font-size:13px;background:#fff;color:#172b26;outline:none}
+.auth-form input:focus,.farm-form input:focus{border-color:#67947a;box-shadow:0 0 0 3px #e9f1e9}
+.auth-submit{border:0;background:#1f5945;color:#fff;padding:12px 15px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-submit.compact{padding:10px 13px;font-size:12px;white-space:nowrap}
+.auth-error{color:#a13d30;background:#fff2ef;border:1px solid #f1d6d0;border-radius:9px;padding:10px;font-size:12px;line-height:1.5}
+.auth-switch{font-size:12px;color:#718078;margin:18px 0 0}
+.auth-switch button{border:0;background:none;color:#1f5945;font-weight:750;cursor:pointer}
+.auth-small{font-size:10px;color:#8b988f;line-height:1.6;margin:18px 0 0}
+.auth-loading{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:12px;color:#718078;font-size:13px}
+.auth-loading svg{width:42px;height:42px}
+.accountbar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:10px 24px;background:rgba(255,255,255,.96);border-bottom:1px solid #e6ebe6;font-size:11px;color:#718078;backdrop-filter:blur(10px)}
+.accountbar span{display:flex;align-items:center;gap:5px}.accountbar strong{color:#173c31}.accountbar small{color:#8b988f;margin-left:4px}
+.accountbar button{border:1px solid #e2e9e1;background:#fff;color:#315b46;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+.farm-workspace{margin:22px auto 42px;width:min(calc(100% - 48px),1050px);background:#fff;border:1px solid #e3eae2;border-radius:16px;padding:22px}
+.farm-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.farm-workspace h2{font-size:20px;margin:7px 0}
+.farm-workspace-head p{font-size:12px;color:#718078;margin:0;line-height:1.5}
+.farm-form{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;align-items:end;gap:12px;padding:16px;background:#f8faf7;border:1px solid #e6ece5;border-radius:12px;margin-bottom:18px}
+.farm-form input{padding:10px;font-weight:400}
+.farm-list{display:grid}
+.farm-list-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #edf1ec}
+.farm-list-icon{width:38px;height:38px;border-radius:10px;background:#edf4eb;display:grid;place-items:center;color:#315b46;font-size:22px}
+.farm-list-item>div:nth-child(2){display:grid;gap:5px}.farm-list-item strong{font-size:13px;color:#263d31}.farm-list-item small{font-size:11px;color:#718078}
+.farm-list-item>span{margin-left:auto;font-size:11px;color:#718078}
+.farm-empty{padding:18px;background:#fafcf9;border:1px dashed #dce5dc;border-radius:11px;font-size:12px;color:#718078;line-height:1.6;text-align:center}
+@media(max-width:800px){.farm-form{grid-template-columns:1fr 1fr}.farm-workspace{width:calc(100% - 30px);padding:16px}.accountbar{padding:9px 14px}.auth-card{padding:26px 22px}}
+@media(max-width:480px){.farm-form{grid-template-columns:1fr}.farm-workspace-head{align-items:flex-start}.accountbar{font-size:10px}.accountbar small{display:none}}
