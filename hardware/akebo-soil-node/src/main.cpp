@@ -3,16 +3,15 @@
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include <ModbusMaster.h>
-#include <TinyGsmClient.h>
 #include "config.h"
-
-#if REG_PH == 0xFFFF || REG_NITROGEN == 0xFFFF || REG_PHOSPHORUS == 0xFFFF || REG_POTASSIUM == 0xFFFF || REG_MOISTURE == 0xFFFF || REG_TEMPERATURE == 0xFFFF || REG_EC == 0xFFFF
-#error "Configure every Modbus register address from the exact soil-probe datasheet before building."
-#endif
 
 #define TINY_GSM_MODEM_SIM7670G
 #define TINY_GSM_RX_BUFFER 1024
 #include <TinyGsmClient.h>
+
+#if REG_PH == 0xFFFF || REG_NITROGEN == 0xFFFF || REG_PHOSPHORUS == 0xFFFF || REG_POTASSIUM == 0xFFFF || REG_MOISTURE == 0xFFFF || REG_TEMPERATURE == 0xFFFF || REG_EC == 0xFFFF
+#error "Configure every Modbus register address from the exact soil-probe datasheet before building."
+#endif
 
 HardwareSerial ModemSerial(1);
 HardwareSerial SoilSerial(2);
