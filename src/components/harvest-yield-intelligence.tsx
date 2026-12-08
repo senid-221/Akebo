@@ -81,6 +81,7 @@ export function HarvestYieldIntelligence() {
         const farmList: Farm[] = farmData.farms ?? [];
         if (!active) return;
         setFarms(farmList);
+        void loadFarmComparisons();
         const selected = farmList[0]?.id ?? "";
         setFarmId(selected);
         if (selected) {
