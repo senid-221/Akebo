@@ -7,7 +7,7 @@ type Farm = { id: string; name: string };
 type Field = { id: string; name: string; areaHectare: number | null; cropCycles?: { crop: string }[] };
 type Harvest = { id: string; crop: string; quantityKg: string; harvestDate: string; saleAmountRwf: string | null; yieldKgPerHectare: number | null; field: { id: string; name: string; areaHectare: number | null } };
 type CropYear = { crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null };
-type Expense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; field: { id: string; name: string } };
+type Expense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; field: { id: string; name: string } };\ntype FarmComparison = { farmId: string; farmName: string; district: string | null; crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null; harvestRecordCount: number };
 
 const money = (value: number) => new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(value);
 const kg = (value: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
@@ -18,7 +18,7 @@ export function HarvestYieldIntelligence() {
   const [fields, setFields] = useState<Field[]>([]);
   const [harvests, setHarvests] = useState<Harvest[]>([]);
   const [cropYears, setCropYears] = useState<CropYear[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);\n  const [comparisonRows, setComparisonRows] = useState<FarmComparison[]>([]);\n  const [comparisonYear, setComparisonYear] = useState("all");\n  const [comparisonCrop, setComparisonCrop] = useState("all");\n  const [comparisonLoading, setComparisonLoading] = useState(false);
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [totalSalesAll, setTotalSalesAll] = useState(0);
   const [expenseCategory, setExpenseCategory] = useState("Seeds");
@@ -99,7 +99,7 @@ export function HarvestYieldIntelligence() {
   const totalKg = useMemo(() => harvests.reduce((sum, h) => sum + Number(h.quantityKg), 0), [harvests]);
   const totalSales = totalSalesAll;
   const recordedCashDifference = totalSales - totalExpenses;
-  const selectedField = fields.find(field => field.id === fieldId);
+  const selectedField = fields.find(field => field.id === fieldId);\n  const comparisonYears = [...new Set(comparisonRows.map(row => row.year))].sort((a, b) => b - a);\n  const comparisonCrops = [...new Set(comparisonRows.map(row => row.crop))].sort((a, b) => a.localeCompare(b));\n  const filteredComparisons = comparisonRows.filter(row => (comparisonYear === "all" || String(row.year) === comparisonYear) && (comparisonCrop === "all" || row.crop.toLocaleLowerCase() === comparisonCrop.toLocaleLowerCase()));\n\n  async function loadFarmComparisons() {\n    setComparisonLoading(true);\n    try {\n      const response = await fetch("/api/farms/comparison", { cache: "no-store" });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Could not load farm comparisons.");\n      setComparisonRows(data.comparisons ?? []);\n    } catch (e) { setError(e instanceof Error ? e.message : "Could not load farm comparisons."); }\n    finally { setComparisonLoading(false); }\n  }
 
   async function changeFarm(nextId: string) {
     setFarmId(nextId);
@@ -233,7 +233,7 @@ export function HarvestYieldIntelligence() {
   }
 
   return <section className="harvest-intel">
-    <div className="harvest-intel-head"><div><div className="eyebrow">FARM PERFORMANCE</div><h2><Wheat size={19}/> Harvest & Yield Intelligence</h2><p>Record actual harvests and compare recorded crop results over time.</p></div><button type="button" className="crop-risk-refresh" onClick={() => { setLoading(true); loadFarmRecords().catch(e => setError(e.message)).finally(() => setLoading(false)); }} aria-label="Refresh harvest data"><RefreshCw size={15}/></button></div>
+    <div className="harvest-intel-head"><div><div className="eyebrow">FARM PERFORMANCE</div><h2><Wheat size={19}/> Harvest & Yield Intelligence</h2><p>Record actual harvests and compare recorded crop results over time.</p></div><button type="button" className="crop-risk-refresh" onClick={() => { setLoading(true); Promise.all([loadFarmRecords(), loadFarmComparisons()]).catch(e => setError(e.message)).finally(() => setLoading(false)); }} aria-label="Refresh harvest data"><RefreshCw size={15}/></button></div>
     <div className="harvest-intel-note">Yield is calculated only when the field area has been recorded. Crop-year comparisons use recorded harvests and unique field areas; they are not yield forecasts.</div>
     {farms.length > 0 && <label className="harvest-farm-select">Farm<select value={farmId} onChange={e => changeFarm(e.target.value)}>{farms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>}
     {loading ? <div className="harvest-empty">Loading harvest records…</div> : farms.length === 0 ? <div className="harvest-empty">Add a farm and field to start recording harvests.</div> : <>
@@ -256,6 +256,18 @@ export function HarvestYieldIntelligence() {
       {selectedField && !selectedField.areaHectare && <p className="harvest-muted">The selected field has no area recorded, so kg/ha cannot yet be calculated.</p>}
       {notice && <p className="harvest-success">{notice}</p>}
       {error && <p className="harvest-error">{error}</p>}
+      <div className="harvest-section-title"><BarChart3 size={15}/> Compare farm performance</div>
+      <div className="farm-comparison-panel">
+        <div className="farm-comparison-heading"><div><strong>Across your farms, crops and years</strong><small>Compare recorded harvest volume, sales and yield where field area is available.</small></div><button type="button" onClick={loadFarmComparisons} disabled={comparisonLoading}><RefreshCw size={13}/>{comparisonLoading ? "Updating…" : "Refresh"}</button></div>
+        {comparisonRows.length > 0 ? <>
+          <div className="farm-comparison-filters">
+            <label>Year<select value={comparisonYear} onChange={e => setComparisonYear(e.target.value)}><option value="all">All years</option>{comparisonYears.map(year => <option key={year} value={year}>{year}</option>)}</select></label>
+            <label>Crop<select value={comparisonCrop} onChange={e => setComparisonCrop(e.target.value)}><option value="all">All crops</option>{comparisonCrops.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
+          </div>
+          {filteredComparisons.length ? <div className="harvest-table-wrap"><table className="harvest-table"><thead><tr><th>Farm</th><th>Crop</th><th>Year</th><th>Harvest</th><th>Area</th><th>Yield</th><th>Sales</th></tr></thead><tbody>{filteredComparisons.map((row, i) => <tr key={row.farmId + row.crop + row.year + i}><td>{row.farmName}{row.district ? <small className="farm-comparison-district">{row.district}</small> : null}</td><td>{row.crop}</td><td>{row.year}</td><td>{kg(row.quantityKg)} kg</td><td>{row.recordedFieldAreaHectares !== null ? kg(row.recordedFieldAreaHectares) + " ha" : "—"}</td><td>{row.yieldKgPerHectare !== null ? kg(row.yieldKgPerHectare) + " kg/ha" : "Unavailable"}</td><td>{money(row.salesRwf)} RWF</td></tr>)}</tbody></table></div> : <div className="harvest-empty">No records match these filters.</div>}
+        </> : <div className="harvest-empty">{comparisonLoading ? "Loading comparisons…" : "Record harvests on more farms or in additional crop years to build comparisons."}</div>}
+        <p className="harvest-muted">Comparisons use recorded harvests only. Yield uses unique field areas linked to harvests for each farm, crop and year; it is unavailable when area is missing. Differences in crop variety, growing conditions and record coverage can affect comparisons.</p>
+      </div>
       <div className="harvest-section-title"><BarChart3 size={15}/> Crop performance by year</div>
       {cropYears.length ? <div className="harvest-table-wrap"><table className="harvest-table"><thead><tr><th>Crop</th><th>Year</th><th>Harvest</th><th>Area</th><th>Yield</th><th>Sales</th></tr></thead><tbody>{cropYears.map((row, i) => <tr key={row.crop + row.year + i}><td>{row.crop}</td><td>{row.year}</td><td>{kg(row.quantityKg)} kg</td><td>{row.recordedFieldAreaHectares ? kg(row.recordedFieldAreaHectares) + " ha" : "—"}</td><td>{row.yieldKgPerHectare !== null ? kg(row.yieldKgPerHectare) + " kg/ha" : "Area missing"}</td><td>{money(row.salesRwf)} RWF</td></tr>)}</tbody></table></div> : <div className="harvest-empty">No harvest has been recorded for this farm yet.</div>}
       <div className="harvest-section-title">Recent harvest records</div>
