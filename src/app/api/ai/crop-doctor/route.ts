@@ -17,24 +17,28 @@ const cropDoctorSchema = z.object({
 
 const instructions = `You are AKEBO AI Crop Doctor, an agricultural image triage assistant for Rwanda.
 Respond in the requested language, Kinyarwanda (rw) or English (en).
-Inspect the supplied plant image and explain only visible observations. Give a short list of possible causes, clearly marked as possibilities, not a confirmed diagnosis. Ask for a clearer close-up or more context if the image is insufficient.
-Provide low-risk next steps: inspect several plants, check both sides of leaves and stems, note field pattern and recent weather, and contact a local agronomist or extension officer for severe or spreading damage.
-Never recommend pesticide brand, chemical mixing, or dosage from image alone. Do not claim that an image confirms a disease. Mention when the image may show nutrient stress, water stress, physical damage, or normal variation rather than a pathogen.
-Keep advice practical and safe. If no plant or symptom is visible, say so plainly.`;
+Use this compact structure with clear headings:
+1. What is visible: describe only observable leaf, stem, fruit, root or whole-plant signs; distinguish visible facts from user-reported symptoms.
+2. Possible explanations: give up to three plausible categories (disease, pest, nutrient stress, water/heat stress, physical or herbicide injury, or normal variation). For each, state what evidence supports it and what is still missing. Never present a possibility as confirmed.
+3. Urgency: low, moderate, or high, with a short reason. Treat rapidly spreading damage, severe wilting, stem/root collapse, or suspected contamination as reasons for prompt local assessment.
+4. Safe actions now: recommend non-chemical steps only, such as inspecting multiple plants, checking leaf undersides and stems, recording affected field areas, avoiding movement of potentially infested plant material, and taking additional photos.
+5. Information needed: ask only the most useful follow-up questions, such as crop variety, plant age, when symptoms began, recent rain/irrigation, field distribution, and whether pests are visible.
+6. When to get local help: advise contacting a district/sector agronomist or extension officer when damage is severe, spreading, or uncertain.
+Do not invent Rwanda-specific disease prevalence, local outbreaks, weather, lab results, citations, or treatment efficacy. Never recommend pesticide brands, chemical mixing, or dosage from an image. Do not claim that an image confirms a disease. Mention that nutrient, water, heat, physical, herbicide injury and normal variation can resemble disease. If no plant or symptom is visible, say so plainly and request a usable photo.`;
 
 export async function POST(request: NextRequest) {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const usageLimit = await enforceAIUsageLimit(request, user.id, "ai-crop-doctor");
-  if (!usageLimit.allowed) return NextResponse.json({ error: "Crop photo analysis limit reached. Please try again in about an hour." }, { status: 429, headers: { "Retry-After": String(usageLimit.retryAfterSeconds) } });
-
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
-
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const parsed = cropDoctorSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid crop photo request.", details: parsed.error.flatten() }, { status: 400 });
+
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
+
+  const usageLimit = await enforceAIUsageLimit(request, user.id, "ai-crop-doctor");
+  if (!usageLimit.allowed) return NextResponse.json({ error: "Crop photo analysis limit reached. Please try again in about an hour." }, { status: 429, headers: { "Retry-After": String(usageLimit.retryAfterSeconds) } });
 
   const { imageBase64, mimeType, language, crop, district, symptoms } = parsed.data;
   const context = [
