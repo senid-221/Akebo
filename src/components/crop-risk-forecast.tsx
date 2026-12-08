@@ -29,6 +29,7 @@ type DistrictForecast = {
     };
   };
 };
+type CropPlanDraft = { crop: string; variety: string; plantingDate: string; expectedHarvestDate: string };
 type ForecastResponse = {
   provider: string;
   generatedAt: string;
@@ -69,6 +70,9 @@ export function CropRiskForecast() {
   const [taskDrafts, setTaskDrafts] = useState<Record<string, string>>({});
   const [taskSaving, setTaskSaving] = useState<string | null>(null);
   const [taskMessage, setTaskMessage] = useState("");
+  const [cropPlanDrafts, setCropPlanDrafts] = useState<Record<string, CropPlanDraft>>({});
+  const [cropPlanSaving, setCropPlanSaving] = useState<string | null>(null);
+  const [cropPlanMessage, setCropPlanMessage] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,6 +113,38 @@ export function CropRiskForecast() {
       setStageMessage(err instanceof Error ? err.message : "Could not save crop stage.");
     } finally { setSavingStage(null); }
   }, [stageDrafts]);
+
+  const createCropPlan = useCallback(async (farmId: string, fieldId: string) => {
+    const draft = cropPlanDrafts[fieldId];
+    if (!draft || draft.crop.trim().length < 2) return;
+    if (draft.plantingDate && draft.expectedHarvestDate && draft.expectedHarvestDate < draft.plantingDate) {
+      setCropPlanMessage("Expected harvest date must be on or after the planting date.");
+      return;
+    }
+    setCropPlanSaving(fieldId);
+    setCropPlanMessage("");
+    try {
+      const response = await fetch(`/api/farms/${farmId}/fields/${fieldId}/crop-cycles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          crop: draft.crop.trim(),
+          variety: draft.variety.trim() || null,
+          plantingDate: draft.plantingDate ? new Date(draft.plantingDate + "T12:00:00.000Z").toISOString() : null,
+          expectedHarvestDate: draft.expectedHarvestDate ? new Date(draft.expectedHarvestDate + "T12:00:00.000Z").toISOString() : null,
+          status: "PLANNED",
+          growthStage: "UNKNOWN",
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save crop plan.");
+      setCropPlanDrafts(current => ({ ...current, [fieldId]: { crop: "", variety: "", plantingDate: "", expectedHarvestDate: "" } }));
+      setCropPlanMessage("Crop plan saved. Add field tasks for the activities you want to schedule.");
+      await load();
+    } catch (err) {
+      setCropPlanMessage(err instanceof Error ? err.message : "Could not save crop plan.");
+    } finally { setCropPlanSaving(null); }
+  }, [cropPlanDrafts, load]);
 
   const createFarmTask = useCallback(async (farmId: string, fieldId: string) => {
     const title = (taskDrafts[fieldId] ?? "").trim();
@@ -179,6 +215,16 @@ export function CropRiskForecast() {
                 </div>
                 {crop.growthStage && <p className="crop-risk-stage-advice">{crop.growthStage === "SEEDLING" ? "Check establishment, gaps and early weed pressure; avoid disturbing young roots." : crop.growthStage === "VEGETATIVE" ? "Scout leaf colour and growth uniformity; check soil moisture and weed competition." : crop.growthStage === "FLOWERING" ? "Observe flowering and pollination conditions; avoid unnecessary crop disturbance and confirm water needs locally." : crop.growthStage === "FRUITING" ? "Inspect fruit or grain development and watch for lodging, pests and visible disease symptoms." : crop.growthStage === "MATURITY" ? "Check maturity signs and prepare clean, dry harvest and storage arrangements." : "Confirm the crop stage with an observation or local extension worker before stage-specific decisions."} These are general field checks, not crop-specific treatment instructions.</p>}
               </div>)}
+              <div className="crop-risk-plan-form">
+                <div><strong>Plan a crop cycle</strong><small>Record your intended crop and dates. AKEBO will not guess planting or harvest dates.</small></div>
+                <label>Crop name<input value={cropPlanDrafts[field.id]?.crop ?? ""} onChange={event => setCropPlanDrafts(current => ({ ...current, [field.id]: { crop: event.target.value, variety: current[field.id]?.variety ?? "", plantingDate: current[field.id]?.plantingDate ?? "", expectedHarvestDate: current[field.id]?.expectedHarvestDate ?? "" } }))} placeholder="e.g. Maize" maxLength={100}/></label>
+                <label>Variety (optional)<input value={cropPlanDrafts[field.id]?.variety ?? ""} onChange={event => setCropPlanDrafts(current => ({ ...current, [field.id]: { crop: current[field.id]?.crop ?? "", variety: event.target.value, plantingDate: current[field.id]?.plantingDate ?? "", expectedHarvestDate: current[field.id]?.expectedHarvestDate ?? "" } }))} placeholder="Seed variety" maxLength={100}/></label>
+                <div className="crop-risk-plan-dates">
+                  <label>Planting date<input type="date" value={cropPlanDrafts[field.id]?.plantingDate ?? ""} onChange={event => setCropPlanDrafts(current => ({ ...current, [field.id]: { crop: current[field.id]?.crop ?? "", variety: current[field.id]?.variety ?? "", plantingDate: event.target.value, expectedHarvestDate: current[field.id]?.expectedHarvestDate ?? "" } }))}/></label>
+                  <label>Expected harvest<input type="date" value={cropPlanDrafts[field.id]?.expectedHarvestDate ?? ""} min={cropPlanDrafts[field.id]?.plantingDate || undefined} onChange={event => setCropPlanDrafts(current => ({ ...current, [field.id]: { crop: current[field.id]?.crop ?? "", variety: current[field.id]?.variety ?? "", plantingDate: current[field.id]?.plantingDate ?? "", expectedHarvestDate: event.target.value } }))}/></label>
+                </div>
+                <button type="button" disabled={(cropPlanDrafts[field.id]?.crop ?? "").trim().length < 2 || cropPlanSaving === field.id} onClick={() => void createCropPlan(farm.id, field.id)}>{cropPlanSaving === field.id ? "Saving plan…" : "Save crop plan"}</button>
+              </div>
               <div className="crop-risk-task-list">
                 <strong>Field tasks</strong>
                 {!field.tasks.length && <small>No tasks recorded yet.</small>}
@@ -192,6 +238,8 @@ export function CropRiskForecast() {
                 </div>
               </div>
             </div>)}
+            {stageMessage && <p className="crop-risk-stage-message" role="status">{stageMessage}</p>}
+            {cropPlanMessage && <p className="crop-risk-stage-message" role="status">{cropPlanMessage}</p>}
             {taskMessage && <p className="crop-risk-stage-message" role="status">{taskMessage}</p>}
             {farm.weatherAssessment && <p className="crop-risk-farm-note">{farm.weatherAssessment.summary}. District-centre weather is a regional approximation, not a measurement from your field.</p>}
           </article>)}
