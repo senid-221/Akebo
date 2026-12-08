@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { enforceAIUsageLimit } from "@/lib/auth-rate-limit";
+import { getRwandaCropHealthContext } from "@/lib/agriculture-knowledge";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
   const { imageBase64, mimeType, language, crop, district, symptoms } = parsed.data;
   const context = [
     `Requested language: ${language === "rw" ? "Kinyarwanda" : "English"}`,
+    getRwandaCropHealthContext(),
     crop ? `Crop (user reported): ${crop}` : "",
     district ? `District (user reported): ${district}` : "",
     symptoms ? `Symptoms described by user: ${symptoms}` : "",
