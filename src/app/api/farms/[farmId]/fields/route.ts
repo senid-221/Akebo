@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { isApiAuthorized } from "@/lib/api-auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -11,10 +11,16 @@ const fieldSchema = z.object({
   soilType: z.string().trim().max(100).optional().nullable(),
 });
 
-export async function GET(request: NextRequest, context: { params: Promise<{ farmId: string }> }) {
-  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session auth is not configured yet." }, { status: 401 });
+async function ownsFarm(farmId: string, ownerId: string) {
+  return prisma.farm.findFirst({ where: { id: farmId, ownerId }, select: { id: true } });
+}
+
+export async function GET(_request: NextRequest, context: { params: Promise<{ farmId: string }> }) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { farmId } = await context.params;
   try {
+    if (!(await ownsFarm(farmId, user.id))) return NextResponse.json({ error: "Farm not found." }, { status: 404 });
     const fields = await prisma.field.findMany({ where: { farmId }, include: { cropCycles: true }, orderBy: { createdAt: "desc" } });
     return NextResponse.json({ fields });
   } catch (error) {
@@ -24,17 +30,19 @@ export async function GET(request: NextRequest, context: { params: Promise<{ far
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ farmId: string }> }) {
-  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session auth is not configured yet." }, { status: 401 });
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { farmId } = await context.params;
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const parsed = fieldSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid field details.", details: parsed.error.flatten() }, { status: 400 });
   try {
+    if (!(await ownsFarm(farmId, user.id))) return NextResponse.json({ error: "Farm not found." }, { status: 404 });
     const field = await prisma.field.create({ data: { ...parsed.data, farmId } });
     return NextResponse.json({ field }, { status: 201 });
   } catch (error) {
     console.error("POST farm field failed", error);
-    return NextResponse.json({ error: "Could not create field. Confirm that the farm exists and the database is migrated." }, { status: 503 });
+    return NextResponse.json({ error: "Could not create field. Confirm database migration." }, { status: 503 });
   }
 }
