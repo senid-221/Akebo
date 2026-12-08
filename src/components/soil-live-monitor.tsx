@@ -68,7 +68,24 @@ export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
   const ageLabel = (seconds: number | null) => seconds === null ? "No reading" : seconds < 60 ? `${seconds}s ago` : `${Math.floor(seconds / 60)}m ago`;
   const format = (value: number | null, unit: string | null, suffix = "") => value === null ? "—" : `${value} ${unit || suffix}`.trim();
 
+  const liveDevice = devices.find(device => device.status === "LIVE" && device.reading);
+  const registered = devices.length > 0;
+  const calibrationReports = devices.map(device => device.reading?.calibrationStatus).filter(Boolean);
+  const reportedCalibration = calibrationReports[0] || "Not reported by device";
+
   return <section className="soil-live-monitor">
+    <details className="soil-sensor-connect soil-install-wizard" open>
+      <summary><Plus size={13}/> Sensor installation wizard · {registered ? "Device registered" : "Start setup"}</summary>
+      <div className="soil-intelligence-note">Follow these steps when installing an ESP32-S3 / SIM7670G node and an RS485 soil probe. AKEBO cannot remotely test physical wiring, modem signal, or probe calibration; those checks must be confirmed at the device.</div>
+      <ol className="soil-install-steps">
+        <li><strong>1. Prepare the hardware</strong><span>Connect the soil probe to the RS485 adapter, check power and antenna, and confirm the modem has a 4G data connection. Use the exact pinout and Modbus register map from your board and sensor manuals.</span><small>Physical check — not verified by this website</small></li>
+        <li><strong>2. Register this field device</strong><span>Enter a device name and model below. AKEBO will create a device record linked to this field.</span><small>{registered ? `${devices.length} device(s) registered for this field` : "Waiting for device registration"}</small></li>
+        <li><strong>3. Configure the node securely</strong><span>Copy the one-time API token after registration and place it in the node's private configuration. Do not share it or commit it to GitHub.</span><small>{token ? "A new token is displayed below — copy it now" : "A token is shown only immediately after registration"}</small></li>
+        <li><strong>4. Confirm the first real reading</strong><span>Power the node and wait for it to post a measurement. Refreshing this page does not create readings.</span><small>{liveDevice ? `Reading received ${ageLabel(liveDevice.ageSeconds)}` : "No live reading confirmed yet"}</small></li>
+        <li><strong>5. Review calibration evidence</strong><span>Compare the probe with an appropriate reference method and record the method and result. A device-reported calibration label is metadata, not independent verification.</span><small>Device-reported status: {reportedCalibration}</small></li>
+      </ol>
+      <div className="soil-intelligence-note">Do not enter guessed Modbus addresses, register scales, UART pins, or N/P/K units. Low-cost NPK probes provide indicative readings and should not replace a laboratory soil test for fertilizer decisions.</div>
+    </details>
     <div className="soil-field-title"><strong><Activity size={14}/> Live sensor readings</strong><button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh live sensor readings"><RefreshCw size={13}/></button></div>
     <p className="soil-intelligence-note">Readings come directly from a registered field device. The dashboard refreshes every 20 seconds; a reading is marked live only when received within 5 minutes.</p>
     {devices.length === 0 && <p className="soil-message">No sensor connected to this field yet.</p>}
