@@ -442,3 +442,16 @@ a{color:inherit;text-decoration:none}
 .farm-comparison-filters select{border:1px solid #dfe7df;border-radius:7px;padding:7px 9px;background:#fff;color:#425a47;font:inherit;font-size:10px}
 .farm-comparison-district{display:block;margin-top:3px;color:#929b92;font-size:8px}
 @media(max-width:520px){.farm-comparison-panel{padding:10px}.farm-comparison-heading{align-items:stretch;flex-direction:column}.farm-comparison-heading button{align-self:flex-start}.farm-comparison-filters{display:grid;grid-template-columns:1fr 1fr}.farm-comparison-filters label{min-width:0}}
+
+
+/* Saved crop-cycle and seasonal planning form */
+.crop-risk-plan-form{display:grid;gap:9px;margin:12px 0;padding:11px;border:1px solid #e1e9df;border-radius:9px;background:#fbfdf9}
+.crop-risk-plan-form>div:first-child{display:grid;gap:3px}
+.crop-risk-plan-form>div:first-child strong{font-size:11px;color:#355640}
+.crop-risk-plan-form>div:first-child small{font-size:9px;color:#829087;line-height:1.45}
+.crop-risk-plan-form label{display:grid;gap:5px;color:#647568;font-size:9px}
+.crop-risk-plan-form input{width:100%;min-width:0;border:1px solid #dfe7df;border-radius:7px;padding:8px 9px;background:#fff;color:#3e5545;font:inherit;font-size:10px}
+.crop-risk-plan-dates{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.crop-risk-plan-form>button{justify-self:start;border:1px solid #cbdcc9;border-radius:7px;padding:8px 11px;background:#edf4eb;color:#365d40;font:inherit;font-size:10px;cursor:pointer}
+.crop-risk-plan-form>button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){.crop-risk-plan-dates{grid-template-columns:1fr}}
