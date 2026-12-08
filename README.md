@@ -43,4 +43,4 @@ Official Rwanda sources to evaluate for integrations include [RwaSIS](https://rw
 
 ## Current status
 
-This repository currently contains the first application scaffold, dashboard UI, Prisma data model, initial SQL migration, health endpoint, and protected farm/field API routes. Per-user authentication, database provisioning, AI frontend wiring, real weather/soil integrations, and build/deployment verification remain to be completed. The server-side advisor route is implemented but has not been exercised with a live API key. The dashboard intentionally shows empty states rather than fabricated farm data.
+This repository currently contains the first application scaffold, dashboard UI, Prisma data model, initial SQL migration, health endpoint, and protected farm/field API routes. Database provisioning, AI frontend wiring, real weather/soil integrations, email verification, password recovery, rate limiting, and production deployment verification remain to be completed. The auth and farm API build must pass CI before deployment. The dashboard intentionally shows empty states rather than fabricated farm data.
