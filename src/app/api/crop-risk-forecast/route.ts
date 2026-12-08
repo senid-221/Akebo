@@ -121,6 +121,10 @@ export async function GET(request: NextRequest) {
 
   const latitude = centers.map(point => point.lat).join(",");
   const longitude = centers.map(point => point.lon).join(",");
+  const providerApiKey = process.env.OPEN_METEO_API_KEY?.trim();
+  const providerUrl = providerApiKey
+    ? "https://customer-api.open-meteo.com/v1/forecast"
+    : "https://api.open-meteo.com/v1/forecast";
   const params = new URLSearchParams({
     latitude,
     longitude,
@@ -128,9 +132,10 @@ export async function GET(request: NextRequest) {
     timezone: "Africa/Kigali",
     forecast_days: "7",
   });
+  if (providerApiKey) params.set("apikey", providerApiKey);
 
   try {
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
+    const response = await fetch(`${providerUrl}?${params.toString()}`, {
       next: { revalidate: 900 },
       headers: { Accept: "application/json" },
     });
