@@ -57,3 +57,60 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Acreage-inspired record workspace: compact, calm and data-first. */
+.accountbar {
+  position: sticky; top: 0; z-index: 25; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 3vw, 42px);
+  border-bottom: 1px solid var(--akebo-line); background: rgba(255,254,250,.96);
+  color: #596456; font-size: 11px; backdrop-filter: blur(10px);
+}
+.accountbar span { display: grid; gap: 2px; }
+.accountbar small { color: #879083; font-size: 10px; }
+.accountbar button {
+  border: 1px solid var(--akebo-line); border-radius: 7px; padding: 7px 11px;
+  background: #fffefa; color: #526348; font: inherit; cursor: pointer;
+}
+.farm-workspace {
+  width: min(1500px, calc(100% - 48px)); margin: 24px auto; padding: 22px;
+  border: 1px solid var(--akebo-line); border-radius: 12px;
+  background: var(--akebo-surface); box-shadow: none;
+}
+.farm-workspace-head { align-items: center; }
+.farm-workspace-head h2, .farm-workspace-head h3 { color: var(--akebo-ink); letter-spacing: -.25px; }
+.farm-workspace-head p { color: #7c8778; }
+.farm-form { gap: 11px; padding: 14px; border: 1px solid var(--akebo-line); border-radius: 9px; background: #fafbf7; }
+.farm-form label { color: #687363; font-size: 10px; }
+.farm-form input, .farm-form select, .farm-form textarea {
+  min-height: 36px; border: 1px solid #dfe4d8; border-radius: 7px;
+  background: #fffefa; color: #344333; font: inherit; font-size: 11px;
+}
+.farm-list, .task-record-list { gap: 7px; }
+.farm-list-item, .task-record {
+  border: 1px solid #e9ece4; border-radius: 8px; background: #fffefa;
+}
+.farm-list-item { padding: 11px 12px; }
+.farm-list-item strong, .task-record strong { color: #354534; }
+.farm-list-item small, .task-record small { color: #879183; }
+.field-manager, .task-manager, .farm-record-panels { margin-top: 15px; }
+.field-manager, .task-manager {
+  padding: 14px; border: 1px solid var(--akebo-line); border-radius: 10px; background: #fffefa;
+}
+.field-manager h3, .task-manager h3 { color: #354534; }
+.field-record { border-color: #e9ece4; }
+.ai-workspace { width: min(1500px, calc(100% - 48px)); margin: 24px auto; }
+.ai-tool { border: 1px solid var(--akebo-line); background: var(--akebo-surface); }
+.ai-tool-head h3 { color: #354534; }
+.ai-question-form textarea, .crop-form input, .crop-form textarea {
+  border-color: #dfe4d8; border-radius: 8px; background: #fffefa; color: #344333;
+}
+.auth-submit { border-radius: 8px; background: var(--akebo-green); }
+.auth-submit.compact { min-height: 32px; padding: 7px 11px; }
+.auth-screen { background: var(--akebo-canvas); }
+.auth-card { border: 1px solid var(--akebo-line); border-radius: 13px; box-shadow: 0 12px 36px rgba(36,54,34,.06); }
+@media (max-width: 720px) {
+  .accountbar { padding: 9px 14px; }
+  .farm-workspace, .ai-workspace { width: calc(100% - 26px); margin: 14px auto; padding: 13px; }
+  .farm-workspace-head { align-items: flex-start; }
+}
