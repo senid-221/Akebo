@@ -272,6 +272,7 @@ model SoilSensorDevice {
   field       Field    @relation(fields: [fieldId], references: [id], onDelete: Cascade)
   readings    SoilSensorReading[]
   calibrations SoilSensorCalibration[]
+  alerts      SoilSensorAlert[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -320,4 +321,23 @@ model SoilSensorCalibration {
 
   @@index([deviceId, parameter, observedAt])
   @@index([recordedByUserId, createdAt])
+}
+
+model SoilSensorAlert {
+  id          String   @id @default(cuid())
+  deviceId    String
+  device      SoilSensorDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  code        String
+  severity    String   @default("WARNING")
+  message     String
+  status      String   @default("OPEN")
+  occurrences Int      @default(1)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  resolvedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([deviceId, code])
+  @@index([deviceId, status, lastSeenAt])
 }
