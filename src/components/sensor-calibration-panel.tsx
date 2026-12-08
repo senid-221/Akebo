@@ -12,8 +12,9 @@ type Calibration = {
 type Diagnostics = {
   connection: string; lastSeenAt: string | null; lastSeenAgeSeconds: number | null;
   readingCount: number; latestReadingAt: string | null; firstReadingAt: string | null;
-  calibrationRecordCount: number; calibrationEvidence: string;
+  calibrationRecordCount: number; calibrationEvidence: string; faultCount: number;
 };
+type Fault = { code: string; severity: "WARNING" | "INFO"; message: string };
 type Draft = {
   parameter: string; sensorValue: string; referenceValue: string; unit: string;
   referenceMethod: string; observedAt: string; notes: string;
@@ -27,6 +28,7 @@ const formatDate = (value: string | null) => value ? new Date(value).toLocaleStr
 export function SensorCalibrationPanel({ fieldId, deviceId }: { fieldId: string; deviceId: string }) {
   const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [records, setRecords] = useState<Calibration[]>([]);
+  const [faults, setFaults] = useState<Fault[]>([]);
   const [draft, setDraft] = useState<Draft>(freshDraft);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -40,6 +42,7 @@ export function SensorCalibrationPanel({ fieldId, deviceId }: { fieldId: string;
       if (!response.ok) throw new Error(result.error || "Could not load sensor diagnostics.");
       setDiagnostics(result.diagnostics);
       setRecords(result.calibrations ?? []);
+      setFaults(result.faults ?? []);
       setMessage("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not load diagnostics.");
@@ -86,8 +89,16 @@ export function SensorCalibrationPanel({ fieldId, deviceId }: { fieldId: string;
         <div><small>Latest reading</small><strong>{formatDate(diagnostics.latestReadingAt)}</strong></div>
         <div><small>First reading</small><strong>{formatDate(diagnostics.firstReadingAt)}</strong></div>
         <div><small>Reference records</small><strong>{diagnostics.calibrationRecordCount}</strong></div>
+        <div><small>Detected issues</small><strong>{diagnostics.faultCount}</strong></div>
       </div>}
       <p className="soil-intelligence-note">Diagnostics are based on records received by AKEBO. A recent heartbeat does not prove the probe is accurate or that 4G/RS485 hardware is fault-free.</p>
+      <div className="soil-fault-list" aria-live="polite">
+        <strong>Automatic fault screening</strong>
+        {faults.length ? faults.map(fault => <div className="soil-fault-item" key={fault.code}>
+          <span>{fault.severity === "WARNING" ? "Warning" : "Info"} · {fault.code.replaceAll("_", " ")}</span>
+          <p>{fault.message}</p>
+        </div>) : <p>No fault patterns detected in the available records. This does not certify sensor accuracy or hardware health.</p>}
+      </div>
       <h4>Record a reference comparison</h4>
       <div className="soil-form-grid">
         <label>Parameter<select value={draft.parameter} onChange={e => update("parameter", e.target.value)}>
