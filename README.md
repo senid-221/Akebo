@@ -166,6 +166,6 @@ The sensor's actual hardware, calibration and analytical method determine whethe
 
 The protected administration page is available at `/admin/soil-sensors`. Configure the server-side environment variable `AKEBO_ADMIN_EMAILS` as a comma-separated list of exact administrator email addresses. Only authenticated accounts whose email matches this allowlist can access the page and its API. Do not expose this variable through a `NEXT_PUBLIC_` variable.
 
-Administrators can inspect registered devices, owning farmer and field, last contact, reading count and latest measurements, and disable/reactivate device credentials. Disabled devices are rejected by the ingestion endpoint. The one-time device token is never returned by the admin listing API because only its hash is stored.
+Administrators can inspect up to 500 registered devices, owning farmer and field, last contact, reading count and latest measurements, and disable/reactivate device credentials. The dashboard does not expose device bearer tokens; tokens are stored only as hashes and can be revealed only once during farmer-side registration. Disabled devices are rejected by the ingestion endpoint. The one-time device token is never returned by the admin listing API because only its hash is stored.
 
 Farm owners continue to provision devices from their field's Soil Intelligence panel. Device registration token is shown once and must be saved securely. Add the same admin allowlist value to the Vercel Production environment and redeploy before using this page.
