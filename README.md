@@ -95,3 +95,10 @@ npm run db:deploy
 ## National crop monitoring map and verified trends
 
 The national agriculture intelligence API now includes a 365-day observation window, verified-only district counts, a 12-month verified trend, and active advisory totals. District marker positions use published district-centre coordinates from the [Open Admin Data Rwanda administrative divisions dataset](https://github.com/open-admin-data/rwanda-administrative-divisions), licensed CC BY 4.0. These are centre points, not district boundary polygons and not farm locations. Verified counts are hidden below the minimum group size of three. Submitted observations and reviewer-verified observations are kept separate.
+
+
+## Seven-day crop weather exposure forecast
+
+Authenticated users can view the seven-day weather outlook for all 30 Rwanda districts in the Crop Risk Forecasting dashboard. The server-side endpoint `GET /api/crop-risk-forecast` retrieves daily precipitation amount, precipitation probability, minimum/maximum temperature and maximum wind speed from the [Open-Meteo Forecast API](https://open-meteo.com/en/docs). Multi-coordinate requests use published district-centre coordinates from [Open Admin Data Rwanda administrative divisions](https://github.com/open-admin-data/rwanda-administrative-divisions) (CC BY 4.0). Weather responses are revalidated by Next.js every 15 minutes.
+
+The dashboard flags transparent general weather exposure thresholds: at least 30 mm daily rain; four or more days with at least 5 mm rain; three consecutive days below 1 mm rain; maximum temperature at least 32°C; and maximum wind speed at least 50 km/h. These are screening heuristics, not crop-specific damage thresholds, official Rwanda Meteorology Agency warnings, or disease probabilities. District-centre model grid cells do not represent every farm's altitude, soil, crop, variety, planting stage, drainage or microclimate. The UI shows provider attribution, update time, daily forecast values and methodology caveats. If the provider is unavailable or returns incomplete data, the endpoint reports an error rather than fabricating a forecast.
