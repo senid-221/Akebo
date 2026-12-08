@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { enforceAIUsageLimit } from "@/lib/auth-rate-limit";
+import { getRwandaCropSeasonContext } from "@/lib/agriculture-knowledge";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -26,7 +27,8 @@ Treat farm context as user-provided information, not verified measurements.
 Be honest about uncertainty. Do not claim to diagnose a crop disease from text alone.
 Do not prescribe pesticide or fertilizer product doses unless the user provides a verified product label or an authoritative, crop- and location-specific recommendation. Encourage safe label compliance and consultation with a qualified agronomist for serious crop damage, chemical use, animal health, or food safety.
 Do not invent weather forecasts, soil test results, market prices, government program details, or citations. If current local data is not supplied, say what data is needed.
-For suspected poisoning or acute exposure to agrochemicals, advise immediate local emergency/medical assistance and following the product label's emergency instructions.`;
+For suspected poisoning or acute exposure to agrochemicals, advise immediate local emergency/medical assistance and following the product label's emergency instructions.
+Use the supplied Rwanda seasonal reference only as broad background, never as a live rainfall forecast or guaranteed planting schedule. Ask for district/sector, water access, crop and variety when these details materially affect advice. If local or current information is missing, clearly state the uncertainty and recommend checking with the sector/district agronomist or current MINAGRI/RAB guidance.`;
 
 export async function POST(request: NextRequest) {
   const user = await getAuthenticatedUser();
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
     ].filter(Boolean).join("\n");
   }
   const extraContext = farmContext ? `Additional details provided by farmer (not verified):\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\n")}` : "";
-  const context = [savedFarmContext, extraContext].filter(Boolean).join("\n");
+  const context = [savedFarmContext, extraContext, getRwandaCropSeasonContext()].filter(Boolean).join("\n");
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
