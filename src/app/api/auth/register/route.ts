@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { createUserSession, hashPassword, isSameOriginRequest } from "@/lib/auth";
+import { enforceAuthRateLimit } from "@/lib/auth-rate-limit";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,8 @@ export async function POST(request: NextRequest) {
 
   const email = parsed.data.email.toLowerCase();
   try {
+    const limit = await enforceAuthRateLimit(request, email, "register");
+    if (!limit.allowed) return NextResponse.json({ error: "Too many registration attempts. Please try again later." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
     const user = await prisma.user.create({
       data: { name: parsed.data.name, email, passwordHash: await hashPassword(parsed.data.password) },
       select: { id: true, name: true, email: true },
