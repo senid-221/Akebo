@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, AlertTriangle, ArrowLeft, BellRing, CheckCircle2, RefreshCw, ShieldCheck, Sprout, Wifi } from "lucide-react";
 
@@ -61,7 +61,7 @@ export function AdminDashboard({ adminEmail, sensorAdmin, agricultureOfficial }:
     finally { setBusy(""); }
   }
 
-  async function issueAlert(event: React.FormEvent<HTMLFormElement>) {
+  async function issueAlert(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy("alert"); setError(""); setNotice("");
     try {
       const response = await fetch("/api/admin/agriculture-alerts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, message, district, crop: crop || null, level, expiresInDays: Number(expiresInDays) }) });
