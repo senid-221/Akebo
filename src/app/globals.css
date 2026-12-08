@@ -197,3 +197,36 @@ a{color:inherit;text-decoration:none}
 .national-intel-error button{display:flex;align-items:center;gap:6px;border:1px solid #dfe7df;background:#fff;border-radius:8px;padding:8px 10px;font-size:10px;color:#315b46}
 @media(max-width:800px){.national-intel{width:calc(100% - 30px);padding:16px}.national-intel-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.national-intel-grid{grid-template-columns:1fr}.national-intel-summary{gap:6px}.national-intel-summary>div{padding:10px}.national-intel-summary span{font-size:9px}.national-intel-summary strong{font-size:19px}}
+
+
+/* Official crop-health review queue and farmer notifications */
+.agri-review-notifications{width:min(calc(100% - 48px),1050px);margin:0 auto 22px;display:grid;gap:14px}
+.agri-review-panel,.agri-notice-panel{background:#fff;border:1px solid #e3eae2;border-radius:16px;padding:19px}
+.agri-review-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.agri-review-head h2{display:flex;align-items:center;gap:8px;font-size:17px;color:#263d31;margin:6px 0}
+.agri-review-head h2 small{font-size:9px;font-weight:600;background:#edf4eb;color:#315b46;border-radius:20px;padding:4px 7px}
+.agri-review-head p{font-size:11px;color:#718078;margin:0;line-height:1.6}
+.agri-review-head>button{border:1px solid #e2e9e1;background:#fff;color:#42644c;border-radius:8px;padding:8px;display:grid;place-items:center}
+.agri-review-count{font-size:10px;color:#42644c;background:#edf4eb;border-radius:20px;padding:7px 10px;white-space:nowrap}
+.agri-review-safety{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:9px;background:#f2f7f0;color:#49664e;font-size:10px;line-height:1.6;margin-bottom:12px}
+.agri-review-safety svg{flex:none}
+.agri-review-muted{font-size:11px;color:#829087;line-height:1.6}
+.agri-review-card{padding:14px 0;border-top:1px solid #edf0eb}
+.agri-review-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.agri-review-card-head strong{font-size:12px;color:#2d4435}
+.agri-review-card-head small{display:block;font-size:10px;color:#87938b;margin-top:5px}
+.agri-review-card>p{font-size:11px;color:#59685e;line-height:1.65;margin:10px 0}
+.agri-review-note{display:grid;gap:6px;font-size:10px;color:#5f7064;margin-top:10px}
+.agri-review-note textarea{width:100%;resize:vertical;border:1px solid #dfe7df;border-radius:8px;padding:9px;font:inherit;font-size:11px;color:#34483a;background:#fff}
+.agri-review-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.agri-review-actions button{display:flex;align-items:center;gap:6px;border:1px solid #dfe7df;background:#fff;color:#56675c;border-radius:8px;padding:8px 10px;font-size:10px}
+.agri-review-actions button:last-child{background:#315b46;color:#fff;border-color:#315b46}
+.agri-review-actions button:disabled{opacity:.55;cursor:wait}
+.agri-notice-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid #edf0eb;cursor:pointer}
+.agri-notice-item strong{font-size:11px;color:#2d4435}
+.agri-notice-item p{font-size:10px;color:#627166;line-height:1.6;margin:5px 0}
+.agri-notice-item small{font-size:9px;color:#89958c}
+.agri-notice-item.unread{background:#f8fbf7;margin:0 -8px;padding:12px 8px}
+.agri-notice-dot{width:7px;height:7px;border-radius:50%;background:#5b8b62;flex:none;margin-top:4px}
+@media(max-width:800px){.agri-review-notifications{width:calc(100% - 30px)}}
+@media(max-width:520px){.agri-review-panel,.agri-notice-panel{padding:15px}.agri-review-head h2{font-size:15px}.agri-review-actions{justify-content:stretch}.agri-review-actions button{flex:1;justify-content:center;padding:8px 5px;font-size:9px}}
