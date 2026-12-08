@@ -55,10 +55,10 @@ export async function POST(request: NextRequest) {
           cycle.expectedHarvestDate ? `expected harvest date: ${cycle.expectedHarvestDate.toISOString().slice(0, 10)}` : "",
         ].filter(Boolean).join("; ")),
       ]),
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
   }
-  const extraContext = farmContext ? `Additional details provided by farmer (not verified):\\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\\n")}` : "";
-  const context = [savedFarmContext, extraContext].filter(Boolean).join("\\n");
+  const extraContext = farmContext ? `Additional details provided by farmer (not verified):\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\n")}` : "";
+  const context = [savedFarmContext, extraContext].filter(Boolean).join("\n");
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
