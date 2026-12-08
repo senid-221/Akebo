@@ -29,7 +29,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
   const device = await ownedDevice(fieldId, deviceId, user.id);
   if (!device) return NextResponse.json({ error: "Sensor device not found." }, { status: 404 });
 
-  const [calibrations, readingCount, latestReading, firstReading] = await Promise.all([
+  const [calibrations, readingCount, latestReading, firstReading, recentReadingsResult] = await Promise.all([
     prisma.soilSensorCalibration.findMany({
       where: { deviceId }, orderBy: { observedAt: "desc" }, take: 50,
       select: { id: true, parameter: true, sensorValue: true, referenceValue: true, unit: true, referenceMethod: true, observedAt: true, notes: true, createdAt: true },
@@ -37,9 +37,37 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
     prisma.soilSensorReading.count({ where: { deviceId } }),
     prisma.soilSensorReading.findFirst({ where: { deviceId }, orderBy: { measuredAt: "desc" }, select: { measuredAt: true } }),
     prisma.soilSensorReading.findFirst({ where: { deviceId }, orderBy: { measuredAt: "asc" }, select: { measuredAt: true } }),
+    prisma.soilSensorReading.findMany({
+      where: { deviceId }, orderBy: { measuredAt: "desc" }, take: 30,
+      select: { measuredAt: true, ph: true, moisture: true, moistureUnit: true, temperature: true, temperatureUnit: true, nitrogen: true, phosphorus: true, potassium: true, ec: true },
+    }),
   ]);
 
+  const recentReadings = recentReadingsResult;
   const lastSeenAgeSeconds = device.lastSeenAt ? Math.max(0, Math.floor((Date.now() - device.lastSeenAt.getTime()) / 1000)) : null;
+  const faults: Array<{ code: string; severity: "WARNING" | "INFO"; message: string }> = [];
+  if (lastSeenAgeSeconds === null) faults.push({ code: "NO_HEARTBEAT", severity: "WARNING", message: "This device has not reported a successful reading yet." });
+  else if (lastSeenAgeSeconds > 15 * 60) faults.push({ code: "STALE_DATA", severity: "WARNING", message: "No recent sensor contact. Check power, mobile data, signal and device logs." });
+  if (recentReadings.length >= 5) {
+    const chronological = [...recentReadings].reverse();
+    const numericKeys = ["ph", "moisture", "temperature", "nitrogen", "phosphorus", "potassium", "ec"] as const;
+    for (const key of numericKeys) {
+      const values = chronological.map(item => item[key]).filter((value): value is number => value !== null);
+      if (values.length >= 5 && values.slice(-5).every(value => value === values[values.length - 1])) {
+        const first = chronological.find(item => item[key] !== null);
+        const last = chronological[chronological.length - 1];
+        if (first && last.measuredAt.getTime() - first.measuredAt.getTime() >= 20 * 60_000) {
+          faults.push({ code: `FLATLINE_${key.toUpperCase()}`, severity: "WARNING", message: `${key.toUpperCase()} has repeated the exact same value across five or more readings over at least 20 minutes. Check the probe and wiring; stable conditions can also cause this.` });
+        }
+      }
+    }
+  }
+  for (const item of recentReadings) {
+    if (item.ph !== null && (item.ph < 0 || item.ph > 14)) faults.push({ code: "PH_OUT_OF_RANGE", severity: "WARNING", message: "A pH value outside the physical 0–14 scale was received." });
+    if (item.moisture !== null && item.moistureUnit === "%" && (item.moisture < 0 || item.moisture > 100)) faults.push({ code: "MOISTURE_OUT_OF_RANGE", severity: "WARNING", message: "A moisture percentage outside 0–100% was received." });
+    if (item.temperature !== null && item.temperatureUnit?.toLowerCase().includes("c") && (item.temperature < -50 || item.temperature > 100)) faults.push({ code: "TEMPERATURE_OUT_OF_RANGE", severity: "WARNING", message: "A temperature reading is outside the broad -50 to 100°C screening range." });
+  }
+  const uniqueFaults = [...new Map(faults.map(item => [item.code, item])).values()];
   return NextResponse.json({
     device,
     diagnostics: {
@@ -52,7 +80,9 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
       firstReadingAt: firstReading?.measuredAt ?? null,
       calibrationRecordCount: calibrations.length,
       calibrationEvidence: calibrations.length ? "REFERENCE_COMPARISONS_RECORDED" : "NO_REFERENCE_COMPARISON_RECORDED",
+      faultCount: uniqueFaults.length,
     },
+    faults: uniqueFaults,
     calibrations: calibrations.map(record => ({
       ...record,
       absoluteDifference: Math.abs(record.sensorValue - record.referenceValue),
