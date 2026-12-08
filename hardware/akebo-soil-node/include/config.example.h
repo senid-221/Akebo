@@ -47,8 +47,17 @@
 #define SCALE_TEMPERATURE 10.0f
 #define SCALE_EC 1.0f
 
+// Set units exactly as documented by the selected probe.
+#define UNIT_NITROGEN "mg/kg"
+#define UNIT_PHOSPHORUS "mg/kg"
+#define UNIT_POTASSIUM "mg/kg"
+#define UNIT_MOISTURE "%"
+#define UNIT_TEMPERATURE "°C"
+#define UNIT_EC "µS/cm"
+
+// Name of a CA certificate file already uploaded to the SIM7670G modem.
+// TinyGSM selects the modem-stored file; it does not upload PEM text.
+#define AKEBO_ROOT_CA_FILE "akebo-root-ca.pem"
+
 // Use the CA certificate chain for the AKEBO deployment host.
 // Never disable certificate validation in production.
-static const char AKEBO_ROOT_CA[] PROGMEM = R"EOF(
-PASTE_TRUSTED_ROOT_CA_PEM_HERE
-)EOF";
