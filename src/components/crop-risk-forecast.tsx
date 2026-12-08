@@ -30,6 +30,7 @@ type DistrictForecast = {
   };
 };
 type CropPlanDraft = { crop: string; variety: string; plantingDate: string; expectedHarvestDate: string };
+type FarmCalendarEvent = { id: string; date: string; title: string; kind: "TASK" | "PLANTING" | "HARVEST"; farmName: string; fieldName: string };
 type ForecastResponse = {
   provider: string;
   generatedAt: string;
@@ -74,6 +75,8 @@ export function CropRiskForecast() {
   const [cropPlanDrafts, setCropPlanDrafts] = useState<Record<string, CropPlanDraft>>({});
   const [cropPlanSaving, setCropPlanSaving] = useState<string | null>(null);
   const [cropPlanMessage, setCropPlanMessage] = useState("");
+  const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -96,6 +99,28 @@ export function CropRiskForecast() {
     () => data?.districts.find(district => district.name === selectedDistrict) ?? null,
     [data, selectedDistrict],
   );
+  const calendarEvents = useMemo<FarmCalendarEvent[]>(() => (data?.myFarms ?? []).flatMap(farm => farm.fields.flatMap(field => [
+    ...field.tasks.filter(task => task.dueDate).map(task => ({ id: "task-" + task.id, date: task.dueDate!.slice(0, 10), title: task.title, kind: "TASK" as const, farmName: farm.name, fieldName: field.name })),
+    ...field.crops.flatMap(crop => [
+      ...(crop.plantingDate ? [{ id: "plant-" + crop.id, date: crop.plantingDate.slice(0, 10), title: crop.crop + " planting", kind: "PLANTING" as const, farmName: farm.name, fieldName: field.name }] : []),
+      ...(crop.expectedHarvestDate ? [{ id: "harvest-" + crop.id, date: crop.expectedHarvestDate.slice(0, 10), title: crop.crop + " expected harvest", kind: "HARVEST" as const, farmName: farm.name, fieldName: field.name }] : []),
+    ]),
+  ])), [data]);
+  const calendarCells = useMemo(() => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const dayCount = new Date(year, month + 1, 0).getDate();
+    const cellCount = Math.ceil((firstWeekday + dayCount) / 7) * 7;
+    return Array.from({ length: cellCount }, (_, index) => {
+      const day = index - firstWeekday + 1;
+      return day > 0 && day <= dayCount ? new Date(year, month, day) : null;
+    });
+  }, [calendarMonth]);
+  const calendarMonthPrefix = calendarMonth.getFullYear() + "-" + String(calendarMonth.getMonth() + 1).padStart(2, "0");
+  const selectedDayEvents = calendarEvents.filter(event => event.date === selectedCalendarDate);
+  const calendarDateKey = (date: Date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+
   const saveGrowthStage = useCallback(async (farmId: string, fieldId: string, cropCycleId: string) => {
     const growthStage = stageDrafts[cropCycleId];
     if (!growthStage) return;
@@ -247,6 +272,33 @@ export function CropRiskForecast() {
             {taskMessage && <p className="crop-risk-stage-message" role="status">{taskMessage}</p>}
             {farm.weatherAssessment && <p className="crop-risk-farm-note">{farm.weatherAssessment.summary}. District-centre weather is a regional approximation, not a measurement from your field.</p>}
           </article>)}
+      </div>
+      <div className="crop-season-calendar">
+        <div className="crop-season-calendar-head">
+          <div><strong>Farm season calendar</strong><small>Saved planting dates, expected harvests and scheduled field tasks.</small></div>
+          <div className="crop-season-calendar-nav">
+            <button type="button" aria-label="Previous month" onClick={() => { const next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); setCalendarMonth(next); setSelectedCalendarDate(calendarDateKey(next)); }}>‹</button>
+            <strong>{calendarMonth.toLocaleDateString("en-RW", { month: "long", year: "numeric" })}</strong>
+            <button type="button" aria-label="Next month" onClick={() => { const next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); setCalendarMonth(next); setSelectedCalendarDate(calendarDateKey(next)); }}>›</button>
+          </div>
+        </div>
+        <div className="crop-season-calendar-grid">
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => <span className="crop-season-calendar-weekday" key={day}>{day}</span>)}
+          {calendarCells.map((day, index) => {
+            if (!day) return <span className="crop-season-calendar-blank" key={"blank-" + index}/>;
+            const key = calendarDateKey(day);
+            const count = calendarEvents.filter(event => event.date === key).length;
+            return <button type="button" key={key} className={`crop-season-calendar-day ${selectedCalendarDate === key ? "selected" : ""}`} onClick={() => setSelectedCalendarDate(key)}>
+              <span>{day.getDate()}</span>{count > 0 && <small>{count} event{count === 1 ? "" : "s"}</small>}
+            </button>;
+          })}
+        </div>
+        <div className="crop-season-calendar-legend"><span><i className="task"/>Tasks</span><span><i className="plant"/>Planting</span><span><i className="harvest"/>Harvest</span></div>
+        <div className="crop-season-calendar-events">
+          <strong>{new Date(selectedCalendarDate + "T12:00:00").toLocaleDateString("en-RW", { weekday: "long", day: "numeric", month: "long" })}</strong>
+          {selectedDayEvents.length ? selectedDayEvents.map(event => <div className="crop-season-calendar-event" key={event.id}><i className={event.kind.toLowerCase()}/><div><span>{event.title}</span><small>{event.farmName} · {event.fieldName}</small></div></div>) : <small>No saved farm activities for this date.</small>}
+        </div>
+        <p>Calendar entries are based only on dates you have saved. Expected harvest dates are planning estimates entered by you, not AI predictions.</p>
       </div>
       <div className="crop-risk-district-list">
         <div className="crop-risk-list-head"><strong>District outlook</strong><span>Choose a district for daily details</span></div>
