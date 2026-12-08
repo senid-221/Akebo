@@ -31,4 +31,6 @@ function DashboardContent() {
     </main></div>;
 }
 
-export default function Home() {\n  return <AuthShell><DashboardContent /></AuthShell>;\n}\n
+export default function Home() {
+  return <AuthShell><DashboardContent /></AuthShell>;
+}
