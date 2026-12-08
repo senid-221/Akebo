@@ -48,7 +48,7 @@ export function HarvestYieldIntelligence() {
     const activeFarm = selectedFarmId && farmList.some(f => f.id === selectedFarmId) ? selectedFarmId : (farmId || farmList[0]?.id || "");
     setFarmId(activeFarm);
     if (!activeFarm) { setFields([]); setHarvests([]); setCropYears([]); return; }
-    const [fieldResponse, harvestResponse] = await Promise.all([
+    const [fieldResponse, harvestResponse, expenseResponse] = await Promise.all([
       fetch(`/api/farms/${activeFarm}/fields`, { cache: "no-store" }),
       fetch(`/api/farms/${activeFarm}/harvests`, { cache: "no-store" }),
       fetch(`/api/farms/${activeFarm}/expenses`, { cache: "no-store" }),
@@ -105,9 +105,9 @@ export function HarvestYieldIntelligence() {
     setFarmId(nextId);
     setNotice("");
     try {
-      const [fr, hr] = await Promise.all([fetch(`/api/farms/${nextId}/fields`, { cache: "no-store" }), fetch(`/api/farms/${nextId}/harvests`, { cache: "no-store" })]);
-      if (!fr.ok || !hr.ok) throw new Error("Could not load this farm's records.");
-      const [fd, hd] = await Promise.all([fr.json(), hr.json()]);
+      const [fr, hr, er] = await Promise.all([fetch(`/api/farms/${nextId}/fields`, { cache: "no-store" }), fetch(`/api/farms/${nextId}/harvests`, { cache: "no-store" }), fetch(`/api/farms/${nextId}/expenses`, { cache: "no-store" })]);
+      if (!fr.ok || !hr.ok || !er.ok) throw new Error("Could not load this farm's records.");
+      const [fd, hd, ed] = await Promise.all([fr.json(), hr.json(), er.json()]);
       setFields(fd.fields ?? []);
       setHarvests(hd.harvests ?? []);
       setCropYears(hd.cropYearSummary ?? []);
