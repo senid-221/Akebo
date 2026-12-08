@@ -181,7 +181,7 @@ export async function GET(request: NextRequest) {
         id: true, name: true, district: true, sector: true,
         fields: { select: { id: true, name: true, soilType: true, cropCycles: {
           where: { status: { notIn: ["HARVESTED", "CANCELLED"] } },
-          select: { id: true, crop: true, variety: true, plantingDate: true, expectedHarvestDate: true, status: true },
+          select: { id: true, crop: true, variety: true, plantingDate: true, expectedHarvestDate: true, growthStage: true, status: true },
           orderBy: { createdAt: "desc" },
         } } },
       },
