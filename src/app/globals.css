@@ -651,3 +651,50 @@ a{color:inherit;text-decoration:none}
 .farm-decision-error{font-size:11px;color:#a33d32}
 .farm-decision-empty{padding:10px;border-radius:8px;background:#f5f7f4;color:var(--muted,#718078);font-size:11px}
 @media(max-width:560px){.farm-decision-head{align-items:center}.farm-decision{padding:10px}.farm-decision-refresh{white-space:nowrap}}
+
+/* AKEBO admin dashboard and farmer notifications */
+.akebo-admin-section{margin:22px 0;padding:22px;background:#fff;border:1px solid #e5ebe5;border-radius:14px}
+.akebo-admin-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.akebo-admin-section-head h2{margin:4px 0 5px;font-size:19px;color:#213b2d}
+.akebo-admin-section-head p{margin:0;color:#758178;font-size:13px;line-height:1.5}
+.akebo-admin-count{padding:6px 10px;border-radius:20px;background:#f0f4ef;color:#45634e;font-size:12px;white-space:nowrap}
+.akebo-admin-report-text{margin:12px 0;color:#48584d;font-size:13px;line-height:1.6}
+.akebo-admin-device-footer>div{display:flex;gap:8px;flex-wrap:wrap}
+.akebo-admin-device-footer button{border:1px solid #dce5dc;border-radius:8px;padding:8px 11px;background:#fff;color:#34513c;font-size:12px;cursor:pointer}
+.akebo-admin-device-footer button:last-child,.akebo-admin-primary{background:#244b36;color:#fff;border-color:#244b36}
+.akebo-admin-device-footer button:disabled,.akebo-admin-toolbar button:disabled{opacity:.55;cursor:wait}
+.akebo-admin-alert-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.akebo-admin-alert-form label{display:flex;flex-direction:column;gap:6px;color:#45564a;font-size:12px;font-weight:600}
+.akebo-admin-alert-form input,.akebo-admin-alert-form select,.akebo-admin-alert-form textarea{width:100%;min-width:0;border:1px solid #dce5dc;border-radius:8px;padding:10px 11px;background:#fff;color:#24372a;font:inherit;font-weight:400}
+.akebo-admin-alert-form .wide{grid-column:1/-1}
+.akebo-admin-primary{justify-self:start;border:1px solid #244b36;border-radius:8px;padding:10px 15px;font-size:13px;cursor:pointer}
+.akebo-admin-primary:disabled{opacity:.55;cursor:not-allowed}
+.akebo-admin-notice{margin:12px 0;padding:11px 13px;border:1px solid #cfe3d1;border-radius:9px;background:#f3faf3;color:#315b3a;font-size:13px}
+.akebo-admin-intelligence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.akebo-admin-intelligence>div{padding:14px;border:1px solid #e5ebe5;border-radius:10px;background:#fafcf9}
+.akebo-admin-intelligence small{display:block;color:#718076;font-size:11px}
+.akebo-admin-intelligence strong{display:block;margin-top:6px;color:#294734;font-size:21px}
+.akebo-admin-disclaimer{display:flex;align-items:flex-start;gap:7px;margin:12px 0;color:#77837a;font-size:11px;line-height:1.5}
+.akebo-admin-stats>div>a{display:inline-block;margin-top:7px;color:#426b4c;font-size:11px;text-decoration:none}
+.notifications-page{max-width:1120px;margin:0 auto;padding:28px 22px 48px}
+.notifications-page .akebo-page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.akebo-back-link{display:inline-block;margin-bottom:12px;color:#5d765f;font-size:12px;text-decoration:none}
+.notifications-count{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e0e8df;border-radius:9px;color:#47614c;font-size:12px;white-space:nowrap}
+.akebo-page-panel{padding:18px;background:#fff;border:1px solid #e5ebe5;border-radius:13px}
+.notifications-toolbar{display:flex;align-items:center;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #edf1ed;color:#78847a;font-size:12px}
+.notifications-toolbar button,.notification-actions button{display:flex;align-items:center;gap:6px;border:1px solid #dce5dc;border-radius:8px;padding:7px 10px;background:#fff;color:#3e6045;font-size:12px;cursor:pointer}
+.notifications-list{display:flex;flex-direction:column}
+.notification-item{display:flex;align-items:flex-start;gap:13px;padding:16px 4px;border-bottom:1px solid #edf1ed}
+.notification-item:last-child{border-bottom:0}
+.notification-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#eff5ef;color:#507353}
+.notification-body{flex:1;min-width:0}
+.notification-title{color:#2c4031;font-size:14px;font-weight:650}
+.notification-body p{margin:5px 0;color:#68766c;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.notification-body time{color:#8b968d;font-size:11px}
+.notification-actions{display:flex;align-items:center;gap:8px;color:#8b968d;font-size:11px}
+.notification-item.unread{background:#fbfdfb}
+.notification-item.unread .notification-title:after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border-radius:50%;background:#63946a;vertical-align:middle}
+.akebo-empty-state{display:flex;flex-direction:column;align-items:center;gap:9px;padding:42px 12px;color:#7b897e;text-align:center;font-size:13px}
+.akebo-empty-state strong{color:#354b3a}
+.akebo-inline-error{padding:10px 12px;border-radius:8px;background:#fff3f1;color:#a34035;font-size:12px}
+@media(max-width:680px){.akebo-admin-section{padding:15px}.akebo-admin-alert-form{grid-template-columns:1fr}.akebo-admin-alert-form .wide{grid-column:auto}.akebo-admin-intelligence{grid-template-columns:1fr}.notifications-page{padding:20px 13px 36px}.notifications-page .akebo-page-header{align-items:flex-start;flex-direction:column}.notification-item{gap:9px}.notification-actions button{padding:7px;font-size:11px}}
