@@ -40,7 +40,7 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Live market prices, produce trading, inventory, sales orders and payment workflows are not implemented.
 - Government agriculture datasets and a permissioned, cited retrieval service for current official agronomy recommendations are not integrated. The curated crop-health reference is educational context, not live guidance or a complete retrieval system.
 - Weather is currently a district-centre seven-day Open-Meteo forecast. It is not a farm sensor reading or an official Meteo Rwanda warning. Commercial deployment requires a valid `OPEN_METEO_API_KEY` subscription.
-- Crop cycles and due-dated tasks can now be recorded, but a visual month/week calendar, season templates and automated crop-specific task schedules are still outstanding.
+- Crop cycles and due-dated tasks can be recorded and displayed in a monthly farm calendar. Week view, season templates and automated crop-specific task schedules are still outstanding.
 - Finance summary is based only on recorded sales and expenses; it is not a complete accounting or tax report. Inventory, sales orders, and payment workflow are not yet implemented.
 - Email verification and password reset routes/UI are implemented in code but need live email-provider/database testing before production use. Admin user/account management, role-based admin permissions beyond the configured allowlist, operational monitoring and alerting still need implementation.
 - AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
