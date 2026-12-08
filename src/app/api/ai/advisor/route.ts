@@ -4,6 +4,7 @@ import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { enforceAIUsageLimit } from "@/lib/auth-rate-limit";
 import { getRwandaCropSeasonContext } from "@/lib/agriculture-knowledge";
+import { RWANDA_DISTRICT_CENTERS } from "@/lib/rwanda-district-centers";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -119,6 +120,40 @@ export async function POST(request: NextRequest) {
       ...observations.map(item => `Farmer crop observation (review: ${item.reviewStatus}; not confirmed diagnosis): ${item.crop}; suspected ${item.suspectedIssue}; severity ${item.severity}; symptoms ${item.symptoms}; observed ${item.observedAt.toISOString()}; status ${item.status}.`),
     ];
     if (operationalContext.length) savedFarmContext += "\\nOperational records (farmer/device supplied; not independently verified):\\n" + operationalContext.join("\\n");
+    const districtCenter = farm.district ? RWANDA_DISTRICT_CENTERS.find(item => item.name.toLowerCase() === farm.district?.toLowerCase()) : null;
+    if (districtCenter) {
+      try {
+        const weatherKey = process.env.OPEN_METEO_API_KEY?.trim();
+        const weatherHost = weatherKey ? "https://customer-api.open-meteo.com/v1/forecast" : "https://api.open-meteo.com/v1/forecast";
+        const weatherParams = new URLSearchParams({
+          latitude: String(districtCenter.lat), longitude: String(districtCenter.lon),
+          daily: "precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max",
+          timezone: "Africa/Kigali", forecast_days: "7",
+        });
+        if (weatherKey) weatherParams.set("apikey", weatherKey);
+        const weatherResponse = await fetch(weatherHost + "?" + weatherParams.toString(), {
+          next: { revalidate: 900 }, headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000),
+        });
+        if (weatherResponse.ok) {
+          const weather = await weatherResponse.json() as { daily?: { time?: string[]; precipitation_sum?: (number | null)[]; precipitation_probability_max?: (number | null)[]; temperature_2m_max?: (number | null)[]; temperature_2m_min?: (number | null)[]; wind_speed_10m_max?: (number | null)[] } };
+          const daily = weather.daily;
+          if (daily?.time?.length) {
+            savedFarmContext += "\\nSeven-day Open-Meteo district-centre forecast for " + farm.district + " (not farm-specific; generated " + new Date().toISOString() + "; provider https://open-meteo.com/en/docs):\\n" +
+              daily.time.map((date, index) => [
+                date,
+                daily.precipitation_sum?.[index] !== null && daily.precipitation_sum?.[index] !== undefined ? "rain " + daily.precipitation_sum[index] + " mm" : "rain unavailable",
+                daily.precipitation_probability_max?.[index] !== null && daily.precipitation_probability_max?.[index] !== undefined ? "rain probability " + daily.precipitation_probability_max[index] + "%" : "",
+                daily.temperature_2m_min?.[index] !== null && daily.temperature_2m_min?.[index] !== undefined ? "min " + daily.temperature_2m_min[index] + "°C" : "",
+                daily.temperature_2m_max?.[index] !== null && daily.temperature_2m_max?.[index] !== undefined ? "max " + daily.temperature_2m_max[index] + "°C" : "",
+                daily.wind_speed_10m_max?.[index] !== null && daily.wind_speed_10m_max?.[index] !== undefined ? "max wind " + daily.wind_speed_10m_max[index] + " km/h" : "",
+              ].filter(Boolean).join("; ")).join("\\n") +
+              "\\nWeather is a district-centre model estimate, not an on-field measurement. Do not claim certainty or infer disease incidence from weather alone.";
+          }
+        }
+      } catch (weatherError) {
+        console.warn("Could not add district forecast to AKEBO advisor context", weatherError);
+      }
+    }
   }
   const extraContext = farmContext ? `Additional details provided by farmer (not verified):\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\n")}` : "";
   const context = [savedFarmContext, extraContext, getRwandaCropSeasonContext()].filter(Boolean).join("\n");
