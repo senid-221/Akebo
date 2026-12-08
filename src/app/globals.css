@@ -610,3 +610,13 @@ a{color:inherit;text-decoration:none}
 .soil-fault-item>span{font-size:10px;font-weight:800;color:#8a5b17}
 .soil-fault-item>p{font-size:11px;line-height:1.55;color:#6f5b3d;margin:4px 0 0}
 .soil-calibration-content h4{font-size:12px;margin:15px 0 8px;color:var(--foreground,#26382d)}
+
+.soil-alert-history{display:grid;gap:8px;margin:12px 0}
+.soil-alert-history>strong{font-size:11px;color:var(--foreground,#26382d)}
+.soil-alert-history>p{font-size:11px;color:var(--muted-foreground,#718078)}
+.soil-alert-history>div{display:grid;gap:5px;padding:10px;border:1px solid var(--border,#e4e9e3);border-radius:8px}
+.soil-alert-history>div>span{justify-self:start;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:800;background:#fff3dc;color:#865d1c}
+.soil-alert-history>div>span.resolved{background:#eaf4eb;color:#35704a}
+.soil-alert-history>div>b{font-size:11px;color:var(--foreground,#26382d)}
+.soil-alert-history>div>p{font-size:11px;line-height:1.5;margin:0;color:var(--muted-foreground,#718078)}
+.soil-alert-history>div>small{font-size:9px;line-height:1.5;color:var(--muted-foreground,#849087)}
