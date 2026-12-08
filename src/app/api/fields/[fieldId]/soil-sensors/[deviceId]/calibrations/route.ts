@@ -81,7 +81,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
     for (const fault of uniqueFaults) {
       const existing = await tx.soilSensorAlert.findUnique({ where: { deviceId_code: { deviceId, code: fault.code } } });
       if (existing?.status === "OPEN") {
-        await tx.soilSensorAlert.update({ where: { id: existing.id }, data: { lastSeenAt: new Date(), occurrences: { increment: 1 }, message: fault.message } });
+        await tx.soilSensorAlert.update({ where: { id: existing.id }, data: { lastSeenAt: new Date(), occurrences: existing.lastSeenAt.getTime() < Date.now() - 5 * 60_000 ? { increment: 1 } : undefined, message: fault.message } });
       } else {
         await tx.soilSensorAlert.upsert({
           where: { deviceId_code: { deviceId, code: fault.code } },
