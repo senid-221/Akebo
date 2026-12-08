@@ -58,6 +58,7 @@ model Farm {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   fields      Field[]
+  diseaseReports DiseaseReport[]
 
   @@index([ownerId])
   @@index([district, sector])
@@ -135,6 +136,24 @@ model Harvest {
   createdAt     DateTime @default(now())
 
   @@index([fieldId, harvestDate])
+}
+
+model DiseaseReport {
+  id             String   @id @default(cuid())
+  crop           String
+  suspectedIssue String
+  severity       String   @default("MODERATE")
+  symptoms       String
+  affectedArea   Float?
+  observedAt     DateTime @default(now())
+  status         String   @default("OPEN")
+  farmId         String
+  farm           Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([farmId, status])
+  @@index([crop, observedAt])
 }
 
 model EmailVerificationToken {
