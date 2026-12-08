@@ -31,7 +31,7 @@ function TasksContent(){
  }
  useEffect(()=>{void load();},[]);
  const farmFields=fields.filter(f=>!farmId||f.farmId===farmId);
- useEffect(()=>{if(farmFields.length&&!farmFields.some(f=>f.id===fieldId))setFieldId(farmFields[0].id);},[farmId,fields]);
+ useEffect(()=>{const options=fields.filter(f=>!farmId||f.farmId===farmId);if(options.length&&!options.some(f=>f.id===fieldId))setFieldId(options[0].id);},[farmId,fields,fieldId]);
  const visible=tasks.filter(t=>(!farmId||fields.find(f=>f.id===t.field.id)?.farmId===farmId)&&(filter==="ALL"||t.status===filter));
  const now=new Date();const today=dayKey(now.toISOString());
  const open=visible.filter(active),overdue=open.filter(t=>t.dueDate&&dayKey(t.dueDate)<today),dueToday=open.filter(t=>t.dueDate&&dayKey(t.dueDate)===today),upcoming=open.filter(t=>t.dueDate&&dayKey(t.dueDate)>today);
