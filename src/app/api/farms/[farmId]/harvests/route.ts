@@ -23,7 +23,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fa
     const [harvests, totals] = await Promise.all([
       prisma.harvest.findMany({
         where: { field: { farmId } },
-        include: { field: { select: { id: true, name: true } } },
+        include: { field: { select: { id: true, name: true, areaHectare: true } } },
         orderBy: { harvestDate: "desc" },
         take: 250,
       }),
@@ -33,8 +33,32 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fa
         _count: { _all: true },
       }),
     ]);
+    const harvestRecords = harvests.map(record => ({
+      ...record,
+      quantityKg: record.quantityKg.toString(),
+      saleAmountRwf: record.saleAmountRwf?.toString() ?? null,
+      field: record.field,
+      yieldKgPerHectare: record.field.areaHectare && record.field.areaHectare > 0
+        ? Number(record.quantityKg) / record.field.areaHectare
+        : null,
+    }));
+    const annualByCrop = new Map<string, { crop: string; year: number; quantityKg: number; salesRwf: number; fieldAreas: Map<string, number> }>();
+    for (const record of harvests) {
+      const year = record.harvestDate.getUTCFullYear();
+      const key = record.crop.toLocaleLowerCase() + "::" + year;
+      const group = annualByCrop.get(key) ?? { crop: record.crop, year, quantityKg: 0, salesRwf: 0, fieldAreas: new Map<string, number>() };
+      group.quantityKg += Number(record.quantityKg);
+      group.salesRwf += Number(record.saleAmountRwf ?? 0);
+      if (record.field.areaHectare && record.field.areaHectare > 0) group.fieldAreas.set(record.field.id, record.field.areaHectare);
+      annualByCrop.set(key, group);
+    }
+    const cropYearSummary = [...annualByCrop.values()].map(group => {
+      const area = [...group.fieldAreas.values()].reduce((sum, value) => sum + value, 0);
+      return { crop: group.crop, year: group.year, quantityKg: Math.round(group.quantityKg * 100) / 100, salesRwf: Math.round(group.salesRwf * 100) / 100, recordedFieldAreaHectares: area || null, yieldKgPerHectare: area > 0 ? Math.round((group.quantityKg / area) * 100) / 100 : null };
+    }).sort((a, b) => b.year - a.year || a.crop.localeCompare(b.crop));
     return NextResponse.json({
-      harvests,
+      harvests: harvestRecords,
+      cropYearSummary,
       summary: {
         quantityKg: totals._sum.quantityKg?.toString() ?? "0",
         salesRwf: totals._sum.saleAmountRwf?.toString() ?? "0",
