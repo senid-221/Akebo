@@ -7,6 +7,9 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 ## Implemented in the repository
 
 - Email/password registration and login with persistent PostgreSQL users.
+- Email verification links expire after 24 hours; existing accounts are marked verified in the migration to preserve access.
+- Password reset links expire after 30 minutes; successful resets revoke all active sessions.
+- Auth email delivery through Resend, with server-side secrets and resend-verification flow.
 - Server-side session cookies; session tokens are stored hashed in the database.
 - Password hashing with scrypt and login/registration rate limits.
 - Authenticated farm and field records, scoped to the signed-in owner.
@@ -25,10 +28,11 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - This repository review confirms code exists; it does **not** prove that production deployment, database migrations, or live API credentials are configured.
 - Run `npm run db:deploy` against the intended PostgreSQL database before using the new tables in production.
 - Configure `DATABASE_URL`, `OPENAI_API_KEY`, and optionally `OPENAI_MODEL` in the deployment environment. Keep secrets server-side.
+- Configure `RESEND_API_KEY`, `AUTH_EMAIL_FROM` (a sender on a verified Resend domain), and `NEXT_PUBLIC_APP_URL` for verification and password recovery emails. Email flows cannot send until these are set.
 - Weather forecasts, official soil data, market prices, government/agriculture data, and external source citations are not yet integrated as live verified services.
 - The task planner is not yet a full calendar/season planner.
 - Finance summary is based only on recorded sales and expenses; it is not a complete accounting or tax report. Inventory, sales orders, and payment workflow are not yet implemented.
-- Email verification, password reset/recovery, account administration, and production monitoring still need implementation.
+- Email verification and password reset routes/UI are implemented in code but need CI and live email-provider/database testing before production use. Account administration and production monitoring still need implementation.
 - AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
 
 ## Technology
