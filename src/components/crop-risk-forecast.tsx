@@ -37,7 +37,7 @@ type ForecastResponse = {
   districts: DistrictForecast[];
   myFarms: { id: string; name: string; district: string | null; sector: string | null; districtForecastAvailable: boolean;
     weatherAssessment: DistrictForecast["assessment"] | null;
-    fields: { id: string; name: string; soilType: string | null; crops: { id: string; crop: string; variety: string | null;
+    fields: { id: string; name: string; soilType: string | null; tasks: { id: string; title: string; description: string | null; dueDate: string | null; status: string }[]; crops: { id: string; crop: string; variety: string | null;
       status: string; growthStage: string | null; plantingDate: string | null; expectedHarvestDate: string | null; daysSincePlanting: number | null;
     }[] }[];
   }[];
@@ -66,6 +66,9 @@ export function CropRiskForecast() {
   const [stageDrafts, setStageDrafts] = useState<Record<string, string>>({});
   const [savingStage, setSavingStage] = useState<string | null>(null);
   const [stageMessage, setStageMessage] = useState("");
+  const [taskDrafts, setTaskDrafts] = useState<Record<string, string>>({});
+  const [taskSaving, setTaskSaving] = useState<string | null>(null);
+  const [taskMessage, setTaskMessage] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -107,6 +110,37 @@ export function CropRiskForecast() {
     } finally { setSavingStage(null); }
   }, [stageDrafts]);
 
+  const createFarmTask = useCallback(async (farmId: string, fieldId: string) => {
+    const title = (taskDrafts[fieldId] ?? "").trim();
+    if (title.length < 3) return;
+    setTaskSaving(fieldId); setTaskMessage("");
+    try {
+      const response = await fetch(`/api/farms/${farmId}/fields/${fieldId}/tasks`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not create task.");
+      setData(current => current ? { ...current, myFarms: current.myFarms.map(farm => ({ ...farm, fields: farm.fields.map(field => field.id === fieldId ? { ...field, tasks: [...field.tasks, result.task] } : field) })) } : current);
+      setTaskDrafts(current => ({ ...current, [fieldId]: "" }));
+      setTaskMessage("Farm task saved.");
+    } catch (err) { setTaskMessage(err instanceof Error ? err.message : "Could not save task."); }
+    finally { setTaskSaving(null); }
+  }, [taskDrafts]);
+
+  const updateFarmTask = useCallback(async (farmId: string, fieldId: string, taskId: string, status: string) => {
+    setTaskSaving(taskId); setTaskMessage("");
+    try {
+      const response = await fetch(`/api/farms/${farmId}/fields/${fieldId}/tasks`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ taskId, status }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not update task.");
+      setData(current => current ? { ...current, myFarms: current.myFarms.map(farm => ({ ...farm, fields: farm.fields.map(field => field.id === fieldId ? { ...field, tasks: field.tasks.map(task => task.id === taskId ? { ...task, status } : task) } : field) })) } : current);
+      setTaskMessage("Task status updated.");
+    } catch (err) { setTaskMessage(err instanceof Error ? err.message : "Could not update task."); }
+    finally { setTaskSaving(null); }
+  }, []);
+
   const orderedDistricts = useMemo(() => [...(data?.districts ?? [])].sort((a, b) => {
     const rank = { HIGH: 0, WATCH: 1, LOW: 2 };
     return rank[a.assessment.level] - rank[b.assessment.level] || a.name.localeCompare(b.name);
@@ -145,7 +179,20 @@ export function CropRiskForecast() {
                 </div>
                 {crop.growthStage && <p className="crop-risk-stage-advice">{crop.growthStage === "SEEDLING" ? "Check establishment, gaps and early weed pressure; avoid disturbing young roots." : crop.growthStage === "VEGETATIVE" ? "Scout leaf colour and growth uniformity; check soil moisture and weed competition." : crop.growthStage === "FLOWERING" ? "Observe flowering and pollination conditions; avoid unnecessary crop disturbance and confirm water needs locally." : crop.growthStage === "FRUITING" ? "Inspect fruit or grain development and watch for lodging, pests and visible disease symptoms." : crop.growthStage === "MATURITY" ? "Check maturity signs and prepare clean, dry harvest and storage arrangements." : "Confirm the crop stage with an observation or local extension worker before stage-specific decisions."} These are general field checks, not crop-specific treatment instructions.</p>}
               </div>)}
+              <div className="crop-risk-task-list">
+                <strong>Field tasks</strong>
+                {!field.tasks.length && <small>No tasks recorded yet.</small>}
+                {field.tasks.map(task => <div className="crop-risk-task" key={task.id}>
+                  <div><span>{task.title}</span><small>{task.dueDate ? "Due " + new Date(task.dueDate).toLocaleDateString() : "No due date"} · {task.status.replaceAll("_", " ").toLowerCase()}</small></div>
+                  {task.status !== "COMPLETED" && task.status !== "CANCELLED" && <button type="button" disabled={taskSaving === task.id} onClick={() => void updateFarmTask(farm.id, field.id, task.id, task.status === "PENDING" ? "IN_PROGRESS" : "COMPLETED")}>{task.status === "PENDING" ? "Start" : "Complete"}</button>}
+                </div>)}
+                <div className="crop-risk-task-add">
+                  <input aria-label="New farm task" placeholder="Add a field task…" value={taskDrafts[field.id] ?? ""} onChange={event => setTaskDrafts(current => ({ ...current, [field.id]: event.target.value }))}/>
+                  <button type="button" disabled={(taskDrafts[field.id] ?? "").trim().length < 3 || taskSaving === field.id} onClick={() => void createFarmTask(farm.id, field.id)}>{taskSaving === field.id ? "Saving…" : "Add task"}</button>
+                </div>
+              </div>
             </div>)}
+            {taskMessage && <p className="crop-risk-stage-message" role="status">{taskMessage}</p>}
             {farm.weatherAssessment && <p className="crop-risk-farm-note">{farm.weatherAssessment.summary}. District-centre weather is a regional approximation, not a measurement from your field.</p>}
           </article>)}
       </div>
