@@ -10,6 +10,7 @@ type CropYear = { crop: string; year: number; quantityKg: number; salesRwf: numb
 type Expense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; field: { id: string; name: string } };
 type FarmComparison = { farmId: string; farmName: string; district: string | null; crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null; harvestRecordCount: number };
 type FarmReport = {
+  error?: string;
   generatedAt: string;
   farm: { id: string; name: string; district: string | null; sector: string | null; village: string | null; areaHectare: number | null };
   summary: { fieldCount: number; harvestCount: number; expenseCount: number; totalHarvestKg: number; totalSalesRwf: number; totalExpensesRwf: number; recordedCashDifferenceRwf: number };
