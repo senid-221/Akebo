@@ -21,18 +21,6 @@ type OpenMeteoLocation = {
   daily?: DailyWeather;
 };
 
-function consecutiveDryDays(rain: (number | null)[]) {
-  let longest = 0;
-  let current = 0;
-  for (const value of rain) {
-    if (value !== null && value < 1) {
-      current += 1;
-      longest = Math.max(longest, current);
-    } else current = 0;
-  }
-  return longest;
-}
-
 function longestDrySpellDates(dates: string[], rain: (number | null)[]) {
   let currentStart = -1;
   let bestStart = -1;
