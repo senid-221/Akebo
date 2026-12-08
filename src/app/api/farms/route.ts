@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { isApiAuthorized } from "@/lib/api-auth";
 
 export const runtime = "nodejs";
 
@@ -14,12 +15,10 @@ const createFarmSchema = z.object({
   areaHectare: z.number().positive().max(100000).optional().nullable(),
 });
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session auth is not configured yet." }, { status: 401 });
   try {
-    const farms = await prisma.farm.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { fields: true } } },
-    });
+    const farms = await prisma.farm.findMany({ orderBy: { createdAt: "desc" }, include: { _count: { select: { fields: true } } } });
     return NextResponse.json({ farms });
   } catch (error) {
     console.error("GET /api/farms failed", error);
@@ -28,18 +27,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session auth is not configured yet." }, { status: 401 });
   let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
-  }
-
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const parsed = createFarmSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid farm details.", details: parsed.error.flatten() }, { status: 400 });
-  }
-
+  if (!parsed.success) return NextResponse.json({ error: "Invalid farm details.", details: parsed.error.flatten() }, { status: 400 });
   try {
     const farm = await prisma.farm.create({ data: parsed.data });
     return NextResponse.json({ farm }, { status: 201 });
