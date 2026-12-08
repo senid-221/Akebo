@@ -169,3 +169,12 @@ The protected administration page is available at `/admin/soil-sensors`. Configu
 Administrators can inspect up to 500 registered devices, owning farmer and field, last contact, reading count and latest measurements, and disable/reactivate device credentials. The dashboard does not expose device bearer tokens; tokens are stored only as hashes and can be revealed only once during farmer-side registration. Disabled devices are rejected by the ingestion endpoint. The one-time device token is never returned by the admin listing API because only its hash is stored.
 
 Farm owners continue to provision devices from their field's Soil Intelligence panel. Device registration token is shown once and must be saved securely. Add the same admin allowlist value to the Vercel Production environment and redeploy before using this page.
+
+
+### Soil sensor alerts and diagnostics
+- The per-device diagnostics endpoint screens received readings for missing/stale contact, repeated identical values and broad physical-range violations where units are known.
+- Active and resolved sensor alerts are persisted in `SoilSensorAlert`; the first detection creates a farmer notification in the existing `FarmNotification` inbox. Repeated dashboard refreshes do not create duplicate notifications for an already-open alert.
+- The diagnostics panel shows alert history, occurrence counts and resolution timestamps. An alert is automatically marked resolved when a later diagnostics check no longer detects that fault pattern.
+- Alert evaluation currently runs when an authenticated farm owner opens or refreshes that device's diagnostics panel. It is not a background monitoring worker, SMS/WhatsApp push service or guaranteed real-time alerting system.
+- Screening patterns are advisory. Flat readings can be legitimate stable conditions; they do not prove a failed probe. Physical range checks are limited to parameters with defensible broad bounds and known units.
+- Apply the `20261209040000_soil_sensor_alerts` Prisma migration before enabling alert persistence in production.
