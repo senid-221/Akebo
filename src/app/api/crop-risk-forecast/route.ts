@@ -195,7 +195,7 @@ export async function GET(request: NextRequest) {
         fields: farm.fields.map(field => ({
           id: field.id, name: field.name, soilType: field.soilType,
           crops: field.cropCycles.map(cycle => ({
-            id: cycle.id, crop: cycle.crop, variety: cycle.variety, status: cycle.status,
+            id: cycle.id, crop: cycle.crop, variety: cycle.variety, growthStage: cycle.growthStage, status: cycle.status,
             plantingDate: cycle.plantingDate, expectedHarvestDate: cycle.expectedHarvestDate,
             daysSincePlanting: cycle.plantingDate ? Math.max(0, Math.floor((Date.now() - cycle.plantingDate.getTime()) / 86400000)) : null,
           })),
