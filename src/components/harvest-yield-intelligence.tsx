@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { BarChart3, RefreshCw, Wheat } from "lucide-react";
+import { BarChart3, Download, FileSpreadsheet, Printer, RefreshCw, Wheat } from "lucide-react";
 
 type Farm = { id: string; name: string };
 type Field = { id: string; name: string; areaHectare: number | null; cropCycles?: { crop: string }[] };
@@ -36,7 +36,7 @@ export function HarvestYieldIntelligence() {
   const [notice, setNotice] = useState("");
   const [analysis, setAnalysis] = useState("");
   const [analysisLanguage, setAnalysisLanguage] = useState<"rw" | "en">("rw");
-  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);\n  const [exporting, setExporting] = useState(false);
 
   async function loadFarmRecords(selectedFarmId?: string) {
     setError("");
@@ -133,6 +133,72 @@ export function HarvestYieldIntelligence() {
     finally { setSaving(false); }
   }
 
+  function csvCell(value: unknown) {
+    const text = value == null ? "" : String(value);
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function downloadFarmExcelCsv(report: any) {
+    const rows: unknown[][] = [
+      ["AKEBO FARM REPORT"], ["Farm", report.farm.name], ["District", report.farm.district ?? ""],
+      ["Sector", report.farm.sector ?? ""], ["Village", report.farm.village ?? ""],
+      ["Generated", report.generatedAt], [],
+      ["SUMMARY"], ["Fields", report.summary.fieldCount], ["Harvest records", report.summary.harvestCount],
+      ["Expense records", report.summary.expenseCount], ["Harvest (kg)", report.summary.totalHarvestKg],
+      ["Recorded sales (RWF)", report.summary.totalSalesRwf], ["Recorded expenses (RWF)", report.summary.totalExpensesRwf],
+      ["Sales minus expenses (RWF) - not verified profit", report.summary.recordedCashDifferenceRwf], [],
+      ["HARVEST RECORDS"], ["Date", "Field", "Crop", "Quantity (kg)", "Sales (RWF)", "Field area (ha)"],
+      ...report.harvests.map((item: any) => [item.harvestDate.slice(0, 10), item.fieldName, item.crop, item.quantityKg, item.saleAmountRwf ?? "", item.areaHectare ?? ""]),
+      [], ["EXPENSE RECORDS"], ["Date", "Field", "Category", "Description", "Amount (RWF)"],
+      ...report.expenses.map((item: any) => [item.expenseDate.slice(0, 10), item.fieldName, item.category, item.description ?? "", item.amountRwf]),
+      [], ["NOTE", report.note],
+    ];
+    const csv = "\\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\\r\\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "akebo-farm-report-" + report.farm.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".csv";
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  }
+
+  function escapeReportHtml(value: unknown) {
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  async function exportFarmReport(format: "excel" | "pdf") {
+    if (!farmId || exporting) return;
+    const printWindow = format === "pdf" ? window.open("", "_blank") : null;
+    if (format === "pdf" && !printWindow) { setError("Allow pop-ups to create the printable PDF report."); return; }
+    setExporting(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/farms/${farmId}/report`, { cache: "no-store" });
+      const report = await response.json();
+      if (!response.ok) throw new Error(report.error || "Could not generate farm report.");
+      if (format === "excel") {
+        downloadFarmExcelCsv(report);
+        setNotice("Excel-compatible CSV report downloaded. Open it with Excel or import it into a spreadsheet.");
+      } else if (printWindow) {
+        const esc = escapeReportHtml;
+        const harvestRows = report.harvests.map((item: any) => `<tr><td>${esc(item.harvestDate.slice(0,10))}</td><td>${esc(item.fieldName)}</td><td>${esc(item.crop)}</td><td>${esc(item.quantityKg)}</td><td>${esc(item.saleAmountRwf ?? "—")}</td></tr>`).join("");
+        const expenseRows = report.expenses.map((item: any) => `<tr><td>${esc(item.expenseDate.slice(0,10))}</td><td>${esc(item.fieldName)}</td><td>${esc(item.category)}</td><td>${esc(item.description ?? "")}</td><td>${esc(item.amountRwf)}</td></tr>`).join("");
+        printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>AKEBO Farm Report</title><style>
+          body{font:12px Arial,sans-serif;color:#263b2d;margin:28px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:24px 0 8px}p{color:#617064;line-height:1.5}.meta{margin:0 0 18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{border:1px solid #dce6dc;padding:10px;border-radius:6px}.metric small{display:block;color:#6f7d72}.metric strong{display:block;margin-top:5px;font-size:15px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #dfe7df;padding:7px;text-align:left;font-size:10px}th{background:#f1f5ef} .note{margin-top:22px;padding:10px;background:#f6f8f4;font-size:10px}@media print{body{margin:14mm}.no-print{display:none}tr{break-inside:avoid}}
+          </style></head><body><h1>AKEBO Farm Report</h1><p class="meta"><strong>${esc(report.farm.name)}</strong> · ${esc([report.farm.district,report.farm.sector,report.farm.village].filter(Boolean).join(", ") || "Location not recorded")}<br>Generated: ${esc(new Date(report.generatedAt).toLocaleString())}</p>
+          <div class="metrics"><div class="metric"><small>Recorded harvest</small><strong>${esc(report.summary.totalHarvestKg)} kg</strong></div><div class="metric"><small>Recorded sales</small><strong>${esc(money(report.summary.totalSalesRwf))} RWF</strong></div><div class="metric"><small>Recorded expenses</small><strong>${esc(money(report.summary.totalExpensesRwf))} RWF</strong></div></div>
+          <p><strong>Sales minus expenses:</strong> ${esc(money(report.summary.recordedCashDifferenceRwf))} RWF · ${esc(report.summary.fieldCount)} fields · ${esc(report.summary.harvestCount)} harvest records · ${esc(report.summary.expenseCount)} expense records</p>
+          <h2>Harvest records</h2><table><thead><tr><th>Date</th><th>Field</th><th>Crop</th><th>Quantity (kg)</th><th>Sales (RWF)</th></tr></thead><tbody>${harvestRows || "<tr><td colspan='5'>No harvest records</td></tr>"}</tbody></table>
+          <h2>Expense records</h2><table><thead><tr><th>Date</th><th>Field</th><th>Category</th><th>Description</th><th>Amount (RWF)</th></tr></thead><tbody>${expenseRows || "<tr><td colspan='5'>No expense records</td></tr>"}</tbody></table>
+          <div class="note">${esc(report.note)}</div><p class="no-print">Use your browser's Print dialog and choose "Save as PDF".</p></body></html>`);
+        printWindow.document.close(); printWindow.focus(); printWindow.print();
+        setNotice("Printable farm report opened. Choose Save as PDF in the print dialog.");
+      }
+    } catch (e) {
+      if (printWindow && !printWindow.closed) printWindow.close();
+      setError(e instanceof Error ? e.message : "Could not export farm report.");
+    } finally { setExporting(false); }
+  }
+
   async function runYieldAnalysis() {
     if (!farmId) return;
     setAnalyzing(true); setError(""); setAnalysis("");
@@ -171,6 +237,13 @@ export function HarvestYieldIntelligence() {
     <div className="harvest-intel-note">Yield is calculated only when the field area has been recorded. Crop-year comparisons use recorded harvests and unique field areas; they are not yield forecasts.</div>
     {farms.length > 0 && <label className="harvest-farm-select">Farm<select value={farmId} onChange={e => changeFarm(e.target.value)}>{farms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>}
     {loading ? <div className="harvest-empty">Loading harvest records…</div> : farms.length === 0 ? <div className="harvest-empty">Add a farm and field to start recording harvests.</div> : <>
+      <div className="farm-report-export">
+        <div><strong>Farm reports</strong><small>Download your saved harvest and expense records.</small></div>
+        <div>
+          <button type="button" onClick={() => exportFarmReport("excel")} disabled={exporting}><FileSpreadsheet size={14}/>{exporting ? "Preparing…" : "Excel (CSV)"}</button>
+          <button type="button" onClick={() => exportFarmReport("pdf")} disabled={exporting}><Printer size={14}/>PDF report</button>
+        </div>
+      </div>
       <div className="harvest-metrics"><div><span>Total recorded harvest</span><strong>{kg(totalKg)} kg</strong></div><div><span>Recorded sales</span><strong>{money(totalSales)} RWF</strong></div><div><span>Recorded expenses</span><strong>{money(totalExpenses)} RWF</strong></div></div>
       <form className="harvest-form" onSubmit={submit}>
         <label>Field<select required value={fieldId} onChange={e => setFieldId(e.target.value)}><option value="">Select field</option>{fields.map(f => <option key={f.id} value={f.id}>{f.name}{f.areaHectare ? ` · ${f.areaHectare} ha` : " · area not set"}</option>)}</select></label>
