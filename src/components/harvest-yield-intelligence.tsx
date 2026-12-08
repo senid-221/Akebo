@@ -26,6 +26,9 @@ export function HarvestYieldIntelligence() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [analysis, setAnalysis] = useState("");
+  const [analysisLanguage, setAnalysisLanguage] = useState<"rw" | "en">("rw");
+  const [analyzing, setAnalyzing] = useState(false);
 
   async function loadFarmRecords(selectedFarmId?: string) {
     setError("");
@@ -96,6 +99,21 @@ export function HarvestYieldIntelligence() {
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load this farm."); }
   }
 
+  async function runYieldAnalysis() {
+    if (!farmId) return;
+    setAnalyzing(true); setError(""); setAnalysis("");
+    try {
+      const response = await fetch("/api/ai/yield-analysis", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ farmId, language: analysisLanguage }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not analyze yield records.");
+      setAnalysis(data.analysis);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not analyze yield records."); }
+    finally { setAnalyzing(false); }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!farmId || !fieldId) { setError("Add a field to this farm before recording a harvest."); return; }
@@ -135,6 +153,13 @@ export function HarvestYieldIntelligence() {
       {cropYears.length ? <div className="harvest-table-wrap"><table className="harvest-table"><thead><tr><th>Crop</th><th>Year</th><th>Harvest</th><th>Area</th><th>Yield</th><th>Sales</th></tr></thead><tbody>{cropYears.map((row, i) => <tr key={row.crop + row.year + i}><td>{row.crop}</td><td>{row.year}</td><td>{kg(row.quantityKg)} kg</td><td>{row.recordedFieldAreaHectares ? kg(row.recordedFieldAreaHectares) + " ha" : "—"}</td><td>{row.yieldKgPerHectare !== null ? kg(row.yieldKgPerHectare) + " kg/ha" : "Area missing"}</td><td>{money(row.salesRwf)} RWF</td></tr>)}</tbody></table></div> : <div className="harvest-empty">No harvest has been recorded for this farm yet.</div>}
       <div className="harvest-section-title">Recent harvest records</div>
       {harvests.length ? <div className="harvest-record-list">{harvests.slice(0, 12).map(h => <article key={h.id}><div><strong>{h.crop}</strong><small>{h.field.name} · {new Date(h.harvestDate).toLocaleDateString()}</small></div><div><strong>{kg(Number(h.quantityKg))} kg</strong><small>{h.yieldKgPerHectare !== null ? kg(h.yieldKgPerHectare) + " kg/ha" : "Field area not recorded"}</small></div></article>)}</div> : null}
+      <div className="yield-ai-panel">
+        <div className="yield-ai-head"><div><strong>AI Yield Analysis</strong><small>Evidence-based review of your saved harvest, field and expense records.</small></div><select aria-label="Analysis language" value={analysisLanguage} onChange={e => setAnalysisLanguage(e.target.value as "rw" | "en")}><option value="rw">Kinyarwanda</option><option value="en">English</option></select></div>
+        <button type="button" className="auth-submit compact" onClick={runYieldAnalysis} disabled={analyzing || !harvests.length}>{analyzing ? "Analyzing records…" : "Analyze my farm yield"}</button>
+        {!harvests.length && <p className="harvest-muted">Record at least one harvest before requesting an analysis.</p>}
+        {analysis && <div className="yield-ai-result" aria-live="polite">{analysis}</div>}
+        <p className="harvest-muted">AI findings are decision support, not proof of cause. Comparisons may be limited when crop varieties, field areas or record coverage differ.</p>
+      </div>
     </>}
   </section>;
 }
