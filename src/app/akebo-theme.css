@@ -162,3 +162,10 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
  .akebo-farm-grid,.akebo-form-grid { grid-template-columns:1fr; }
  .akebo-farm-panel,.akebo-form { padding:13px; }
 }
+
+.akebo-page-symbol { display:grid; place-items:center; width:48px; height:48px; border-radius:12px; background:var(--akebo-green-soft); color:var(--akebo-green); }
+.soil-intelligence { width:100%; margin:16px auto 24px; }
+.soil-intelligence-head,.soil-field-card { border-radius:10px; }
+.soil-field-card { border:1px solid var(--akebo-line); background:var(--akebo-surface); padding:16px; margin:12px 0; }
+.soil-live-device { border-color:#e5e9df; border-radius:9px; }
+.soil-intelligence-note { border-radius:8px; }
