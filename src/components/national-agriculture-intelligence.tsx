@@ -7,13 +7,13 @@ type Group = { name: string; count: number };
 type Intelligence = {
   periodDays: number;
   generatedAt: string;
-  totalReports: number;
+  totalReports: number | null;
   privacyThreshold: number;
   districts: Group[];
   crops: Group[];
   suspectedIssues: Group[];
-  severities: { LOW: number; MODERATE: number; HIGH: number };
-  statuses: { OPEN: number; MONITORING: number; RESOLVED: number };
+  severities: { LOW: number | null; MODERATE: number | null; HIGH: number | null };
+  statuses: { OPEN: number | null; MONITORING: number | null; RESOLVED: number | null };
   notice: string;
 };
 
@@ -60,16 +60,16 @@ export function NationalAgricultureIntelligence() {
     <div className="national-intel-privacy"><ShieldCheck size={16}/><span>Privacy protected: no farmer names, contact details, farm coordinates or individual report descriptions are shown. Small groups are suppressed.</span></div>
     {loading ? <p className="national-intel-muted">Loading aggregated reports…</p> : error ? <div className="national-intel-error"><span>{error}</span><button onClick={() => void load()}><RefreshCw size={14}/> Retry</button></div> : data && <>
       <div className="national-intel-summary">
-        <div><span>Reports in last {data.periodDays} days</span><strong>{data.totalReports}</strong></div>
-        <div><span>High-priority observations</span><strong>{data.severities.HIGH}</strong></div>
-        <div><span>Under monitoring</span><strong>{data.statuses.MONITORING}</strong></div>
+        <div><span>Reports in last {data.periodDays} days</span><strong>{data.totalReports ?? "—"}</strong></div>
+        <div><span>High-priority observations</span><strong>{data.severities.HIGH ?? "—"}</strong></div>
+        <div><span>Under monitoring</span><strong>{data.statuses.MONITORING ?? "—"}</strong></div>
       </div>
       <div className="national-intel-grid">
         <RankedList title="Reports by district" items={data.districts}/>
         <RankedList title="Crops reported" items={data.crops}/>
         <RankedList title="Frequently suspected issues" items={data.suspectedIssues}/>
       </div>
-      <div className="national-intel-status"><strong>Report status</strong><span>New: {data.statuses.OPEN}</span><span>Monitoring: {data.statuses.MONITORING}</span><span>Resolved: {data.statuses.RESOLVED}</span></div>
+      <div className="national-intel-status"><strong>Report status</strong><span>New: {data.statuses.OPEN ?? "fewer than 3"}</span><span>Monitoring: {data.statuses.MONITORING ?? "fewer than 3"}</span><span>Resolved: {data.statuses.RESOLVED ?? "fewer than 3"}</span></div>
       <p className="national-intel-disclaimer"><AlertTriangle size={14}/>{data.notice}</p>
       <p className="national-intel-updated">Updated {new Date(data.generatedAt).toLocaleString()}</p>
     </>}
