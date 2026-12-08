@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
     if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
       return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
     }
+    if (!user.emailVerifiedAt) return NextResponse.json({ error: "Please verify your email before signing in.", code: "EMAIL_NOT_VERIFIED" }, { status: 403 });
     await createUserSession(user.id);
     return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } });
   } catch (error) {
