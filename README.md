@@ -126,3 +126,9 @@ The dashboard flags transparent general weather exposure thresholds: at least 30
 The AI Advisor uses the OpenAI Responses API web search tool with an allowlist of selected official Rwanda agriculture/public-information domains (RAB, MINAGRI, Meteo Rwanda, NISR and REMA) and international organizations (FAO, CGIAR and World Bank). Source links are extracted only from provider-returned URL citation annotations, validated against the domain allowlist, and displayed under the answer. The model is instructed to distinguish official guidance from research and historical reports, avoid treating old surveillance as a current outbreak, and disclose when sources are unavailable or conflict.
 
 This is a restricted live web retrieval feature, not an official institutional API integration, government partnership, reviewed knowledge base, or guarantee of source completeness. Search results can be incomplete or outdated. High-risk crop protection, fertilizer, pesticide, animal health and food safety decisions require current local agronomist/extension confirmation. Production use requires a valid server-side OPENAI_API_KEY and an OpenAI model/account with access to the Responses API web search tool. No search-provider secret is exposed to the browser.
+
+
+### Soil Intelligence
+- Stores field-level soil test records with test date, pH, N/P/K values and explicit units, organic matter, laboratory/sample references, and notes.
+- Each record is labelled laboratory measured, farmer entered, or estimated; provenance is retained and not silently inferred.
+- The feature stores submitted values only. It does not invent soil classifications, local reference ranges, fertilizer rates, or treatment advice. Apply the Prisma migration before enabling it in production.
