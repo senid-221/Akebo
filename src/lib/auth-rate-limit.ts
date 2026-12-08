@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
 type RateLimitRow = { count: number };
-type AuthRateLimitAction = "login" | "register" | "password-reset" | "verify-resend";
+type AuthRateLimitAction = "login" | "register" | "password-reset" | "password-reset-complete" | "verify-resend";
 
 function keyDigest(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -22,7 +22,7 @@ export async function enforceAuthRateLimit(
   email: string,
   action: AuthRateLimitAction,
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const windowMinutes = action === "login" ? 15 : action === "register" || action === "verify-resend" ? 60 : 30;
+  const windowMinutes = action === "login" || action === "password-reset-complete" ? 15 : action === "register" || action === "verify-resend" ? 60 : 30;
   const limits =
     action === "login"
       ? { ip: 30, email: 8 }
