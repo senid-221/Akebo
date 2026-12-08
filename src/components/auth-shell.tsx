@@ -8,6 +8,8 @@ type User = { id: string; name: string; email: string };
 type Farm = { id: string; name: string; district: string | null; sector: string | null; areaHectare: number | null; _count?: { fields: number } };
 type Field = { id: string; name: string; areaHectare: number | null; soilType: string | null; cropCycles: { id: string; crop: string; variety: string | null; status: string; plantingDate: string | null; expectedHarvestDate: string | null }[] };
 type FarmTask = { id: string; title: string; description: string | null; dueDate: string | null; status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"; fieldId: string; field?: { id: string; name: string } };
+type FarmExpense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; fieldId: string; field?: { id: string; name: string } };
+type FarmHarvest = { id: string; crop: string; quantityKg: string; saleAmountRwf: string | null; harvestDate: string; fieldId: string; field?: { id: string; name: string } };
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -77,6 +79,19 @@ function FarmWorkspace() {
   const [taskDueDate, setTaskDueDate] = useState("");
   const [taskDescription, setTaskDescription] = useState("");
   const [taskSaving, setTaskSaving] = useState(false);
+  const [expenses, setExpenses] = useState<FarmExpense[]>([]);
+  const [expenseCategory, setExpenseCategory] = useState("Seeds");
+  const [expenseAmount, setExpenseAmount] = useState("");
+  const [expenseFieldId, setExpenseFieldId] = useState("");
+  const [expenseDate, setExpenseDate] = useState("");
+  const [expenseDescription, setExpenseDescription] = useState("");
+  const [harvests, setHarvests] = useState<FarmHarvest[]>([]);
+  const [harvestCrop, setHarvestCrop] = useState("");
+  const [harvestQuantity, setHarvestQuantity] = useState("");
+  const [harvestSale, setHarvestSale] = useState("");
+  const [harvestFieldId, setHarvestFieldId] = useState("");
+  const [harvestDate, setHarvestDate] = useState("");
+  const [recordSaving, setRecordSaving] = useState(false);
 
   async function loadFarms() {
     const response = await fetch("/api/farms", { cache: "no-store" });
@@ -99,6 +114,12 @@ function FarmWorkspace() {
       if (!taskResponse.ok) throw new Error(taskData.error || "Could not load farm tasks.");
       setTasks(taskData.tasks ?? []);
       setTaskFieldId(data.fields?.[0]?.id ?? "");
+      const [expenseResponse, harvestResponse] = await Promise.all([fetch(`/api/farms/${farm.id}/expenses`, { cache: "no-store" }), fetch(`/api/farms/${farm.id}/harvests`, { cache: "no-store" })]);
+      const [expenseData, harvestData] = await Promise.all([expenseResponse.json(), harvestResponse.json()]);
+      if (!expenseResponse.ok) throw new Error(expenseData.error || "Could not load expenses.");
+      if (!harvestResponse.ok) throw new Error(harvestData.error || "Could not load harvest records.");
+      setExpenses(expenseData.expenses ?? []); setHarvests(harvestData.harvests ?? []);
+      setExpenseFieldId(data.fields?.[0]?.id ?? ""); setHarvestFieldId(data.fields?.[0]?.id ?? "");
     } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not load fields."); }
     finally { setFieldsLoading(false); }
   }
@@ -153,6 +174,28 @@ function FarmWorkspace() {
     } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not update task."); }
   }
 
+  async function createExpense(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!selectedFarm || !expenseFieldId) return;
+    setFieldError(""); setRecordSaving(true);
+    try {
+      const response = await fetch(`/api/farms/${selectedFarm.id}/expenses`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fieldId: expenseFieldId, category: expenseCategory, amountRwf: Number(expenseAmount), description: expenseDescription || null, expenseDate: expenseDate ? new Date(`${expenseDate}T12:00:00`).toISOString() : undefined }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not save expense.");
+      setExpenses(current => [data.expense, ...current]); setExpenseAmount(""); setExpenseDescription(""); setExpenseDate("");
+    } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not save expense."); }
+    finally { setRecordSaving(false); }
+  }
+
+  async function createHarvest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!selectedFarm || !harvestFieldId) return;
+    setFieldError(""); setRecordSaving(true);
+    try {
+      const response = await fetch(`/api/farms/${selectedFarm.id}/harvests`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fieldId: harvestFieldId, crop: harvestCrop, quantityKg: Number(harvestQuantity), saleAmountRwf: harvestSale ? Number(harvestSale) : null, harvestDate: harvestDate ? new Date(`${harvestDate}T12:00:00`).toISOString() : undefined }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not save harvest.");
+      setHarvests(current => [data.harvest, ...current]); setHarvestCrop(""); setHarvestQuantity(""); setHarvestSale(""); setHarvestDate("");
+    } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not save harvest."); }
+    finally { setRecordSaving(false); }
+  }
+
   async function createFarm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setSaving(true);
     try {
@@ -174,5 +217,29 @@ function FarmWorkspace() {
 <button className="auth-submit compact" disabled={taskSaving || !fields.length}>{taskSaving ? "Saving…" : "Add task"}</button>
 </form>
 {tasks.length ? <div className="task-record-list">{tasks.map(task => <div className="task-record" key={task.id}><div className="task-record-info"><strong>{task.title}</strong><small>{task.field?.name ?? fields.find(field => field.id === task.fieldId)?.name ?? "Field"}{task.dueDate ? ` · Due ${new Date(task.dueDate).toLocaleDateString()}` : ""}</small>{task.description && <small>{task.description}</small>}</div><select aria-label={`Status for ${task.title}`} value={task.status} onChange={e => changeTaskStatus(task, e.target.value as FarmTask["status"])}><option value="PENDING">Pending</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>)}</div> : <div className="farm-empty">{fields.length ? "No tasks scheduled. Add a task to plan work on your fields." : "Add a field first to schedule farm tasks."}</div>}
-</div></div>}</section>;
+<div className="farm-record-panels">
+<section className="task-manager"><h3>Farm expenses</h3><p className="auth-muted">Track inputs and operating costs in RWF.</p>
+<form className="farm-form record-form" onSubmit={createExpense}>
+<label>Category<select value={expenseCategory} onChange={e => setExpenseCategory(e.target.value)}><option>Seeds</option><option>Fertilizer</option><option>Pesticides</option><option>Labor</option><option>Irrigation</option><option>Transport</option><option>Equipment</option><option>Other</option></select></label>
+<label>Field<select value={expenseFieldId} onChange={e => setExpenseFieldId(e.target.value)} required><option value="">Choose field</option>{fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}</select></label>
+<label>Amount (RWF)<input type="number" min="1" step="1" value={expenseAmount} onChange={e => setExpenseAmount(e.target.value)} required/></label>
+<label>Date<input type="date" value={expenseDate} onChange={e => setExpenseDate(e.target.value}/></label>
+<label>Notes<input value={expenseDescription} onChange={e => setExpenseDescription(e.target.value)} maxLength={1000}/></label>
+<button className="auth-submit compact" disabled={recordSaving || !fields.length}>{recordSaving ? "Saving…" : "Record expense"}</button>
+</form>
+<div className="record-total"><span>Recorded costs</span><strong>{expenses.reduce((sum,item)=>sum+Number(item.amountRwf),0).toLocaleString()} RWF</strong></div>
+{expenses.slice(0,8).map(item=><div className="task-record" key={item.id}><div className="task-record-info"><strong>{item.category} · {Number(item.amountRwf).toLocaleString()} RWF</strong><small>{item.field?.name ?? fields.find(f=>f.id===item.fieldId)?.name ?? "Field"} · {new Date(item.expenseDate).toLocaleDateString()}</small>{item.description && <small>{item.description}</small>}</div></div>)}
+</section>
+<section className="task-manager"><h3>Harvest records</h3><p className="auth-muted">Record harvested quantities and sales.</p>
+<form className="farm-form record-form" onSubmit={createHarvest}>
+<label>Crop<input value={harvestCrop} onChange={e=>setHarvestCrop(e.target.value)} required minLength={2} maxLength={100} placeholder="e.g. Maize"/></label>
+<label>Field<select value={harvestFieldId} onChange={e=>setHarvestFieldId(e.target.value)} required><option value="">Choose field</option>{fields.map(field=><option key={field.id} value={field.id}>{field.name}</option>)}</select></label>
+<label>Quantity (kg)<input type="number" min="0.01" step="0.01" value={harvestQuantity} onChange={e=>setHarvestQuantity(e.target.value)} required/></label>
+<label>Sales (RWF)<input type="number" min="0" step="1" value={harvestSale} onChange={e=>setHarvestSale(e.target.value)} placeholder="Optional"/></label>
+<label>Harvest date<input type="date" value={harvestDate} onChange={e=>setHarvestDate(e.target.value}/></label>
+<button className="auth-submit compact" disabled={recordSaving || !fields.length}>{recordSaving ? "Saving…" : "Record harvest"}</button>
+</form>
+<div className="record-total"><span>Total harvested</span><strong>{harvests.reduce((sum,item)=>sum+Number(item.quantityKg),0).toLocaleString()} kg</strong></div>
+{harvests.slice(0,8).map(item=><div className="task-record" key={item.id}><div className="task-record-info"><strong>{item.crop} · {Number(item.quantityKg).toLocaleString()} kg</strong><small>{item.field?.name ?? fields.find(f=>f.id===item.fieldId)?.name ?? "Field"} · {new Date(item.harvestDate).toLocaleDateString()}</small>{item.saleAmountRwf && <small>Sales: {Number(item.saleAmountRwf).toLocaleString()} RWF</small>}</div></div>)}
+</section></div></div></div>}</section>;
 }
