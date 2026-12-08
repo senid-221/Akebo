@@ -14,6 +14,8 @@ export function AIWorkspace() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [advisorError, setAdvisorError] = useState("");
+  const [growthStage, setGrowthStage] = useState("unknown");
+  const [waterAccess, setWaterAccess] = useState("unknown");
   const [crop, setCrop] = useState("");
   const [district, setDistrict] = useState("");
   const [symptoms, setSymptoms] = useState("");
@@ -40,7 +42,7 @@ export function AIWorkspace() {
       const response = await fetch("/api/ai/advisor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: prompt, language, ...(farmId ? { farmId } : {}) }),
+        body: JSON.stringify({ question: prompt, language, ...(farmId ? { farmId } : {}), farmContext: { growthStage, waterAccess } }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "AI advisor could not answer.");
@@ -82,7 +84,7 @@ export function AIWorkspace() {
 
   return <section className="ai-workspace">
     <div className="ai-tool"><div className="ai-tool-head"><div className="ai-tool-icon"><MessageCircle size={17}/></div><div><h3>AKEBO AI Advisor</h3><p>Ask farming questions and get practical guidance.</p></div></div>
-      <div className="ai-controls"><label>Language<select value={language} onChange={e => setLanguage(e.target.value as "rw" | "en")}><option value="rw">Kinyarwanda</option><option value="en">English</option></select></label><label>Farm context<select value={farmId} onChange={e => setFarmId(e.target.value)}><option value="">No saved farm</option>{farms.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label></div>
+      <div className="ai-controls"><label>Language<select value={language} onChange={e => setLanguage(e.target.value as "rw" | "en")}><option value="rw">Kinyarwanda</option><option value="en">English</option></select></label><label>Farm context<select value={farmId} onChange={e => setFarmId(e.target.value)}><option value="">No saved farm</option>{farms.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label><label>{language === "rw" ? "Icyiciro cy’igihingwa" : "Confirmed crop stage"}<select value={growthStage} onChange={e => setGrowthStage(e.target.value)}><option value="unknown">{language === "rw" ? "Sinzi neza" : "Not sure"}</option><option value="seedling">{language === "rw" ? "Ingemwe" : "Seedling"}</option><option value="vegetative">{language === "rw" ? "Gikura amababi n’igiti" : "Vegetative growth"}</option><option value="flowering">{language === "rw" ? "Kurabya" : "Flowering"}</option><option value="fruiting_or_grain_filling">{language === "rw" ? "Gutanga imbuto / kuzura kw’intete" : "Fruiting / grain filling"}</option><option value="maturity">{language === "rw" ? "Kwera / kwitegura gusarurwa" : "Maturity"}</option></select></label><label>{language === "rw" ? "Amazi ahari" : "Water access"}<select value={waterAccess} onChange={e => setWaterAccess(e.target.value)}><option value="unknown">{language === "rw" ? "Ntibizwi" : "Not specified"}</option><option value="rainfed">{language === "rw" ? "Imvura gusa" : "Rain-fed"}</option><option value="irrigated">{language === "rw" ? "Kuhira" : "Irrigated"}</option><option value="marshland">{language === "rw" ? "Igishanga" : "Marshland"}</option></select></label></div>
       <div className="ai-messages">{messages.length ? messages.map((message, i) => <div className={`ai-message ${message.role}`} key={i}><small>{message.role === "farmer" ? "You" : "AKEBO"}</small><p>{message.text}</p></div>) : <div className="ai-welcome">Ask about crop selection, planting, soil care, pest symptoms or farm planning.</div>}{busy && <div className="ai-thinking">AKEBO is thinking…</div>}</div>
       {advisorError && <p className="auth-error">{advisorError}</p>}
       <form className="ai-question-form" onSubmit={askAdvisor}><textarea value={question} onChange={e => setQuestion(e.target.value)} rows={2} maxLength={4000} required placeholder={language === "rw" ? "Andika ikibazo cyawe ku buhinzi…" : "Ask an agriculture question…"}/><button className="auth-submit" disabled={busy || !question.trim()} aria-label="Send question"><Send size={16}/></button></form>
