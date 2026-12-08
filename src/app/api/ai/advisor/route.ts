@@ -1,0 +1,72 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { isApiAuthorized } from "@/lib/api-auth";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const advisorRequestSchema = z.object({
+  question: z.string().trim().min(3).max(4000),
+  language: z.enum(["rw", "en"]).default("rw"),
+  farmContext: z.object({
+    district: z.string().trim().max(100).optional(),
+    crop: z.string().trim().max(100).optional(),
+    growthStage: z.string().trim().max(100).optional(),
+    soilType: z.string().trim().max(100).optional(),
+  }).optional(),
+});
+
+const agricultureInstructions = `You are AKEBO AI Agriculture, an agricultural information assistant for farmers in Rwanda.
+Answer in the language requested: Kinyarwanda (rw) or English (en).
+Use clear, practical steps suitable for smallholder and commercial farmers.
+Treat farm context as user-provided information, not verified measurements.
+Be honest about uncertainty. Do not claim to diagnose a crop disease from text alone.
+Do not prescribe pesticide or fertilizer product doses unless the user provides a verified product label or an authoritative, crop- and location-specific recommendation. Encourage safe label compliance and consultation with a qualified agronomist for serious crop damage, chemical use, animal health, or food safety.
+Do not invent weather forecasts, soil test results, market prices, government program details, or citations. If current local data is not supplied, say what data is needed.
+For suspected poisoning or acute exposure to agrochemicals, advise immediate local emergency/medical assistance and following the product label's emergency instructions.`;
+
+export async function POST(request: NextRequest) {
+  if (!isApiAuthorized(request)) {
+    return NextResponse.json({ error: "Unauthorized. User session authentication is not configured yet." }, { status: 401 });
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
+
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
+
+  const parsed = advisorRequestSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid advisor request.", details: parsed.error.flatten() }, { status: 400 });
+
+  const { question, language, farmContext } = parsed.data;
+  const context = farmContext ? `Farm context (user supplied; not verified):\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\n")}` : "No farm context supplied.";
+
+  try {
+    const upstream = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(50_000),
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        instructions: agricultureInstructions,
+        input: `Language: ${language === "rw" ? "Kinyarwanda" : "English"}\n${context}\n\nFarmer's question:\n${question}`,
+        max_output_tokens: 900,
+      }),
+    });
+
+    if (!upstream.ok) {
+      console.error("OpenAI Responses API returned", upstream.status);
+      return NextResponse.json({ error: "The AI provider could not complete the request." }, { status: 502 });
+    }
+
+    const result = await upstream.json() as { output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> };
+    const answer = result.output?.flatMap(item => item.content ?? []).filter(part => part.type === "output_text").map(part => part.text ?? "").join("\n").trim();
+
+    if (!answer) return NextResponse.json({ error: "The AI returned no usable answer. Please try again." }, { status: 502 });
+    return NextResponse.json({ answer, language, model: process.env.OPENAI_MODEL || "gpt-4.1-mini" });
+  } catch (error) {
+    console.error("AKEBO AI advisor request failed", error);
+    return NextResponse.json({ error: "AI request timed out or could not connect. Please try again." }, { status: 504 });
+  }
+}
