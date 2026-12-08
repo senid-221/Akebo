@@ -79,3 +79,14 @@ Apply all committed database migrations to the production Neon database before e
 ```bash
 npm run db:deploy
 ```
+
+
+## District agriculture alerts
+
+Authorized accounts listed in `AKEBO_AGRI_INTELLIGENCE_ADMINS` can issue time-limited in-app crop-health advisories for a district. Notifications go to unique farm-owner accounts with farms in that district; an optional crop filter narrows recipients to farms with that crop recorded in a crop cycle. Alert validity is limited to 1, 3, or 7 days. Alerts are advisory and do not represent a confirmed outbreak. A linked disease report must already be marked VERIFIED and belong to the same district.
+
+Apply the new migration to the production Neon database before using alerts:
+
+```bash
+npm run db:deploy
+```
