@@ -166,3 +166,34 @@ a{color:inherit;text-decoration:none}
 .disease-crop-summary strong{color:#315b46}
 @media(max-width:800px){.disease-warning{width:calc(100% - 30px);padding:16px}}
 @media(max-width:560px){.disease-form-grid{grid-template-columns:1fr}.disease-farm-select{align-items:stretch;flex-direction:column}.disease-farm-select label{width:100%}.disease-report-main{flex-direction:column}.disease-report-footer{align-items:flex-start;flex-direction:column}.disease-report-footer select{width:100%}}
+
+
+/* Restricted, privacy-preserving national crop-health intelligence */
+.national-intel{width:min(calc(100% - 48px),1050px);margin:0 auto 22px;background:#fff;border:1px solid #e3eae2;border-radius:16px;padding:20px}
+.national-intel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.national-intel-head h2{font-size:18px;margin:7px 0 5px;color:#263d31}
+.national-intel-head p,.national-intel-muted{font-size:11px;color:#718078;margin:0;line-height:1.6}
+.national-intel-shield{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:#edf4eb;color:#315b46}
+.national-intel-privacy{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border:1px solid #dceadd;background:#f2f7f0;color:#45644b;border-radius:10px;font-size:11px;line-height:1.6;margin-bottom:16px}
+.national-intel-privacy svg{flex:none;margin-top:1px}
+.national-intel-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.national-intel-summary>div{display:grid;gap:7px;padding:13px;border:1px solid #e7ede6;border-radius:10px}
+.national-intel-summary span{font-size:10px;color:#718078}
+.national-intel-summary strong{font-size:23px;color:#294a35}
+.national-intel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.national-intel-list{padding:13px;border:1px solid #e7ede6;border-radius:11px;min-width:0}
+.national-intel-list h3{font-size:12px;color:#263d31;margin:0 0 12px}
+.national-intel-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(45px,.8fr) 24px;align-items:center;gap:8px;margin:10px 0;font-size:10px;color:#53645a}
+.national-intel-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.national-intel-row strong{text-align:right;color:#294a35}
+.national-intel-track{height:6px;border-radius:8px;background:#edf1ec;overflow:hidden}
+.national-intel-track i{display:block;height:100%;border-radius:8px;background:#6c9477}
+.national-intel-status{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:13px;padding:11px 12px;background:#f8faf7;border-radius:9px;font-size:10px;color:#718078}
+.national-intel-status strong{color:#315b46}
+.national-intel-disclaimer{display:flex;gap:7px;align-items:flex-start;margin:13px 0 0;font-size:10px;color:#80663e;line-height:1.6}
+.national-intel-disclaimer svg{flex:none;margin-top:1px}
+.national-intel-updated{font-size:9px;color:#87938b;text-align:right;margin:8px 0 0}
+.national-intel-error{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:#a14332}
+.national-intel-error button{display:flex;align-items:center;gap:6px;border:1px solid #dfe7df;background:#fff;border-radius:8px;padding:8px 10px;font-size:10px;color:#315b46}
+@media(max-width:800px){.national-intel{width:calc(100% - 30px);padding:16px}.national-intel-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.national-intel-grid{grid-template-columns:1fr}.national-intel-summary{gap:6px}.national-intel-summary>div{padding:10px}.national-intel-summary span{font-size:9px}.national-intel-summary strong{font-size:19px}}
