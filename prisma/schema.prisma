@@ -80,6 +80,7 @@ model Field {
   harvests    Harvest[]
   soilTests   SoilTestRecord[]
   soilSensorDevices SoilSensorDevice[]
+  recommendations FarmRecommendation[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
