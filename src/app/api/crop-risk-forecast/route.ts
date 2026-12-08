@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { RWANDA_DISTRICT_CENTERS } from "@/lib/rwanda-district-centers";
 
 export const runtime = "nodejs";
@@ -174,6 +175,34 @@ export async function GET(request: NextRequest) {
       };
     });
 
+    const userFarms = await prisma.farm.findMany({
+      where: { ownerId: user.id },
+      select: {
+        id: true, name: true, district: true, sector: true,
+        fields: { select: { id: true, name: true, soilType: true, cropCycles: {
+          where: { status: { notIn: ["HARVESTED", "CANCELLED"] } },
+          select: { id: true, crop: true, variety: true, plantingDate: true, expectedHarvestDate: true, status: true },
+          orderBy: { createdAt: "desc" },
+        } } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    const farmOutlook = userFarms.map(farm => {
+      const district = districts.find(item => item.name.toLowerCase() === (farm.district ?? "").toLowerCase()) ?? null;
+      return {
+        id: farm.id, name: farm.name, district: farm.district, sector: farm.sector,
+        districtForecastAvailable: Boolean(district), weatherAssessment: district?.assessment ?? null,
+        fields: farm.fields.map(field => ({
+          id: field.id, name: field.name, soilType: field.soilType,
+          crops: field.cropCycles.map(cycle => ({
+            id: cycle.id, crop: cycle.crop, variety: cycle.variety, status: cycle.status,
+            plantingDate: cycle.plantingDate, expectedHarvestDate: cycle.expectedHarvestDate,
+            daysSincePlanting: cycle.plantingDate ? Math.max(0, Math.floor((Date.now() - cycle.plantingDate.getTime()) / 86400000)) : null,
+          })),
+        })),
+      };
+    });
+
     return NextResponse.json({
       provider: "Open-Meteo",
       sourceUrl: "https://open-meteo.com/en/docs",
@@ -181,6 +210,7 @@ export async function GET(request: NextRequest) {
       forecastDays: 7,
       districtCount: districts.length,
       districts,
+      myFarms: farmOutlook,
       methodology: {
         title: "Weather exposure indicators, not crop disease probabilities",
         thresholds: [
