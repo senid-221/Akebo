@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <math.h>
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include <ModbusMaster.h>
@@ -7,10 +8,6 @@
 
 #if REG_PH == 0xFFFF || REG_NITROGEN == 0xFFFF || REG_PHOSPHORUS == 0xFFFF || REG_POTASSIUM == 0xFFFF || REG_MOISTURE == 0xFFFF || REG_TEMPERATURE == 0xFFFF || REG_EC == 0xFFFF
 #error "Configure every Modbus register address from the exact soil-probe datasheet before building."
-#endif
-
-#if AKEBO_DEVICE_TOKEN[0] == 'P'
-#error "Set AKEBO_DEVICE_TOKEN in include/config.h before building."
 #endif
 
 #define TINY_GSM_MODEM_SIM7670G
@@ -36,7 +33,7 @@ bool readRegister(uint16_t address, float scale, float &out, bool signedValue = 
 #else
   result = soil.readInputRegisters(address, 1);
 #endif
-  if (result != soil ku8MBSuccess) return false;
+  if (result != soil.ku8MBSuccess) return false;
   const uint16_t raw = soil.getResponseBuffer(0);
   out = (signedValue ? static_cast<int16_t>(raw) : static_cast<int32_t>(raw)) / scale;
   return isfinite(out);
@@ -92,7 +89,7 @@ bool postPayload(const String &payload) {
     return false;
   }
   secureClient.stop();
-  if (!secureClient.setCertificate(AKEBO_ROOT_CA)) {
+  if (!secureClient.setCACert(AKEBO_ROOT_CA)) {
     Serial.println("Could not configure TLS CA certificate.");
     return false;
   }
@@ -168,8 +165,9 @@ void setup() {
   soil.postTransmission(rs485Receive);
 
   ModemSerial.begin(MODEM_BAUD, SERIAL_8N1, MODEM_RX_PIN, MODEM_TX_PIN);
-  if (!LittleFS.begin(true)) Serial.println("LittleFS unavailable; offline queue disabled.");
+  if (!LittleFS.begin(false)) Serial.println("LittleFS unavailable; offline queue disabled.");
 
+  if (String(AKEBO_DEVICE_TOKEN).startsWith("PASTE_")) { Serial.println("Set the AKEBO device token in config.h."); while (true) delay(1000); }
   Serial.println("AKEBO soil node starting.");
   modem.restart();
   if (!connectCellular()) Serial.println("Initial cellular connection unavailable; will retry.");
