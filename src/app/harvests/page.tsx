@@ -8,7 +8,7 @@ import { AuthShell } from "@/components/auth-shell";
 type Farm={id:string;name:string};
 type Field={id:string;name:string;farmId:string;farmName:string;areaHectare:number|null};
 type Harvest={id:string;crop:string;quantityKg:string|number;saleAmountRwf:string|number|null;harvestDate:string;yieldKgPerHectare:number|null;field:{id:string;name:string;areaHectare:number|null}};
-type Expense={amountRwf:string|number};
+type Expense={amountRwf:string|number;farmId:string};
 type Summary={quantityKg:string;salesRwf:string;count:number};
 const money=(v:number|string)=>new Intl.NumberFormat("en-RW",{maximumFractionDigits:0}).format(Number(v||0));
 const kg=(v:number|string)=>new Intl.NumberFormat("en",{maximumFractionDigits:1}).format(Number(v||0));
@@ -27,7 +27,7 @@ function HarvestContent(){
    const [fieldGroups,harvestGroups,expenseGroups]=await Promise.all([
     Promise.all(saved.map(async f=>{const r=await fetch(`/api/farms/${f.id}/fields`,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load fields.");return (d.fields??[]).map((x:{id:string;name:string;areaHectare:number|null})=>({id:x.id,name:x.name,areaHectare:x.areaHectare,farmId:f.id,farmName:f.name}) as Field);})),
     Promise.all(saved.map(async f=>{const r=await fetch(`/api/farms/${f.id}/harvests`,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load harvests.");return {harvests:d.harvests??[],summary:d.summary??{quantityKg:"0",salesRwf:"0",count:0}};})),
-    Promise.all(saved.map(async f=>{const r=await fetch(`/api/farms/${f.id}/expenses`,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load expenses.");return d.expenses??[];})),
+    Promise.all(saved.map(async f=>{const r=await fetch(`/api/farms/${f.id}/expenses`,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load expenses.");return (d.expenses??[]).map((x:Omit<Expense,"farmId">)=>({...x,farmId:f.id}));})),
    ]);
    const allHarvests=harvestGroups.flatMap(x=>x.harvests as Harvest[]);
    setFields(fieldGroups.flat());setHarvests(allHarvests);setExpenses(expenseGroups.flat());
@@ -39,7 +39,7 @@ function HarvestContent(){
  useEffect(()=>{void load();},[]);
  const visibleFields=fields.filter(f=>!farmId||f.farmId===farmId);
  const visibleHarvests=harvests.filter(h=>!farmId||fields.find(f=>f.id===h.field.id)?.farmId===farmId);
- const visibleExpenses=expenses.filter((e)=>!farmId||true);
+ const visibleExpenses=expenses.filter(e=>!farmId||e.farmId===farmId);
  useEffect(()=>{if(visibleFields.length&&!visibleFields.some(f=>f.id===fieldId))setFieldId(visibleFields[0].id);},[farmId,fields,fieldId]);
  const totals=useMemo(()=>{
   const qty=visibleHarvests.reduce((s,h)=>s+Number(h.quantityKg),0);
@@ -67,7 +67,7 @@ function HarvestContent(){
  return <main className="akebo-page">
   <header className="akebo-page-head"><div><Link href="/" className="akebo-back"><ArrowLeft size={15}/> Overview</Link><div className="akebo-eyebrow">FARM OPERATIONS</div><h1>Harvest records</h1><p>Track crop output, recorded sales, field productivity and farm-level financial results.</p></div><button className="akebo-primary" onClick={()=>setShowForm(v=>!v)}><Plus size={15}/> Record harvest</button></header>
   <section className="akebo-metrics harvest-metrics">
-   <article><span>Harvested output</span><strong>{loading?"—":kg(totals.qty)} kg</strong><small>{loading?"Loading":summary.count+" recorded harvest entries"}</small></article>
+   <article><span>Harvested output</span><strong>{loading?"—":kg(totals.qty)} kg</strong><small>{loading?"Loading":visibleHarvests.length+" recorded harvest entries"}</small></article>
    <article><span>Recorded sales</span><strong>{loading?"—":money(totals.sales)} RWF</strong><small>Sales entered by the farmer</small></article>
    <article><span>Average sale price</span><strong>{loading||totals.salePricePerKg===null?"—":money(totals.salePricePerKg)+" RWF"}</strong><small>Per kg of harvest with sales recorded</small></article>
    <article><span>Recorded margin</span><strong className={totals.recordedMargin<0?"harvest-negative":""}>{loading?"—":money(totals.recordedMargin)} RWF</strong><small>Recorded sales minus recorded expenses</small></article>
