@@ -69,6 +69,56 @@ export async function POST(request: NextRequest) {
         ].filter(Boolean).join("; ")),
       ]),
     ].filter(Boolean).join("\n");
+    const [sensorDevices, openTasks, recentHarvests, recentExpenses, observations] = await Promise.all([
+      prisma.soilSensorDevice.findMany({
+        where: { field: { farmId: farm.id, farm: { ownerId: user.id } }, status: "ACTIVE" },
+        select: { name: true, model: true, lastSeenAt: true,
+          readings: { orderBy: { measuredAt: "desc" }, take: 3, select: {
+            measuredAt: true, ph: true, nitrogen: true, nitrogenUnit: true, phosphorus: true, phosphorusUnit: true,
+            potassium: true, potassiumUnit: true, moisture: true, moistureUnit: true, temperature: true,
+            temperatureUnit: true, ec: true, ecUnit: true, calibrationStatus: true, measurementMethod: true,
+          } },
+          alerts: { where: { status: "OPEN" }, select: { code: true, severity: true, message: true, lastSeenAt: true } },
+        },
+      }),
+      prisma.farmTask.findMany({
+        where: { field: { farmId: farm.id }, status: { notIn: ["DONE", "COMPLETED", "CANCELLED"] } },
+        orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }], take: 15,
+        select: { title: true, description: true, dueDate: true, status: true, field: { select: { name: true } } },
+      }),
+      prisma.harvest.findMany({
+        where: { field: { farmId: farm.id } }, orderBy: { harvestDate: "desc" }, take: 10,
+        select: { crop: true, quantityKg: true, harvestDate: true, saleAmountRwf: true, field: { select: { name: true } } },
+      }),
+      prisma.farmExpense.findMany({
+        where: { field: { farmId: farm.id } }, orderBy: { expenseDate: "desc" }, take: 10,
+        select: { category: true, description: true, amountRwf: true, expenseDate: true, field: { select: { name: true } } },
+      }),
+      prisma.diseaseReport.findMany({
+        where: { farmId: farm.id }, orderBy: { observedAt: "desc" }, take: 5,
+        select: { crop: true, suspectedIssue: true, severity: true, symptoms: true, observedAt: true, status: true, reviewStatus: true },
+      }),
+    ]);
+    const operationalContext = [
+      ...sensorDevices.flatMap(device => [
+        `Soil sensor ${device.name}${device.model ? ` (${device.model})` : ""}; last contact: ${device.lastSeenAt?.toISOString() || "never"}.`,
+        ...device.readings.map(reading => `Sensor reading ${reading.measuredAt.toISOString()} (calibration: ${reading.calibrationStatus || "not supplied"}; method: ${reading.measurementMethod || "not supplied"}): ${[
+          reading.ph !== null ? `pH ${reading.ph}` : null,
+          reading.nitrogen !== null ? `N ${reading.nitrogen} ${reading.nitrogenUnit || "(unit missing)"}` : null,
+          reading.phosphorus !== null ? `P ${reading.phosphorus} ${reading.phosphorusUnit || "(unit missing)"}` : null,
+          reading.potassium !== null ? `K ${reading.potassium} ${reading.potassiumUnit || "(unit missing)"}` : null,
+          reading.moisture !== null ? `moisture ${reading.moisture} ${reading.moistureUnit || "(unit missing)"}` : null,
+          reading.temperature !== null ? `temperature ${reading.temperature} ${reading.temperatureUnit || "(unit missing)"}` : null,
+          reading.ec !== null ? `EC ${reading.ec} ${reading.ecUnit || "(unit missing)"}` : null,
+        ].filter(Boolean).join("; ")}. Device data, not independently verified.`),
+        ...device.alerts.map(alert => `Open sensor alert ${alert.code} (${alert.severity}): ${alert.message}; last detected ${alert.lastSeenAt.toISOString()}.`),
+      ]),
+      ...openTasks.map(task => `Open task on field ${task.field.name}: ${task.title}; status ${task.status}; due ${task.dueDate?.toISOString().slice(0, 10) || "not set"}; ${task.description || ""}.`),
+      ...recentHarvests.map(item => `Recorded harvest on ${item.field.name}: ${item.crop}, ${item.quantityKg.toString()} kg, ${item.harvestDate.toISOString().slice(0, 10)}, sale RWF ${item.saleAmountRwf?.toString() || "not recorded"}.`),
+      ...recentExpenses.map(item => `Recorded expense on ${item.field.name}: ${item.category}, RWF ${item.amountRwf.toString()}, ${item.expenseDate.toISOString().slice(0, 10)}; ${item.description || ""}.`),
+      ...observations.map(item => `Farmer crop observation (review: ${item.reviewStatus}; not confirmed diagnosis): ${item.crop}; suspected ${item.suspectedIssue}; severity ${item.severity}; symptoms ${item.symptoms}; observed ${item.observedAt.toISOString()}; status ${item.status}.`),
+    ];
+    if (operationalContext.length) savedFarmContext += "\\nOperational records (farmer/device supplied; not independently verified):\\n" + operationalContext.join("\\n");
   }
   const extraContext = farmContext ? `Additional details provided by farmer (not verified):\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\n")}` : "";
   const context = [savedFarmContext, extraContext, getRwandaCropSeasonContext()].filter(Boolean).join("\n");
