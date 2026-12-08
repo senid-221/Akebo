@@ -26,7 +26,7 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - AI harvest/yield analysis based on saved farm records.
 - Farm performance comparison by crop, year and farm, with yield shown only when recorded field area is available.
 - Downloadable farm reports: Excel-compatible CSV and a print-to-PDF report covering saved harvest and expense records.
-- AI Agriculture Advisor through the OpenAI Responses API, with Kinyarwanda/English answers and optional saved-farm context.
+- AI Agriculture Advisor through the OpenAI Responses API, with Kinyarwanda/English answers, optional saved-farm context, and live web retrieval restricted to selected Rwandan agriculture/public agencies and international agriculture organizations; returned source links are displayed with answers.
 - AI Crop Doctor photo triage using uploaded JPEG, PNG, or WebP images.
 - Health endpoint and GitHub Actions CI workflow.
 
@@ -38,9 +38,9 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Configure `RESEND_API_KEY`, `AUTH_EMAIL_FROM` (a sender on a verified Resend domain), and `NEXT_PUBLIC_APP_URL` for verification and password recovery emails. Email flows cannot send until these are set.
 - Official soil test data and verified farm-level soil measurements are not integrated.
 - Live market prices, produce trading, inventory, sales orders and payment workflows are not implemented.
-- Government agriculture datasets and a permissioned, cited retrieval service for current official agronomy recommendations are not integrated. The curated crop-health reference is educational context, not live guidance or a complete retrieval system.
+- The AI Advisor now has domain-restricted web retrieval for selected Rwandan agencies (RAB, MINAGRI, Meteo Rwanda, NISR, REMA) and international organizations (FAO, CGIAR, World Bank), with source links shown when the provider returns citations. This is not a formal government data partnership, API integration, exhaustive evidence database, or guarantee that every search finds authoritative/current guidance. Users must check source dates and consult local extension officers for high-risk decisions. The curated crop-health reference remains educational context, not a live outbreak register.
 - Weather is currently a district-centre seven-day Open-Meteo forecast. It is not a farm sensor reading or an official Meteo Rwanda warning. Commercial deployment requires a valid `OPEN_METEO_API_KEY` subscription.
-- Crop cycles and due-dated tasks can be recorded and displayed in a monthly farm calendar. Week view, season templates and automated crop-specific task schedules are still outstanding.
+- Crop cycles and due-dated tasks can be recorded and displayed in a monthly farm calendar. User-defined reusable season templates can be saved and applied to fields with a farmer-selected anchor date. Week view and verified crop-specific task schedule templates remain outstanding.
 - Finance summary is based only on recorded sales and expenses; it is not a complete accounting or tax report. Inventory, sales orders, and payment workflow are not yet implemented.
 - Email verification and password reset routes/UI are implemented in code but need live email-provider/database testing before production use. Admin user/account management, role-based admin permissions beyond the configured allowlist, operational monitoring and alerting still need implementation.
 - AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
@@ -119,3 +119,10 @@ Authenticated users can view the seven-day weather outlook for all 30 Rwanda dis
 The dashboard flags transparent general weather exposure thresholds: at least 30 mm daily rain; four or more days with at least 5 mm rain; three consecutive days below 1 mm rain; maximum temperature at least 32°C; and maximum wind speed at least 50 km/h. These are screening heuristics, not crop-specific damage thresholds, official Rwanda Meteorology Agency warnings, or disease probabilities. District-centre model grid cells do not represent every farm's altitude, soil, crop, variety, planting stage, drainage or microclimate. The UI shows provider attribution, update time, daily forecast values and methodology caveats. If the provider is unavailable or returns incomplete data, the endpoint reports an error rather than fabricating a forecast.
 
 **Provider licensing:** The public Open-Meteo endpoint is intended for non-commercial use. Before commercial production use, arrange an Open-Meteo commercial subscription and configure `OPEN_METEO_API_KEY` in the deployment environment; the endpoint automatically switches to the customer API host when this key is present. Do not commit the key to Git.
+
+
+## Agriculture Knowledge Intelligence
+
+The AI Advisor uses the OpenAI Responses API web search tool with an allowlist of selected official Rwanda agriculture/public-information domains (RAB, MINAGRI, Meteo Rwanda, NISR and REMA) and international organizations (FAO, CGIAR and World Bank). Source links are extracted only from provider-returned URL citation annotations, validated against the domain allowlist, and displayed under the answer. The model is instructed to distinguish official guidance from research and historical reports, avoid treating old surveillance as a current outbreak, and disclose when sources are unavailable or conflict.
+
+This is a restricted live web retrieval feature, not an official institutional API integration, government partnership, reviewed knowledge base, or guarantee of source completeness. Search results can be incomplete or outdated. High-risk crop protection, fertilizer, pesticide, animal health and food safety decisions require current local agronomist/extension confirmation. Production use requires a valid server-side OPENAI_API_KEY and an OpenAI model/account with access to the Responses API web search tool. No search-provider secret is exposed to the browser.
