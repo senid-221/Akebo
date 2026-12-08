@@ -85,7 +85,7 @@ export async function GET() {
     const districtMap = RWANDA_DISTRICT_CENTERS.map(center => {
       const entry = [...verifiedByDistrict.entries()].find(([name]) => name.toLowerCase() === center.name.toLowerCase());
       const count = entry?.[1] ?? 0;
-      return { ...center, verifiedReports: count >= MIN_REPORTS_TO_DISPLAY ? count : null };
+      return { ...center, verifiedReports: count >= MIN_REPORTS_TO_DISPLAY ? count : null, dataBand: count === 0 ? "NO_VERIFIED_REPORTS" : count < MIN_REPORTS_TO_DISPLAY ? "SUPPRESSED" : "DISPLAYABLE" };
     });
 
     return NextResponse.json({
