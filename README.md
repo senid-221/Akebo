@@ -25,14 +25,21 @@ AKEBO brings agricultural knowledge, farm records, climate information, and AI t
 1. Install Node.js 20.9+ and npm.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and configure the database and AI provider.
-4. Run `npm run dev`.
+4. Run `npm run db:deploy` to apply the checked-in migration.
+5. Run `npm run dev`.
 
-## Environment
+## Environment and security
 
 See `.env.example`. Never expose database URLs or AI keys through `NEXT_PUBLIC_` variables.
+
+The farm API is currently protected by a server-only bootstrap bearer key (`AKEBO_API_SECRET`) because per-user authentication has not yet been implemented. Do not expose that key in a browser bundle. Replace this gate with authenticated user sessions and ownership checks before enabling user-facing farm management or production deployment.
 
 ## Data and safety
 
 Agricultural advice must be localized and evidence-based. AKEBO should show uncertainty, distinguish AI suggestions from verified agronomist advice, and avoid prescribing pesticide or fertilizer dosages without reliable crop-, soil-, and location-specific sources.
 
-Official Rwanda data sources to evaluate for integrations include RwaSIS and Meteo Rwanda. API access, licensing, and integration permissions must be confirmed before production use.
+Official Rwanda sources to evaluate for integrations include [RwaSIS](https://rwasis.rab.gov.rw/) for soil and crop guidance and [Meteo Rwanda](https://www.meteorwanda.gov.rw/services/climate-services-for-agriculture) for agricultural climate services. API access, licensing, and integration permissions must be confirmed before production use.
+
+## Current status
+
+This repository currently contains the first application scaffold, dashboard UI, Prisma data model, initial SQL migration, health endpoint, and protected farm/field API routes. Authentication, database provisioning, AI provider wiring, real weather data, and build/deployment verification remain to be completed. The dashboard intentionally shows empty states rather than fabricated farm data.
