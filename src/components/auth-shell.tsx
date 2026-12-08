@@ -14,11 +14,13 @@ type FarmHarvest = { id: string; crop: string; quantityKg: string; saleAmountRwf
 export function AuthShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<"loading" | "signed-out" | "signed-in" | "error">("loading");
-  const [mode, setMode] = useState<"login" | "register">("register");
+  const [mode, setMode] = useState<"login" | "register" | "forgot">("register");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [verificationNeeded, setVerificationNeeded] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -34,12 +36,14 @@ export function AuthShell({ children }: { children: ReactNode }) {
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setBusy(true);
     try {
-      const response = await fetch(`/api/auth/${mode === "register" ? "register" : "login"}`, {
+      const endpoint = mode === "register" ? "register" : mode === "forgot" ? "forgot-password" : "login";
+      const response = await fetch(`/api/auth/${endpoint}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify(mode === "register" ? { name, email, password } : mode === "forgot" ? { email } : { email, password }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Authentication failed.");
+      if (!response.ok) { setVerificationNeeded(data.code === "EMAIL_NOT_VERIFIED"); throw new Error(data.error || "Authentication failed."); }
+      if (mode === "register" || mode === "forgot") { setNotice(data.message || "Please check your email."); setPassword(""); setMode("login"); return; }
       setUser(data.user); setStatus("signed-in"); setPassword("");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not sign in."); }
     finally { setBusy(false); }
@@ -51,7 +55,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
   if (status === "loading") return <div className="auth-loading"><AgasekeMark/><span>Loading AKEBO…</span></div>;
   if (status === "error") return <div className="auth-screen"><div className="auth-card"><AgasekeMark/><h1>AKEBO AI Agriculture</h1><p className="auth-muted">{error}</p><button className="auth-submit" onClick={() => location.reload()}>Retry connection</button></div></div>;
-  if (status === "signed-out") return <div className="auth-screen"><div className="auth-card"><AgasekeMark/><div className="auth-eyebrow">SMART FARMING FOR RWANDA</div><h1>{mode === "register" ? "Create your farmer account" : "Welcome back"}</h1><p className="auth-muted">Your farms, crop records and agriculture assistant in one secure workspace.</p><form onSubmit={submitAuth} className="auth-form">{mode === "register" && <label>Full name<input value={name} onChange={e => setName(e.target.value)} autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name"/></label>}<label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} required minLength={mode === "register" ? 10 : 1} maxLength={128} placeholder={mode === "register" ? "At least 10 characters" : "Your password"}/></label>{error && <p className="auth-error">{error}</p>}<button className="auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}</button></form><p className="auth-switch">{mode === "register" ? "Already have an account?" : "New to AKEBO?"} <button onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); }}> {mode === "register" ? "Sign in" : "Create account"}</button></p><p className="auth-small">Use a unique password. Email verification and password recovery will be added before public launch.</p></div></div>;
+  if (status === "signed-out") return <div className="auth-screen"><div className="auth-card"><AgasekeMark/><div className="auth-eyebrow">SMART FARMING FOR RWANDA</div><h1>{mode === "register" ? "Create your farmer account" : mode === "forgot" ? "Reset your password" : "Welcome back"}</h1><p className="auth-muted">Your farms, crop records and agriculture assistant in one secure workspace.</p>{notice && <p className="auth-muted">{notice}</p>}<form onSubmit={submitAuth} className="auth-form">{mode === "register" && <label>Full name<input value={name} onChange={e => setName(e.target.value)} autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name"/></label>}<label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label>{mode !== "forgot" && <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} required minLength={mode === "register" ? 10 : 1} maxLength={128} placeholder={mode === "register" ? "At least 10 characters" : "Your password"}/></label>}{error && <p className="auth-error">{error}</p>}<button className="auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Sign in"}</button></form>{mode === "login" && <p className="auth-switch"><button onClick={() => { setMode("forgot"); setError(""); setNotice(""); }}>Forgot password?</button></p>}{verificationNeeded && <button className="auth-submit compact" disabled={busy} onClick={async () => { setBusy(true); setError(""); try { const response = await fetch("/api/auth/resend-verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not resend link."); setNotice(data.message); setVerificationNeeded(false); } catch (err) { setError(err instanceof Error ? err.message : "Could not resend link."); } finally { setBusy(false); } }}>Resend verification email</button>}<p className="auth-switch">{mode === "register" ? "Already have an account?" : "New to AKEBO?"} <button onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); setNotice(""); setVerificationNeeded(false); }}> {mode === "register" ? "Sign in" : "Create account"}</button></p><p className="auth-small">A verification link is required for new accounts. Password reset links expire after 30 minutes.</p></div></div>;
 
   return <><div className="accountbar"><span>Signed in as <strong>{user?.name}</strong><small>{user?.email}</small></span><button onClick={signOut}>Sign out</button></div>{children}<FarmWorkspace/><AIWorkspace/></>;
 }
