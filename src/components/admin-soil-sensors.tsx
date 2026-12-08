@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Activity, ArrowLeft, RefreshCw, ShieldCheck, Wifi, WifiOff } from "lucide-react";
 
 type Sensor = {
@@ -57,7 +58,7 @@ export function AdminSoilSensors({ adminEmail }: { adminEmail: string }) {
 
   return <main className="akebo-admin-page">
     <header className="akebo-admin-header">
-      <a href="/" className="akebo-admin-back"><ArrowLeft size={15}/> AKEBO workspace</a>
+      <Link href="/" className="akebo-admin-back"><ArrowLeft size={15}/> AKEBO workspace</Link>
       <div><span className="akebo-admin-eyebrow">DEVICE OPERATIONS</span><h1>Soil sensor management</h1><p>Monitor registered field devices and control their access to the ingestion API.</p></div>
       <div className="akebo-admin-account"><ShieldCheck size={14}/> {adminEmail}</div>
     </header>
@@ -69,7 +70,7 @@ export function AdminSoilSensors({ adminEmail }: { adminEmail: string }) {
     </section>
     <div className="akebo-admin-toolbar"><span>{devices.length} devices shown · maximum 500</span><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
     {error && <div className="akebo-admin-error" role="alert">{error}</div>}
-    {loading ? <div className="akebo-admin-empty">Loading device records…</div> : devices.length === 0 ? <div className="akebo-admin-empty">No soil sensor devices have been registered yet. Farmers can register devices from their field's Soil Intelligence panel.</div> :
+    {loading ? <div className="akebo-admin-empty">Loading device records…</div> : devices.length === 0 ? <div className="akebo-admin-empty">No soil sensor devices have been registered yet. Farmers can register devices from the Soil Intelligence panel on a field.</div> :
       <section className="akebo-admin-device-list">{devices.map(device => {
         const reading = device.readings[0];
         const live = Boolean(device.lastSeenAt && Date.now() - new Date(device.lastSeenAt).getTime() <= 5 * 60 * 1000);
