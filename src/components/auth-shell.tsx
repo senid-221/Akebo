@@ -5,7 +5,8 @@ import { AgasekeMark } from "@/components/agaseke-mark";
 import { AIWorkspace } from "@/components/ai-workspace";
 
 type User = { id: string; name: string; email: string };
-type Farm = { id: string; name: string; district: string | null; sector: string | null; areaHectare: number | null; _count?: { fields: number } };\ntype Field = { id: string; name: string; areaHectare: number | null; soilType: string | null; cropCycles: { id: string; crop: string; variety: string | null; status: string; plantingDate: string | null; expectedHarvestDate: string | null }[] };
+type Farm = { id: string; name: string; district: string | null; sector: string | null; areaHectare: number | null; _count?: { fields: number } };
+type Field = { id: string; name: string; areaHectare: number | null; soilType: string | null; cropCycles: { id: string; crop: string; variety: string | null; status: string; plantingDate: string | null; expectedHarvestDate: string | null }[] };
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -60,7 +61,15 @@ function FarmWorkspace() {
   const [district, setDistrict] = useState("");
   const [area, setArea] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);\n  const [selectedFarm, setSelectedFarm] = useState<Farm | null>(null);\n  const [fields, setFields] = useState<Field[]>([]);\n  const [fieldsLoading, setFieldsLoading] = useState(false);\n  const [fieldName, setFieldName] = useState("");\n  const [fieldArea, setFieldArea] = useState("");\n  const [cropNames, setCropNames] = useState<Record<string, string>>({});\n  const [fieldError, setFieldError] = useState("");\n  const [fieldSaving, setFieldSaving] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [selectedFarm, setSelectedFarm] = useState<Farm | null>(null);
+  const [fields, setFields] = useState<Field[]>([]);
+  const [fieldsLoading, setFieldsLoading] = useState(false);
+  const [fieldName, setFieldName] = useState("");
+  const [fieldArea, setFieldArea] = useState("");
+  const [cropNames, setCropNames] = useState<Record<string, string>>({});
+  const [fieldError, setFieldError] = useState("");
+  const [fieldSaving, setFieldSaving] = useState(false);
 
   async function loadFarms() {
     const response = await fetch("/api/farms", { cache: "no-store" });
