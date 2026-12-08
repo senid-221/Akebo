@@ -18,7 +18,7 @@ const schema = z.object({
 async function ownedDevice(fieldId: string, deviceId: string, userId: string) {
   return prisma.soilSensorDevice.findFirst({
     where: { id: deviceId, fieldId, field: { farm: { ownerId: userId } } },
-    select: { id: true, name: true, status: true, lastSeenAt: true },
+    select: { id: true, name: true, status: true, lastSeenAt: true, field: { select: { farm: { select: { ownerId: true } } } } },
   });
 }
 
@@ -69,6 +69,35 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
     if (item.temperature !== null && item.temperatureUnit?.toLowerCase().includes("c") && (item.temperature < -50 || item.temperature > 100)) faults.push({ code: "TEMPERATURE_OUT_OF_RANGE", severity: "WARNING", message: "A temperature reading is outside the broad -50 to 100°C screening range." });
   }
   const uniqueFaults = [...new Map(faults.map(item => [item.code, item])).values()];
+  const ownerId = device.field.farm.ownerId;
+  const activeCodes = uniqueFaults.map(item => item.code);
+  await prisma.$transaction(async tx => {
+    const openAlerts = await tx.soilSensorAlert.findMany({ where: { deviceId, status: "OPEN" }, select: { id: true, code: true } });
+    for (const oldAlert of openAlerts) {
+      if (!activeCodes.includes(oldAlert.code)) {
+        await tx.soilSensorAlert.update({ where: { id: oldAlert.id }, data: { status: "RESOLVED", resolvedAt: new Date() } });
+      }
+    }
+    for (const fault of uniqueFaults) {
+      const existing = await tx.soilSensorAlert.findUnique({ where: { deviceId_code: { deviceId, code: fault.code } } });
+      if (existing?.status === "OPEN") {
+        await tx.soilSensorAlert.update({ where: { id: existing.id }, data: { lastSeenAt: new Date(), occurrences: { increment: 1 }, message: fault.message } });
+      } else {
+        await tx.soilSensorAlert.upsert({
+          where: { deviceId_code: { deviceId, code: fault.code } },
+          create: { deviceId, code: fault.code, severity: fault.severity, message: fault.message },
+          update: { severity: fault.severity, message: fault.message, status: "OPEN", firstSeenAt: new Date(), lastSeenAt: new Date(), resolvedAt: null, occurrences: { increment: 1 } },
+        });
+        if (ownerId) await tx.farmNotification.create({
+          data: { userId: ownerId, type: "SENSOR_ALERT", title: "AKEBO sensor alert", message: `${device.name}: ${fault.message}` },
+        });
+      }
+    }
+  });
+  const alertHistory = await prisma.soilSensorAlert.findMany({
+    where: { deviceId }, orderBy: { lastSeenAt: "desc" }, take: 30,
+    select: { id: true, code: true, severity: true, message: true, status: true, occurrences: true, firstSeenAt: true, lastSeenAt: true, resolvedAt: true },
+  });
   return NextResponse.json({
     device,
     diagnostics: {
@@ -84,6 +113,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
       faultCount: uniqueFaults.length,
     },
     faults: uniqueFaults,
+    alertHistory,
     calibrations: calibrations.map(record => ({
       ...record,
       absoluteDifference: Math.abs(record.sensorValue - record.referenceValue),
