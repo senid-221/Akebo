@@ -20,6 +20,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   farms        Farm[]
   notifications FarmNotification[]
+  seasonTemplates FarmSeasonTemplate[]
 
   @@index([createdAt])
 }
@@ -216,4 +217,17 @@ model PasswordResetToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model FarmSeasonTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  crop      String?
+  tasks     Json
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
 }
