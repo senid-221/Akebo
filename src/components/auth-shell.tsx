@@ -2,6 +2,7 @@
 
 import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { AgasekeMark } from "@/components/agaseke-mark";
+import { AIWorkspace } from "@/components/ai-workspace";
 
 type User = { id: string; name: string; email: string };
 type Farm = { id: string; name: string; district: string | null; sector: string | null; areaHectare: number | null; _count?: { fields: number } };
@@ -48,7 +49,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   if (status === "error") return <div className="auth-screen"><div className="auth-card"><AgasekeMark/><h1>AKEBO AI Agriculture</h1><p className="auth-muted">{error}</p><button className="auth-submit" onClick={() => location.reload()}>Retry connection</button></div></div>;
   if (status === "signed-out") return <div className="auth-screen"><div className="auth-card"><AgasekeMark/><div className="auth-eyebrow">SMART FARMING FOR RWANDA</div><h1>{mode === "register" ? "Create your farmer account" : "Welcome back"}</h1><p className="auth-muted">Your farms, crop records and agriculture assistant in one secure workspace.</p><form onSubmit={submitAuth} className="auth-form">{mode === "register" && <label>Full name<input value={name} onChange={e => setName(e.target.value)} autoComplete="name" required minLength={2} maxLength={80} placeholder="Your name"/></label>}<label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} required minLength={mode === "register" ? 10 : 1} maxLength={128} placeholder={mode === "register" ? "At least 10 characters" : "Your password"}/></label>{error && <p className="auth-error">{error}</p>}<button className="auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}</button></form><p className="auth-switch">{mode === "register" ? "Already have an account?" : "New to AKEBO?"} <button onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); }}> {mode === "register" ? "Sign in" : "Create account"}</button></p><p className="auth-small">Use a unique password. Email verification and password recovery will be added before public launch.</p></div></div>;
 
-  return <><div className="accountbar"><span>Signed in as <strong>{user?.name}</strong><small>{user?.email}</small></span><button onClick={signOut}>Sign out</button></div>{children}<FarmWorkspace/></>;
+  return <><div className="accountbar"><span>Signed in as <strong>{user?.name}</strong><small>{user?.email}</small></span><button onClick={signOut}>Sign out</button></div>{children}<FarmWorkspace/><AIWorkspace/></>;
 }
 
 function FarmWorkspace() {
