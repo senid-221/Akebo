@@ -15,8 +15,9 @@ const advisorRequestSchema = z.object({
   farmContext: z.object({
     district: z.string().trim().max(100).optional(),
     crop: z.string().trim().max(100).optional(),
-    growthStage: z.string().trim().max(100).optional(),
+    growthStage: z.enum(["seedling", "vegetative", "flowering", "fruiting_or_grain_filling", "maturity", "unknown"]).optional(),
     soilType: z.string().trim().max(100).optional(),
+    waterAccess: z.enum(["rainfed", "irrigated", "marshland", "unknown"]).optional(),
   }).optional(),
 });
 
@@ -25,10 +26,12 @@ Answer in the language requested: Kinyarwanda (rw) or English (en).
 Use clear, practical steps suitable for smallholder and commercial farmers.
 Treat farm context as user-provided information, not verified measurements.
 Be honest about uncertainty. Do not claim to diagnose a crop disease from text alone.
+Make recommendations crop-stage-aware only when the farmer explicitly supplies the growth stage or a reliable crop-specific reference supports it. Never infer a biological growth stage from days since planting or an expected harvest date alone; report those dates only as calendar context and ask the farmer to confirm the stage when it matters.
+Prioritize actions that match the named crop, variety, confirmed stage, soil type and water access. Separate immediate observations, low-risk actions, and actions requiring local agronomist confirmation. If crop-specific thresholds or locally approved practices are not in the supplied reference, say that they are not available rather than inventing them.
 Do not prescribe pesticide or fertilizer product doses unless the user provides a verified product label or an authoritative, crop- and location-specific recommendation. Encourage safe label compliance and consultation with a qualified agronomist for serious crop damage, chemical use, animal health, or food safety.
 Do not invent weather forecasts, soil test results, market prices, government program details, or citations. If current local data is not supplied, say what data is needed.
 For suspected poisoning or acute exposure to agrochemicals, advise immediate local emergency/medical assistance and following the product label's emergency instructions.
-Use the supplied Rwanda seasonal reference only as broad background, never as a live rainfall forecast or guaranteed planting schedule. Ask for district/sector, water access, crop and variety when these details materially affect advice. If local or current information is missing, clearly state the uncertainty and recommend checking with the sector/district agronomist or current MINAGRI/RAB guidance.`;
+Use the supplied Rwanda seasonal reference only as broad background, never as a live rainfall forecast or guaranteed planting schedule. Ask for district/sector, water access, crop, variety and confirmed growth stage when these details materially affect advice. Do not equate calendar progress with crop physiology. If local or current information is missing, clearly state the uncertainty and recommend checking with the sector/district agronomist or current MINAGRI/RAB guidance.`;
 
 export async function POST(request: NextRequest) {
   const user = await getAuthenticatedUser();
@@ -53,8 +56,8 @@ export async function POST(request: NextRequest) {
         field.soilType ? `Field soil type (farmer-recorded): ${field.soilType}; field: ${field.name}` : `Field: ${field.name}`,
         ...field.cropCycles.map(cycle => [
           `Crop cycle: ${cycle.crop}${cycle.variety ? ` (${cycle.variety})` : ""}; field: ${field.name}; status: ${cycle.status}`,
-          cycle.plantingDate ? `planting date: ${cycle.plantingDate.toISOString().slice(0, 10)}` : "",
-          cycle.expectedHarvestDate ? `expected harvest date: ${cycle.expectedHarvestDate.toISOString().slice(0, 10)}` : "",
+          cycle.plantingDate ? `planting date: ${cycle.plantingDate.toISOString().slice(0, 10)}; days since planting: ${Math.max(0, Math.floor((Date.now() - cycle.plantingDate.getTime()) / 86400000))}` : "",
+          cycle.expectedHarvestDate ? `farmer-entered expected harvest date: ${cycle.expectedHarvestDate.toISOString().slice(0, 10)}; days until expected harvest: ${Math.ceil((cycle.expectedHarvestDate.getTime() - Date.now()) / 86400000)}` : "",
         ].filter(Boolean).join("; ")),
       ]),
     ].filter(Boolean).join("\n");
