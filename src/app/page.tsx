@@ -63,7 +63,7 @@ function DashboardContent() {
   const fieldCount = farms.reduce((sum, farm) => sum + (farm._count?.fields ?? 0), 0);
   return <div className="shell">
     <aside className="sidebar"><div className="brand"><AgasekeMark/><div>AKEBO AI<small>AGRICULTURE</small></div></div>
-      {nav.map(group => <div className="navgroup" key={group.label}><div className="navlabel">{group.label}</div>{group.items.map(item => <a href="#" className={`navitem ${item.active ? "active" : ""}`} href={item.href} key={item.name}><item.icon size={17}/>{item.name}</a>)}</div>)}
+      {nav.map(group => <div className="navgroup" key={group.label}><div className="navlabel">{group.label}</div>{group.items.map(item => <a href={item.href} className={`navitem ${item.active ? "active" : ""}` } key={item.name}><item.icon size={17}/>{item.name}</a>)}</div>)}
       <div className="sidebarbottom">Smart farming for Rwanda<br/><span>Knowledge in every basket.</span></div>
     </aside>
     <main className="main" id="dashboard"><header className="topbar"><div><div className="eyebrow">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date())}</div><h1 className="title">Farm overview</h1><div className="subtitle">Your farm intelligence workspace.</div></div><div className="actions"><button className="pill"><Bell size={15} style={{verticalAlign:"middle",marginRight:7}}/>Notifications</button><div className="profile">AK</div></div></header>
