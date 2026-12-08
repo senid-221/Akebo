@@ -88,6 +88,7 @@ model CropCycle {
   variety             String?
   plantingDate        DateTime?
   expectedHarvestDate DateTime?
+  growthStage         String?
   actualHarvestDate   DateTime?
   status              String   @default("PLANNED")
   fieldId              String
