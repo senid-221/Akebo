@@ -361,3 +361,37 @@ a{color:inherit;text-decoration:none}
 .crop-risk-task button:disabled,.crop-risk-task-add button:disabled{opacity:.45}
 .crop-risk-task-add{display:flex;gap:7px;margin-top:5px}
 .crop-risk-task-add input{flex:1;min-width:0;border:1px solid #dfe7df;border-radius:7px;padding:7px 8px;background:#fff;color:#425a47;font:inherit;font-size:10px}
+
+
+/* Harvest history, recorded yield and crop-year performance */
+.harvest-intel{width:min(calc(100% - 48px),1050px);margin:0 auto 22px;padding:20px;background:#fff;border:1px solid #e3eae2;border-radius:16px}
+.harvest-intel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.harvest-intel-head h2{display:flex;align-items:center;gap:8px;margin:6px 0;color:#304b39;font-size:18px}
+.harvest-intel-head p{margin:0;color:#718078;font-size:11px;line-height:1.6}
+.harvest-intel-note{padding:10px 12px;border:1px solid #e2eadf;border-radius:9px;background:#f7faf5;color:#647568;font-size:10px;line-height:1.6;margin-bottom:13px}
+.harvest-farm-select{display:flex;align-items:center;gap:10px;margin:10px 0 14px;color:#53645a;font-size:11px}
+.harvest-farm-select select,.harvest-form input,.harvest-form select{min-width:0;border:1px solid #dfe7df;border-radius:8px;padding:9px 10px;background:#fff;color:#34483a;font:inherit;font-size:11px}
+.harvest-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.harvest-metrics>div{display:grid;gap:6px;padding:12px;border:1px solid #e7ede6;border-radius:10px}
+.harvest-metrics span{font-size:10px;color:#718078}
+.harvest-metrics strong{font-size:19px;color:#294a35;overflow-wrap:anywhere}
+.harvest-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;border:1px solid #e7ede6;border-radius:11px;background:#fbfdfb}
+.harvest-form label{display:grid;gap:6px;min-width:0;font-size:10px;color:#5f7064}
+.harvest-form button{align-self:end;min-height:34px}
+.harvest-section-title{display:flex;align-items:center;gap:7px;margin:18px 0 9px;color:#3d5944;font-size:12px;font-weight:750}
+.harvest-table-wrap{overflow-x:auto;border:1px solid #e9eee8;border-radius:10px}
+.harvest-table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}
+.harvest-table th{padding:10px;background:#f8faf7;color:#758278;font-size:9px;font-weight:650}
+.harvest-table td{padding:10px;border-top:1px solid #edf1ec;color:#53645a;font-size:10px}
+.harvest-record-list{display:grid}
+.harvest-record-list article{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #edf1ec}
+.harvest-record-list article>div{display:grid;gap:4px}
+.harvest-record-list article>div:last-child{text-align:right}
+.harvest-record-list strong{font-size:11px;color:#344d3e}
+.harvest-record-list small,.harvest-muted{font-size:9px;color:#87938b}
+.harvest-empty{padding:18px;text-align:center;border:1px dashed #dce5dc;border-radius:10px;color:#87938b;font-size:11px}
+.harvest-success,.harvest-error{padding:9px 11px;border-radius:8px;font-size:10px}
+.harvest-success{background:#f0f7ef;color:#456b4b}
+.harvest-error{background:#fff2ef;color:#a14332}
+@media(max-width:800px){.harvest-intel{width:calc(100% - 30px);padding:16px}.harvest-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.harvest-form{grid-template-columns:1fr}.harvest-metrics{gap:6px}.harvest-metrics>div{padding:9px}.harvest-metrics strong{font-size:16px}.harvest-farm-select{align-items:stretch;flex-direction:column}.harvest-farm-select select{width:100%}}
