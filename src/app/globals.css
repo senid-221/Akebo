@@ -126,3 +126,43 @@ a{color:inherit;text-decoration:none}
 .record-total strong{font-size:14px;color:#244a34;text-align:right}
 @media(max-width:800px){.farm-record-panels{grid-template-columns:1fr}}
 @media(max-width:560px){.record-form{grid-template-columns:1fr}}
+
+
+/* Farm-level disease observation and early-warning workspace */
+.disease-warning{width:min(calc(100% - 48px),1050px);margin:0 auto 22px;background:#fff;border:1px solid #e3eae2;border-radius:16px;padding:20px}
+.disease-warning-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.disease-warning-head h2{font-size:18px;margin:7px 0 5px;color:#263d31}
+.disease-warning-head p,.disease-report-list-head p{font-size:11px;color:#718078;margin:0;line-height:1.6}
+.disease-warning-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:#edf4eb;color:#315b46}
+.disease-warning-notice{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border:1px solid #f0e6d3;background:#fbf6ed;color:#765a32;border-radius:10px;font-size:11px;line-height:1.6;margin-bottom:16px}
+.disease-warning-notice svg{flex:none;margin-top:1px}
+.disease-farm-select{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:14px}
+.disease-farm-select label,.disease-form-grid label,.disease-symptoms-label{display:grid;gap:6px;font-size:11px;color:#718078;font-weight:700}
+.disease-farm-select select,.disease-form-grid input,.disease-form-grid select,.disease-symptoms-label textarea,.disease-report-footer select{width:100%;min-width:0;border:1px solid #dfe7df;border-radius:8px;padding:10px;background:#fff;color:#172b26;font-size:12px}
+.disease-farm-select label{width:min(100%,420px)}
+.disease-kpis{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#718078}
+.disease-kpis strong{font-size:18px;color:#294a35;margin-right:4px}
+.disease-report-form{padding:16px;background:#f8faf7;border:1px solid #e6ece5;border-radius:12px}
+.disease-report-form h3,.disease-report-list-head h3{display:flex;align-items:center;gap:7px;font-size:13px;color:#263d31;margin:0 0 13px}
+.disease-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.disease-symptoms-label{margin:12px 0}
+.disease-symptoms-label textarea{resize:vertical;line-height:1.5}
+.disease-success{padding:9px 11px;background:#edf6ed;border:1px solid #d8ead7;border-radius:8px;color:#315b46;font-size:11px}
+.disease-report-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.disease-report-list-head h3{margin:0 0 4px}
+.disease-refresh{display:flex;align-items:center;gap:6px;background:white;border:1px solid #dfe7df;border-radius:8px;padding:8px 10px;color:#315b46;font-size:11px;cursor:pointer}
+.disease-report-list{display:grid;gap:10px}
+.disease-report-card{padding:13px;border:1px solid #e7ede6;border-radius:11px}
+.disease-report-main{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.disease-report-main strong{display:block;font-size:12px;color:#263d31;line-height:1.5}
+.disease-report-main small{display:block;margin-top:4px;font-size:10px;color:#718078}
+.disease-severity{flex:none;padding:5px 8px;border-radius:20px;font-size:10px;background:#edf4eb;color:#315b46}
+.disease-severity.high{background:#fff0ec;color:#a14332}
+.disease-severity.moderate{background:#fbf4e8;color:#8b652d}
+.disease-report-card>p{font-size:11px;color:#53645a;line-height:1.6;white-space:pre-wrap;margin:10px 0}
+.disease-report-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #edf1ec;padding-top:9px;font-size:10px;color:#718078}
+.disease-report-footer select{width:auto;padding:7px 9px;font-size:10px}
+.disease-crop-summary{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;padding:11px 12px;background:#f8faf7;border-radius:9px;font-size:10px;color:#718078}
+.disease-crop-summary strong{color:#315b46}
+@media(max-width:800px){.disease-warning{width:calc(100% - 30px);padding:16px}}
+@media(max-width:560px){.disease-form-grid{grid-template-columns:1fr}.disease-farm-select{align-items:stretch;flex-direction:column}.disease-farm-select label{width:100%}.disease-report-main{flex-direction:column}.disease-report-footer{align-items:flex-start;flex-direction:column}.disease-report-footer select{width:100%}}
