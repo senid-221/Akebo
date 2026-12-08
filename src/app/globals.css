@@ -405,3 +405,14 @@ a{color:inherit;text-decoration:none}
 .yield-ai-panel>button{justify-self:start}
 .yield-ai-result{white-space:pre-wrap;padding:13px;border:1px solid #e6ece4;border-radius:9px;background:#fff;color:#46594a;font-size:11px;line-height:1.75;overflow-wrap:anywhere}
 @media(max-width:520px){.yield-ai-head{flex-direction:column}.yield-ai-head select{width:100%}.yield-ai-panel>button{width:100%}}
+
+
+/* Recorded farm costs and cash-position summary */
+.profitability-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+.profitability-summary>div{display:grid;gap:6px;padding:12px;border:1px solid #e7ede6;border-radius:10px;background:#fbfdfb}
+.profitability-summary span{font-size:10px;color:#718078;line-height:1.45}
+.profitability-summary strong{font-size:16px;color:#294a35;overflow-wrap:anywhere}
+.profitability-summary strong.positive{color:#426b49}
+.profitability-summary strong.negative{color:#a34f39}
+.expense-form{margin-top:10px}
+@media(max-width:520px){.profitability-summary{grid-template-columns:1fr}.profitability-summary>div{padding:10px}.profitability-summary strong{font-size:15px}}
