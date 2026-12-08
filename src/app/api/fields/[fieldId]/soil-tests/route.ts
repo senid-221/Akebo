@@ -58,6 +58,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ fi
     const record = await prisma.soilTestRecord.create({
       data: {
         ...parsed.data,
+        field: { connect: { id: fieldId } },
         testDate: new Date(parsed.data.testDate + "T12:00:00.000Z"),
         labName: parsed.data.labName || null,
         sampleId: parsed.data.sampleId || null,
