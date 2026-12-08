@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, AlertTriangle, MapPinned, Plus, RefreshCw } from "lucide-react";
 
 type Farm = { id: string; name: string; district: string | null };
@@ -52,18 +52,18 @@ export function DiseaseEarlyWarning() {
       .finally(() => setLoading(false));
   }, []);
 
-  async function loadReports(id: string) {
+  const loadReports = useCallback(async (id: string) => {
     if (!id) { setReports([]); return; }
     const response = await fetch(`/api/farms/${id}/disease-reports`, { cache: "no-store" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load reports.");
     setReports(data.reports ?? []);
-  }
+  }, []);
 
   useEffect(() => {
     if (!farmId) return;
     loadReports(farmId).catch(err => setError(err instanceof Error ? err.message : "Could not load reports."));
-  }, [farmId]);
+  }, [farmId, loadReports]);
 
   const activeCount = reports.filter(report => report.status !== "RESOLVED").length;
   const highCount = reports.filter(report => report.severity === "HIGH" && report.status !== "RESOLVED").length;
