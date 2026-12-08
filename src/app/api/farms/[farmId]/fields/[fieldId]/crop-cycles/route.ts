@@ -10,6 +10,7 @@ const schema = z.object({
   variety: z.string().trim().max(100).optional().nullable(),
   plantingDate: z.string().datetime().optional().nullable(),
   expectedHarvestDate: z.string().datetime().optional().nullable(),
+  growthStage: z.enum(["SEEDLING", "VEGETATIVE", "FLOWERING", "FRUITING", "MATURITY", "UNKNOWN"]).optional().nullable(),
   status: z.enum(["PLANNED", "ACTIVE", "HARVESTED", "CANCELLED"]).default("ACTIVE"),
 });
 
@@ -53,5 +54,33 @@ export async function POST(request: NextRequest, context: { params: Promise<{ fa
   } catch (error) {
     console.error("POST crop cycle failed", error);
     return NextResponse.json({ error: "Could not save crop record." }, { status: 503 });
+  }
+}
+
+
+const growthStageSchema = z.object({
+  cropCycleId: z.string().cuid(),
+  growthStage: z.enum(["SEEDLING", "VEGETATIVE", "FLOWERING", "FRUITING", "MATURITY", "UNKNOWN"]),
+});
+
+export async function PATCH(request: NextRequest, context: { params: Promise<{ farmId: string; fieldId: string }> }) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const { farmId, fieldId } = await context.params;
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 }); }
+  const parsed = growthStageSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid crop growth stage.", details: parsed.error.flatten() }, { status: 400 });
+  try {
+    if (!(await getOwnedField(farmId, fieldId, user.id))) return NextResponse.json({ error: "Field not found." }, { status: 404 });
+    const updated = await prisma.cropCycle.updateMany({
+      where: { id: parsed.data.cropCycleId, fieldId },
+      data: { growthStage: parsed.data.growthStage },
+    });
+    if (!updated.count) return NextResponse.json({ error: "Crop cycle not found." }, { status: 404 });
+    return NextResponse.json({ success: true, cropCycleId: parsed.data.cropCycleId, growthStage: parsed.data.growthStage });
+  } catch (error) {
+    console.error("PATCH crop growth stage failed", error);
+    return NextResponse.json({ error: "Could not update crop growth stage." }, { status: 503 });
   }
 }
