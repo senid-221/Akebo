@@ -9,6 +9,15 @@ type Harvest = { id: string; crop: string; quantityKg: string; harvestDate: stri
 type CropYear = { crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null };
 type Expense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; field: { id: string; name: string } };
 type FarmComparison = { farmId: string; farmName: string; district: string | null; crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null; harvestRecordCount: number };
+type FarmReport = {
+  generatedAt: string;
+  farm: { id: string; name: string; district: string | null; sector: string | null; village: string | null; areaHectare: number | null };
+  summary: { fieldCount: number; harvestCount: number; expenseCount: number; totalHarvestKg: number; totalSalesRwf: number; totalExpensesRwf: number; recordedCashDifferenceRwf: number };
+  harvests: { id: string; crop: string; quantityKg: string; saleAmountRwf: string | null; harvestDate: string; fieldName: string; areaHectare: number | null }[];
+  expenses: { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; fieldName: string }[];
+  note: string;
+};
+
 
 const money = (value: number) => new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(value);
 const kg = (value: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
@@ -159,7 +168,7 @@ export function HarvestYieldIntelligence() {
     return '"' + text.replace(/"/g, '""') + '"';
   }
 
-  function downloadFarmExcelCsv(report: any) {
+  function downloadFarmExcelCsv(report: FarmReport) {
     const rows: unknown[][] = [
       ["AKEBO FARM REPORT"], ["Farm", report.farm.name], ["District", report.farm.district ?? ""],
       ["Sector", report.farm.sector ?? ""], ["Village", report.farm.village ?? ""],
@@ -169,9 +178,9 @@ export function HarvestYieldIntelligence() {
       ["Recorded sales (RWF)", report.summary.totalSalesRwf], ["Recorded expenses (RWF)", report.summary.totalExpensesRwf],
       ["Sales minus expenses (RWF) - not verified profit", report.summary.recordedCashDifferenceRwf], [],
       ["HARVEST RECORDS"], ["Date", "Field", "Crop", "Quantity (kg)", "Sales (RWF)", "Field area (ha)"],
-      ...report.harvests.map((item: any) => [item.harvestDate.slice(0, 10), item.fieldName, item.crop, item.quantityKg, item.saleAmountRwf ?? "", item.areaHectare ?? ""]),
+      ...report.harvests.map((item) => [item.harvestDate.slice(0, 10), item.fieldName, item.crop, item.quantityKg, item.saleAmountRwf ?? "", item.areaHectare ?? ""]),
       [], ["EXPENSE RECORDS"], ["Date", "Field", "Category", "Description", "Amount (RWF)"],
-      ...report.expenses.map((item: any) => [item.expenseDate.slice(0, 10), item.fieldName, item.category, item.description ?? "", item.amountRwf]),
+      ...report.expenses.map((item) => [item.expenseDate.slice(0, 10), item.fieldName, item.category, item.description ?? "", item.amountRwf]),
       [], ["NOTE", report.note],
     ];
     const csv = String.fromCharCode(0xfeff) + rows.map(row => row.map(csvCell).join(",")).join(String.fromCharCode(13, 10));
@@ -194,15 +203,15 @@ export function HarvestYieldIntelligence() {
     setExporting(true); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/farms/${farmId}/report`, { cache: "no-store" });
-      const report = await response.json();
+      const report = await response.json() as FarmReport;
       if (!response.ok) throw new Error(report.error || "Could not generate farm report.");
       if (format === "excel") {
         downloadFarmExcelCsv(report);
         setNotice("Excel-compatible CSV report downloaded. Open it with Excel or import it into a spreadsheet.");
       } else if (printWindow) {
         const esc = escapeReportHtml;
-        const harvestRows = report.harvests.map((item: any) => `<tr><td>${esc(item.harvestDate.slice(0,10))}</td><td>${esc(item.fieldName)}</td><td>${esc(item.crop)}</td><td>${esc(item.quantityKg)}</td><td>${esc(item.saleAmountRwf ?? "—")}</td></tr>`).join("");
-        const expenseRows = report.expenses.map((item: any) => `<tr><td>${esc(item.expenseDate.slice(0,10))}</td><td>${esc(item.fieldName)}</td><td>${esc(item.category)}</td><td>${esc(item.description ?? "")}</td><td>${esc(item.amountRwf)}</td></tr>`).join("");
+        const harvestRows = report.harvests.map((item) => `<tr><td>${esc(item.harvestDate.slice(0,10))}</td><td>${esc(item.fieldName)}</td><td>${esc(item.crop)}</td><td>${esc(item.quantityKg)}</td><td>${esc(item.saleAmountRwf ?? "—")}</td></tr>`).join("");
+        const expenseRows = report.expenses.map((item) => `<tr><td>${esc(item.expenseDate.slice(0,10))}</td><td>${esc(item.fieldName)}</td><td>${esc(item.category)}</td><td>${esc(item.description ?? "")}</td><td>${esc(item.amountRwf)}</td></tr>`).join("");
         printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>AKEBO Farm Report</title><style>
           body{font:12px Arial,sans-serif;color:#263b2d;margin:28px}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:24px 0 8px}p{color:#617064;line-height:1.5}.meta{margin:0 0 18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{border:1px solid #dce6dc;padding:10px;border-radius:6px}.metric small{display:block;color:#6f7d72}.metric strong{display:block;margin-top:5px;font-size:15px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #dfe7df;padding:7px;text-align:left;font-size:10px}th{background:#f1f5ef} .note{margin-top:22px;padding:10px;background:#f6f8f4;font-size:10px}@media print{body{margin:14mm}.no-print{display:none}tr{break-inside:avoid}}
           </style></head><body><h1>AKEBO Farm Report</h1><p class="meta"><strong>${esc(report.farm.name)}</strong> · ${esc([report.farm.district,report.farm.sector,report.farm.village].filter(Boolean).join(", ") || "Location not recorded")}<br>Generated: ${esc(new Date(report.generatedAt).toLocaleString())}</p>
