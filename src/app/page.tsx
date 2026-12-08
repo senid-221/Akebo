@@ -1,4 +1,5 @@
 import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CloudSun, Leaf, MapPinned, MessageCircle, Plus, Sprout, Tractor, Wallet, Wheat } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
 
 const nav = [
@@ -15,7 +16,43 @@ function Stat({ title, value, note, icon: Icon }: { title: string; value: string
   return <div className="stat"><div className="stathead"><span>{title}</span><span className="staticon"><Icon size={16}/></span></div><div className="statvalue">{value}</div><div className="statnote">{note}</div></div>;
 }
 
+type DashboardFarm = { id: string; name: string; district: string | null; _count?: { fields: number } };
+type DashboardTask = { id: string; title: string; status: string; dueDate: string | null; field?: { name: string } };
+
 function DashboardContent() {
+  const [farms, setFarms] = useState<DashboardFarm[]>([]);
+  const [tasks, setTasks] = useState<DashboardTask[]>([]);
+  const [expenseTotal, setExpenseTotal] = useState("—");
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    async function loadDashboard() {
+      try {
+        const response = await fetch("/api/farms", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        const savedFarms: DashboardFarm[] = data.farms ?? [];
+        if (!active) return;
+        setFarms(savedFarms);
+        const results = await Promise.all(savedFarms.map(async farm => {
+          const [taskResponse, financeResponse] = await Promise.all([
+            fetch(`/api/farms/${farm.id}/tasks`, { cache: "no-store" }),
+            fetch(`/api/farms/${farm.id}/finance/summary`, { cache: "no-store" }),
+          ]);
+          const taskData = taskResponse.ok ? await taskResponse.json() : { tasks: [] };
+          const financeData = financeResponse.ok ? await financeResponse.json() : null;
+          return { tasks: (taskData.tasks ?? []) as DashboardTask[], expense: Number(financeData?.allTime?.expensesRwf ?? 0) };
+        }));
+        if (!active) return;
+        setTasks(results.flatMap(result => result.tasks).filter(task => task.status !== "COMPLETED" && task.status !== "CANCELLED").slice(0, 5));
+        setExpenseTotal(new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(results.reduce((sum, result) => sum + result.expense, 0)));
+      } catch { /* Keep dashboard available if farm metrics cannot be loaded. */ }
+      finally { if (active) setDashboardLoading(false); }
+    }
+    loadDashboard();
+    return () => { active = false; };
+  }, []);
+  const fieldCount = farms.reduce((sum, farm) => sum + (farm._count?.fields ?? 0), 0);
   return <div className="shell">
     <aside className="sidebar"><div className="brand"><AgasekeMark/><div>AKEBO AI<small>AGRICULTURE</small></div></div>
       {nav.map(group => <div className="navgroup" key={group.label}><div className="navlabel">{group.label}</div>{group.items.map(item => <a href="#" className={`navitem ${item.active ? "active" : ""}`} key={item.name}><item.icon size={17}/>{item.name}</a>)}</div>)}
@@ -23,9 +60,9 @@ function DashboardContent() {
     </aside>
     <main className="main"><header className="topbar"><div><div className="eyebrow">{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date())}</div><h1 className="title">Farm overview</h1><div className="subtitle">Your farm intelligence workspace.</div></div><div className="actions"><button className="pill"><Bell size={15} style={{verticalAlign:"middle",marginRight:7}}/>Notifications</button><div className="profile">AK</div></div></header>
       <section className="hero"><div><div className="eyebrow">WELCOME TO AKEBO AI</div><h2>Grow smarter, every season.</h2><p>Bring your farm records, crop insights and agricultural knowledge together. Start by adding your first farm to unlock personalized planning.</p><div style={{marginTop:18}}><a href="#farm-workspace" className="primary"><Plus size={15} style={{verticalAlign:"middle",marginRight:7}}/>Add your first farm</a></div></div><AgasekeMark className="heroicon"/></section>
-      <section className="stats"><Stat title="Registered farms" value="—" note="Add a farm to begin" icon={MapPinned}/><Stat title="Active fields" value="—" note="Fields you manage" icon={Sprout}/><Stat title="Season tasks" value="—" note="Tasks scheduled" icon={CalendarDays}/><Stat title="Farm expenses" value="—" note="Record your inputs" icon={Wallet}/></section>
-      <section className="contentgrid"><div className="panel"><div className="panelhead"><div><div className="paneltitle">My farms</div><div className="paneldesc">Your registered farms and fields</div></div><a href="#" className="textlink">Manage farms <ChevronRight size={13} style={{verticalAlign:"middle"}}/></a></div><div className="empty"><Tractor size={28} style={{margin:"0 auto 10px",color:"#73927a"}}/><strong style={{display:"block",color:"#344d3e",marginBottom:5}}>No farm added yet</strong>Register a farm to track fields, crops, tasks and harvests.<div style={{marginTop:14}}><a href="#farm-workspace" className="primary">Create farm</a></div></div></div>
-      <div className="panel"><div className="panelhead"><div><div className="paneltitle">Farm tasks</div><div className="paneldesc">Upcoming work</div></div><a href="#" className="textlink">View calendar</a></div><div className="empty"><CalendarDays size={26} style={{margin:"0 auto 10px",color:"#73927a"}}/><strong style={{display:"block",color:"#344d3e",marginBottom:5}}>Your calendar is clear</strong>Add a crop and planting date to plan the season.</div><div className="advisor"><div className="advisorhead"><CloudSun size={16}/> Weather-aware planning</div><p>Weather-based recommendations will appear after a farm location is added and a trusted forecast source is configured.</p></div></div></section>
+      <section className="stats"><Stat title="Registered farms" value={dashboardLoading ? "…" : String(farms.length)} note="Farms in your account" icon={MapPinned}/><Stat title="Active fields" value={dashboardLoading ? "…" : String(fieldCount)} note="Fields you manage" icon={Sprout}/><Stat title="Season tasks" value={dashboardLoading ? "…" : String(tasks.length)} note="Open tasks" icon={CalendarDays}/><Stat title="Farm expenses" value={dashboardLoading ? "…" : `${expenseTotal} RWF`} note="Recorded all-time costs" icon={Wallet}/></section>
+      <section className="contentgrid"><div className="panel"><div className="panelhead"><div><div className="paneltitle">My farms</div><div className="paneldesc">Your registered farms and fields</div></div><a href="#" className="textlink">Manage farms <ChevronRight size={13} style={{verticalAlign:"middle"}}/></a></div>{dashboardLoading ? <div className="empty">Loading your farm records…</div> : farms.length ? <div className="farm-list">{farms.slice(0,4).map(farm => <div className="farm-list-item" key={farm.id}><div className="farm-list-icon">♧</div><div><strong>{farm.name}</strong><small>{farm.district || "Location not recorded"}</small></div><span>{farm._count?.fields ?? 0} fields</span></div>)}</div> : <div className="empty"><Tractor size={28} style={{margin:"0 auto 10px",color:"#73927a"}}/><strong style={{display:"block",color:"#344d3e",marginBottom:5}}>No farm added yet</strong>Register a farm to track fields, crops, tasks and harvests.<div style={{marginTop:14}}><a href="#farm-workspace" className="primary">Create farm</a></div></div>}</div>
+      <div className="panel"><div className="panelhead"><div><div className="paneltitle">Farm tasks</div><div className="paneldesc">Upcoming work</div></div><a href="#" className="textlink">View calendar</a></div>{dashboardLoading ? <div className="empty">Loading upcoming tasks…</div> : tasks.length ? <div className="farm-list">{tasks.map(task => <div className="farm-list-item" key={task.id}><div><strong>{task.title}</strong><small>{task.field?.name || "Field"}{task.dueDate ? ` · ${new Date(task.dueDate).toLocaleDateString()}` : " · No due date"}</small></div><span>{task.status.replace("_", " ").toLowerCase()}</span></div>)}</div> : <div className="empty"><CalendarDays size={26} style={{margin:"0 auto 10px",color:"#73927a"}}/><strong style={{display:"block",color:"#344d3e",marginBottom:5}}>Your calendar is clear</strong>Add a crop and planting date to plan the season.</div>}<div className="advisor"><div className="advisorhead"><CloudSun size={16}/> Weather-aware planning</div><p>Weather-based recommendations will appear after a farm location is added and a trusted forecast source is configured.</p></div></div></section>
       <section className="bottomgrid"><div className="panel"><div className="panelhead"><div><div className="paneltitle">AI Agriculture Advisor</div><div className="paneldesc">Ask about crops, soil and farm planning</div></div><span className="staticon"><MessageCircle size={16}/></span></div><div className="empty">Use the interactive AKEBO AI Advisor below to ask questions in Kinyarwanda or English and optionally include a farm you own.</div></div><div className="panel"><div className="panelhead"><div><div className="paneltitle">Crop Doctor</div><div className="paneldesc">Check crop health with a photo</div></div><span className="staticon"><Leaf size={16}/></span></div><div className="empty">Upload a crop photo in the Crop Doctor tool below. The AI will describe visible symptoms and possible causes, not a guaranteed diagnosis.</div></div></section>
       <div style={{marginTop:20,textAlign:"center",fontSize:11,color:"#8b988f"}}>AKEBO AI Agriculture · MVP foundation · Connect your farm to get started</div>
     </main></div>;
