@@ -33,6 +33,24 @@ function consecutiveDryDays(rain: (number | null)[]) {
   return longest;
 }
 
+function longestDrySpellDates(dates: string[], rain: (number | null)[]) {
+  let currentStart = -1;
+  let bestStart = -1;
+  let bestLength = 0;
+  let currentLength = 0;
+  rain.forEach((value, index) => {
+    if (value !== null && value < 1) {
+      if (currentLength === 0) currentStart = index;
+      currentLength += 1;
+      if (currentLength > bestLength) {
+        bestLength = currentLength;
+        bestStart = currentStart;
+      }
+    } else currentLength = 0;
+  });
+  return { length: bestLength, dates: bestLength ? dates.slice(bestStart, bestStart + bestLength) : [] };
+}
+
 function summarizeWeather(daily: DailyWeather) {
   const dates = daily.time ?? [];
   const rain = daily.precipitation_sum ?? [];
@@ -44,7 +62,8 @@ function summarizeWeather(daily: DailyWeather) {
 
   const heavyRainDates = dates.filter((_, index) => (rain[index] ?? 0) >= 30);
   const wetDates = dates.filter((_, index) => (rain[index] ?? 0) >= 5);
-  const dryRun = consecutiveDryDays(rain);
+  const drySpell = longestDrySpellDates(dates, rain);
+  const dryRun = drySpell.length;
   const hotDates = dates.filter((_, index) => (maxTemp[index] ?? -Infinity) >= 32);
   const highWindDates = dates.filter((_, index) => (wind[index] ?? 0) >= 50);
 
@@ -63,10 +82,7 @@ function summarizeWeather(daily: DailyWeather) {
   if (dryRun >= 3) signals.push({
     code: "SHORT_DRY_SPELL",
     level: "WATCH",
-    dates: dates.slice(0, dates.length).filter((_, index) => {
-      const start = rain.findIndex(value => value !== null && value < 1);
-      return start >= 0 && index >= start && index < start + dryRun;
-    }),
+    dates: drySpell.dates,
     detail: "The forecast includes at least three consecutive days with less than 1 mm of precipitation per day. Check soil moisture before irrigation or other water decisions.",
   });
   if (hotDates.length) signals.push({
