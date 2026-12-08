@@ -70,7 +70,13 @@ function FarmWorkspace() {
   const [fieldArea, setFieldArea] = useState("");
   const [cropNames, setCropNames] = useState<Record<string, string>>({});
   const [fieldError, setFieldError] = useState("");
-  const [fieldSaving, setFieldSaving] = useState(false);\n  const [tasks, setTasks] = useState<FarmTask[]>([]);\n  const [taskTitle, setTaskTitle] = useState("");\n  const [taskFieldId, setTaskFieldId] = useState("");\n  const [taskDueDate, setTaskDueDate] = useState("");\n  const [taskDescription, setTaskDescription] = useState("");\n  const [taskSaving, setTaskSaving] = useState(false);
+  const [fieldSaving, setFieldSaving] = useState(false);
+  const [tasks, setTasks] = useState<FarmTask[]>([]);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskFieldId, setTaskFieldId] = useState("");
+  const [taskDueDate, setTaskDueDate] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+  const [taskSaving, setTaskSaving] = useState(false);
 
   async function loadFarms() {
     const response = await fetch("/api/farms", { cache: "no-store" });
@@ -87,7 +93,12 @@ function FarmWorkspace() {
       const response = await fetch(`/api/farms/${farm.id}/fields`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load fields.");
-      setFields(data.fields ?? []);\n      const taskResponse = await fetch(`/api/farms/${farm.id}/tasks`, { cache: "no-store" });\n      const taskData = await taskResponse.json();\n      if (!taskResponse.ok) throw new Error(taskData.error || "Could not load farm tasks.");\n      setTasks(taskData.tasks ?? []);\n      setTaskFieldId(data.fields?.[0]?.id ?? "");
+      setFields(data.fields ?? []);
+      const taskResponse = await fetch(`/api/farms/${farm.id}/tasks`, { cache: "no-store" });
+      const taskData = await taskResponse.json();
+      if (!taskResponse.ok) throw new Error(taskData.error || "Could not load farm tasks.");
+      setTasks(taskData.tasks ?? []);
+      setTaskFieldId(data.fields?.[0]?.id ?? "");
     } catch (err) { setFieldError(err instanceof Error ? err.message : "Could not load fields."); }
     finally { setFieldsLoading(false); }
   }
