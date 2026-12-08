@@ -261,3 +261,27 @@ a{color:inherit;text-decoration:none}
 .agri-alert-level.urgent{background:#f9e9e6;color:#a34c3e}
 @media(max-width:800px){.agri-alert-center{width:calc(100% - 30px)}.agri-alert-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.agri-alert-center{padding:15px}.agri-alert-form-footer{align-items:stretch;flex-direction:column}.agri-alert-form-footer button{width:100%}.agri-alert-history article{grid-template-columns:minmax(0,1fr) auto}.agri-alert-history article>small{grid-column:1/-1;margin-top:-5px}}
+
+
+/* National crop-health district map and verified trend */
+.national-intel-map-panel,.national-intel-trend{margin-top:16px;padding:15px;border:1px solid #e7eee6;border-radius:13px;background:#fbfdfb}
+.national-intel-subhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.national-intel-subhead h3{display:flex;align-items:center;gap:7px;margin:0;color:#304b39;font-size:13px}
+.national-intel-subhead p{margin:5px 0 0;color:#839087;font-size:10px;line-height:1.5}
+.national-intel-subhead>span{font-size:9px;color:#5b745f;background:#edf4eb;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.national-intel-map-wrap{max-width:680px;margin:0 auto}
+.national-intel-map-wrap svg{display:block;width:100%;height:auto;max-height:520px}
+.national-intel-map-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:3px 0 8px}
+.national-intel-map-legend span{display:flex;align-items:center;gap:6px;color:#78867b;font-size:9px}
+.national-intel-map-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.national-intel-map-legend i.displayable{background:#b66a36}.national-intel-map-legend i.suppressed{background:#d5a65b}.national-intel-map-legend i.none{background:#8da596}
+.national-intel-map-detail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #e8eee7;padding-top:10px;color:#758278;font-size:10px;line-height:1.5}
+.national-intel-map-detail strong{color:#38523f}
+.national-intel-bars{height:150px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:7px;padding:10px 2px 0;border-bottom:1px solid #dfe8df}
+.national-intel-bar-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.national-intel-bar-value{font-size:9px;color:#63766a;min-height:11px}
+.national-intel-bar{width:min(100%,24px);min-height:4px;border-radius:5px 5px 0 0;background:#719277}
+.national-intel-bar.hidden{background:#dfe7df;min-height:3px}
+.national-intel-bar-col small{font-size:8px;color:#89958b;white-space:nowrap;transform:translateY(17px)}
+.national-intel-trend>.national-intel-muted{margin-top:25px}
+@media(max-width:600px){.national-intel-map-panel,.national-intel-trend{padding:11px}.national-intel-bars{gap:3px;height:125px}.national-intel-bar-col small{font-size:7px;letter-spacing:-.2px}.national-intel-map-legend{gap:8px}.national-intel-map-legend span{font-size:8px}}
