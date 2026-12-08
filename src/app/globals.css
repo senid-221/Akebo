@@ -349,3 +349,15 @@ a{color:inherit;text-decoration:none}
 .crop-risk-stage-control button:disabled{opacity:.45;cursor:not-allowed}
 .crop-risk-stage-advice{margin:7px 0 0;color:#6f7d72;font-size:10px;line-height:1.55}
 .crop-risk-stage-message{margin:9px 0 0;color:#55745a;font-size:10px}
+
+.crop-risk-task-list{display:grid;gap:7px;margin-top:12px;padding:11px;border:1px solid #e8eee7;border-radius:9px;background:#fbfdfb}
+.crop-risk-task-list>strong{font-size:10px;color:#435b48}
+.crop-risk-task-list>small{font-size:9px;color:#87938a}
+.crop-risk-task{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf1ec}
+.crop-risk-task>div{min-width:0;display:grid;gap:3px}
+.crop-risk-task span{font-size:10px;color:#526755;overflow-wrap:anywhere}
+.crop-risk-task small{font-size:9px;color:#89958b}
+.crop-risk-task button,.crop-risk-task-add button{border:1px solid #315b46;border-radius:7px;padding:6px 9px;background:#315b46;color:#fff;font:inherit;font-size:9px;white-space:nowrap}
+.crop-risk-task button:disabled,.crop-risk-task-add button:disabled{opacity:.45}
+.crop-risk-task-add{display:flex;gap:7px;margin-top:5px}
+.crop-risk-task-add input{flex:1;min-width:0;border:1px solid #dfe7df;border-radius:7px;padding:7px 8px;background:#fff;color:#425a47;font:inherit;font-size:10px}
