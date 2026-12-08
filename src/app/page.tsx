@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CloudSun, Leaf, MapPinned, MessageCircle, Plus, Sprout, Tractor, Wallet, Wheat } from "lucide-react";
+import { Activity, Bell, CalendarDays, ChevronRight, CloudSun, Leaf, MapPinned, MessageCircle, Plus, Sprout, Tractor, Wallet, Wheat } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { DiseaseEarlyWarning } from "@/components/disease-early-warning";
