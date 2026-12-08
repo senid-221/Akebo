@@ -223,7 +223,7 @@ function FarmWorkspace() {
 <label>Category<select value={expenseCategory} onChange={e => setExpenseCategory(e.target.value)}><option>Seeds</option><option>Fertilizer</option><option>Pesticides</option><option>Labor</option><option>Irrigation</option><option>Transport</option><option>Equipment</option><option>Other</option></select></label>
 <label>Field<select value={expenseFieldId} onChange={e => setExpenseFieldId(e.target.value)} required><option value="">Choose field</option>{fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}</select></label>
 <label>Amount (RWF)<input type="number" min="1" step="1" value={expenseAmount} onChange={e => setExpenseAmount(e.target.value)} required/></label>
-<label>Date<input type="date" value={expenseDate} onChange={e => setExpenseDate(e.target.value}/></label>
+<label>Date<input type="date" value={expenseDate} onChange={e => setExpenseDate(e.target.value)}/></label>
 <label>Notes<input value={expenseDescription} onChange={e => setExpenseDescription(e.target.value)} maxLength={1000}/></label>
 <button className="auth-submit compact" disabled={recordSaving || !fields.length}>{recordSaving ? "Saving…" : "Record expense"}</button>
 </form>
@@ -236,7 +236,7 @@ function FarmWorkspace() {
 <label>Field<select value={harvestFieldId} onChange={e=>setHarvestFieldId(e.target.value)} required><option value="">Choose field</option>{fields.map(field=><option key={field.id} value={field.id}>{field.name}</option>)}</select></label>
 <label>Quantity (kg)<input type="number" min="0.01" step="0.01" value={harvestQuantity} onChange={e=>setHarvestQuantity(e.target.value)} required/></label>
 <label>Sales (RWF)<input type="number" min="0" step="1" value={harvestSale} onChange={e=>setHarvestSale(e.target.value)} placeholder="Optional"/></label>
-<label>Harvest date<input type="date" value={harvestDate} onChange={e=>setHarvestDate(e.target.value}/></label>
+<label>Harvest date<input type="date" value={harvestDate} onChange={e=>setHarvestDate(e.target.value)}/></label>
 <button className="auth-submit compact" disabled={recordSaving || !fields.length}>{recordSaving ? "Saving…" : "Record harvest"}</button>
 </form>
 <div className="record-total"><span>Total harvested</span><strong>{harvests.reduce((sum,item)=>sum+Number(item.quantityKg),0).toLocaleString()} kg</strong></div>
