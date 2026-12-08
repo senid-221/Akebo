@@ -368,3 +368,24 @@ model FarmRecommendation {
   @@index([farmId, status, priority])
   @@index([fieldId, createdAt])
 }
+
+
+model FarmInput {
+  id           String   @id @default(cuid())
+  name         String
+  category     String
+  unit         String
+  quantity     Float
+  usedQuantity Float    @default(0)
+  unitCostRwf  Decimal  @db.Decimal(12, 2)
+  purchasedAt  DateTime @default(now())
+  supplier     String?
+  notes        String?
+  fieldId      String
+  field        Field    @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([fieldId, purchasedAt])
+  @@index([category, purchasedAt])
+}
