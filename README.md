@@ -68,3 +68,14 @@ AKEBO_AGRI_INTELLIGENCE_ADMINS=agriculture-admin@example.org,analyst@example.org
 ```
 
 Only aggregated observations from the last 90 days are returned. District, crop and suspected-issue groups with fewer than three reports are suppressed. The endpoint does not return farmer names, contact details, farm coordinates or individual symptom descriptions. These submissions are unverified observations, not confirmed outbreak alerts.
+
+
+## Official crop-health review and farmer updates
+
+Authorized reviewers can access the pending queue at the dashboard when their signed-in account email is included in `AKEBO_AGRI_INTELLIGENCE_ADMINS`. They can mark an individual observation as verified or not verified and record a review note. The decision is attributed to the reviewer account and a notification is created for the farm owner. Verification applies only to that submitted observation; it is not an official district or national outbreak declaration. Farmers see review status in their own farm report list and can read review notifications in the dashboard.
+
+Apply all committed database migrations to the production Neon database before enabling these workflows:
+
+```bash
+npm run db:deploy
+```
