@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
 type RateLimitRow = { count: number };
+type AuthRateLimitAction = "login" | "register" | "password-reset" | "verify-resend";
 
 function keyDigest(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -19,10 +20,17 @@ function requestAddress(request: Request) {
 export async function enforceAuthRateLimit(
   request: Request,
   email: string,
-  action: "login" | "register",
+  action: AuthRateLimitAction,
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const windowMinutes = action === "login" ? 15 : 60;
-  const limits = action === "login" ? { ip: 30, email: 8 } : { ip: 8, email: 4 };
+  const windowMinutes = action === "login" ? 15 : action === "register" || action === "verify-resend" ? 60 : 30;
+  const limits =
+    action === "login"
+      ? { ip: 30, email: 8 }
+      : action === "register"
+        ? { ip: 8, email: 4 }
+        : action === "password-reset"
+          ? { ip: 10, email: 5 }
+          : { ip: 8, email: 4 };
   const keys = [
     { type: "ip", value: requestAddress(request), limit: limits.ip },
     { type: "email", value: email.trim().toLowerCase(), limit: limits.email },
@@ -31,7 +39,7 @@ export async function enforceAuthRateLimit(
   let allowed = true;
   for (const item of keys) {
     const key = keyDigest(`akebo-auth:${action}:${item.type}:${item.value}`);
-    const rows = await prisma.$queryRaw<RateLimitRow[]>`
+    const rows = await prisma.$queryRaw<RateLimitRow[]>\`
       INSERT INTO "AuthRateLimit" ("key", "count", "windowStart", "updatedAt")
       VALUES (${key}, 1, NOW(), NOW())
       ON CONFLICT ("key") DO UPDATE SET
@@ -45,7 +53,7 @@ export async function enforceAuthRateLimit(
         END,
         "updatedAt" = NOW()
       RETURNING "count"
-    `;
+    \`;
     if ((rows[0]?.count ?? item.limit + 1) > item.limit) allowed = false;
   }
 
