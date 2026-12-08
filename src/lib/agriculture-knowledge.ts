@@ -187,7 +187,7 @@ export function getRwandaCropHealthContext(): string {
       `  Safer management: ${entry.saferManagement.join(" ")}`,
       `  Evidence note: ${entry.evidenceNote}`,
       `  References: ${entry.sourceUrls.join(" | ")}`,
-    ].join("\\n")),
+    ].join("\n")),
     "Use entries only when crop and visible clues are compatible. A match is a possibility, never a confirmed diagnosis. State what evidence is missing and ask for additional views or local inspection.",
     "Do not infer current outbreak status, disease prevalence, or district-specific risk from these historical/general references. Never generate pesticide names, rates, mixtures, or treatment schedules from this knowledge base.",
   ].join("\n");
