@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { BarChart3, Download, FileSpreadsheet, Printer, RefreshCw, Wheat } from "lucide-react";
+import { BarChart3, FileSpreadsheet, Printer, RefreshCw, Wheat } from "lucide-react";
 
 type Farm = { id: string; name: string };
 type Field = { id: string; name: string; areaHectare: number | null; cropCycles?: { crop: string }[] };
@@ -153,7 +153,7 @@ export function HarvestYieldIntelligence() {
       ...report.expenses.map((item: any) => [item.expenseDate.slice(0, 10), item.fieldName, item.category, item.description ?? "", item.amountRwf]),
       [], ["NOTE", report.note],
     ];
-    const csv = "\\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\\r\\n");
+    const csv = String.fromCharCode(0xfeff) + rows.map(row => row.map(csvCell).join(",")).join(String.fromCharCode(13, 10));
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
