@@ -59,3 +59,44 @@ export async function enforceAuthRateLimit(
 
   return { allowed, retryAfterSeconds: windowMinutes * 60 };
 }
+
+
+type AILimitAction = "ai-advisor" | "ai-crop-doctor";
+
+/** Persistent per-user and per-IP limits for paid AI requests. */
+export async function enforceAIUsageLimit(
+  request: Request,
+  userId: string,
+  action: AILimitAction,
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const windowMinutes = 60;
+  const userLimit = action === "ai-advisor" ? 20 : 6;
+  const ipLimit = action === "ai-advisor" ? 40 : 12;
+  const keys = [
+    { type: "user", value: userId, limit: userLimit },
+    { type: "ip", value: requestAddress(request), limit: ipLimit },
+  ];
+
+  let allowed = true;
+  for (const item of keys) {
+    const key = keyDigest(`akebo-ai:${action}:${item.type}:${item.value}`);
+    const rows = await prisma.$queryRaw<RateLimitRow[]> `
+      INSERT INTO "AuthRateLimit" ("key", "count", "windowStart", "updatedAt")
+      VALUES (${key}, 1, NOW(), NOW())
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN 1 ELSE "AuthRateLimit"."count" + 1
+        END,
+        "windowStart" = CASE
+          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN NOW() ELSE "AuthRateLimit"."windowStart"
+        END,
+        "updatedAt" = NOW()
+      RETURNING "count"
+    `;
+    if ((rows[0]?.count ?? item.limit + 1) > item.limit) allowed = false;
+  }
+
+  return { allowed, retryAfterSeconds: windowMinutes * 60 };
+}
