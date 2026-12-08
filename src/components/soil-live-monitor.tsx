@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Activity, Copy, Plus, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { SensorCalibrationPanel } from "@/components/sensor-calibration-panel";
 
 type Reading = {
   measuredAt: string; ph: number | null;
@@ -103,6 +104,7 @@ export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
         </div>
         <small>Measured: {new Date(device.reading.measuredAt).toLocaleString("en-RW")} · Calibration: {device.reading.calibrationStatus || "Not specified"} · Method: {device.reading.measurementMethod || "Not specified"}</small>
       </> : <p className="soil-message">No readings received in the last 24 hours.</p>}
+      <SensorCalibrationPanel fieldId={fieldId} deviceId={device.id}/>
     </article>)}
     <details className="soil-sensor-connect">
       <summary><Plus size={13}/> Connect a soil sensor / API</summary>
