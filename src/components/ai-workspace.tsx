@@ -15,6 +15,7 @@ export function AIWorkspace() {
   const [busy, setBusy] = useState(false);
   const [advisorError, setAdvisorError] = useState("");
   const [crop, setCrop] = useState("");
+  const [district, setDistrict] = useState("");
   const [symptoms, setSymptoms] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [assessment, setAssessment] = useState("");
@@ -69,7 +70,7 @@ export function AIWorkspace() {
       const response = await fetch("/api/ai/crop-doctor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64, mimeType: photo.type, language, ...(crop ? { crop } : {}), ...(symptoms ? { symptoms } : {}) }),
+        body: JSON.stringify({ imageBase64, mimeType: photo.type, language, ...(crop.trim() ? { crop: crop.trim() } : {}), ...(district.trim() ? { district: district.trim() } : {}), ...(symptoms.trim() ? { symptoms: symptoms.trim() } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Crop assessment failed.");
@@ -88,7 +89,7 @@ export function AIWorkspace() {
       <p className="ai-disclaimer">AI guidance can be wrong. Verify important crop or chemical decisions with a qualified agronomist.</p>
     </div>
     <div className="ai-tool"><div className="ai-tool-head"><div className="ai-tool-icon"><Leaf size={17}/></div><div><h3>AI Crop Doctor</h3><p>Upload a crop photo for visual symptom triage.</p></div></div>
-      <form className="crop-form" onSubmit={checkCrop}><label>Crop name (optional)<input value={crop} onChange={e => setCrop(e.target.value)} maxLength={100} placeholder="e.g. Beans, maize"/></label><label>What symptoms do you see?<textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} rows={2} maxLength={1200} placeholder="Spots, yellow leaves, wilting…"/></label><label className="crop-upload"><UploadCloud size={20}/><span>{photo ? photo.name : "Choose crop photo (JPEG, PNG, WebP; max 4 MB)"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} required/></label><button className="auth-submit" disabled={cropBusy || !photo}>{cropBusy ? "Assessing image…" : "Assess crop photo"}</button></form>
+      <form className="crop-form" onSubmit={checkCrop}><label>Crop name (optional)<input value={crop} onChange={e => setCrop(e.target.value)} maxLength={100} placeholder="e.g. Beans, maize"/></label><label>District (optional)<input value={district} onChange={e => setDistrict(e.target.value)} maxLength={100} placeholder="e.g. Huye, Musanze"/></label><label>What symptoms do you see?<textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} rows={2} maxLength={1200} placeholder="Spots, yellow leaves, wilting…"/></label><label className="crop-upload"><UploadCloud size={20}/><span>{photo ? photo.name : "Choose crop photo (JPEG, PNG, WebP; max 4 MB)"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} required/></label><button className="auth-submit" disabled={cropBusy || !photo}>{cropBusy ? "Assessing image…" : "Assess crop photo"}</button></form>
       {cropError && <p className="auth-error">{cropError}</p>}{assessment && <div className="crop-assessment"><strong>AI assessment</strong><p>{assessment}</p><small>AI triage only — not a confirmed diagnosis.</small></div>}
     </div>
   </section>;
