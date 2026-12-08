@@ -160,6 +160,24 @@ model DiseaseReport {
   @@index([farmId, status])
   @@index([crop, observedAt])
   @@index([reviewStatus, observedAt])
+  agricultureAlerts AgricultureAlert[]
+}
+
+model AgricultureAlert {
+  id             String   @id @default(cuid())
+  title          String
+  message        String
+  district       String
+  crop           String?
+  level          String   @default("ADVISORY")
+  issuedByEmail  String
+  sourceReportId String?
+  sourceReport   DiseaseReport? @relation(fields: [sourceReportId], references: [id], onDelete: SetNull)
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@index([district, createdAt])
+  @@index([expiresAt])
 }
 
 model FarmNotification {
