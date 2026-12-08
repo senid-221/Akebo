@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CloudRain, CloudSun, RefreshCw, ThermometerSun, Wind, Droplets, MapPin, Info } from "lucide-react";
 import { SeasonTemplateManager } from "@/components/season-template-manager";
+import { SoilIntelligence } from "@/components/soil-intelligence";
 
 type ForecastDay = {
   date: string;
@@ -300,6 +301,7 @@ export function CropRiskForecast() {
         </div>
         <p>Calendar entries are based only on dates you have saved. Expected harvest dates are planning estimates entered by you, not AI predictions.</p>
       </div>
+      <SoilIntelligence farms={data.myFarms.map(farm => ({ id: farm.id, name: farm.name, fields: farm.fields.map(field => ({ id: field.id, name: field.name })) }))} />
       <SeasonTemplateManager farms={data.myFarms.map(farm => ({ id: farm.id, name: farm.name, fields: farm.fields.map(field => ({ id: field.id, name: field.name })) }))} />
       <div className="crop-risk-district-list">
         <div className="crop-risk-list-head"><strong>District outlook</strong><span>Choose a district for daily details</span></div>
