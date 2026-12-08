@@ -455,3 +455,8 @@ a{color:inherit;text-decoration:none}
 .crop-risk-plan-form>button{justify-self:start;border:1px solid #cbdcc9;border-radius:7px;padding:8px 11px;background:#edf4eb;color:#365d40;font:inherit;font-size:10px;cursor:pointer}
 .crop-risk-plan-form>button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:520px){.crop-risk-plan-dates{grid-template-columns:1fr}}
+
+
+.crop-risk-task-add{grid-template-columns:minmax(0,1fr) minmax(125px,.55fr) auto}
+.crop-risk-task-add input[type="date"]{min-width:0}
+@media(max-width:520px){.crop-risk-task-add{grid-template-columns:1fr 1fr}.crop-risk-task-add input:first-child{grid-column:1/-1}.crop-risk-task-add button{grid-column:1/-1}}
