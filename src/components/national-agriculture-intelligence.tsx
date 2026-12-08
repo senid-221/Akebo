@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { BarChart3, ShieldCheck, AlertTriangle, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ShieldCheck, AlertTriangle, RefreshCw } from "lucide-react";
 
 type Group = { name: string; count: number };
 type Intelligence = {
@@ -33,7 +33,7 @@ export function NationalAgricultureIntelligence() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
       const response = await fetch("/api/admin/agriculture-intelligence", { cache: "no-store" });
@@ -46,9 +46,9 @@ export function NationalAgricultureIntelligence() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load national intelligence.");
     } finally { setLoading(false); }
-  }
+  }, []);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   if (!loading && !data && !error) return null;
 
