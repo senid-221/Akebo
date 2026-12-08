@@ -38,7 +38,7 @@ type ForecastResponse = {
   myFarms: { id: string; name: string; district: string | null; sector: string | null; districtForecastAvailable: boolean;
     weatherAssessment: DistrictForecast["assessment"] | null;
     fields: { id: string; name: string; soilType: string | null; crops: { id: string; crop: string; variety: string | null;
-      status: string; plantingDate: string | null; expectedHarvestDate: string | null; daysSincePlanting: number | null;
+      status: string; growthStage: string | null; plantingDate: string | null; expectedHarvestDate: string | null; daysSincePlanting: number | null;
     }[] }[];
   }[];
   methodology: { title: string; thresholds: string[]; caveat: string };
@@ -63,6 +63,9 @@ export function CropRiskForecast() {
   const [selectedDistrict, setSelectedDistrict] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [stageDrafts, setStageDrafts] = useState<Record<string, string>>({});
+  const [savingStage, setSavingStage] = useState<string | null>(null);
+  const [stageMessage, setStageMessage] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,6 +88,25 @@ export function CropRiskForecast() {
     () => data?.districts.find(district => district.name === selectedDistrict) ?? null,
     [data, selectedDistrict],
   );
+  const saveGrowthStage = useCallback(async (farmId: string, fieldId: string, cropCycleId: string) => {
+    const growthStage = stageDrafts[cropCycleId];
+    if (!growthStage) return;
+    setSavingStage(cropCycleId);
+    setStageMessage("");
+    try {
+      const response = await fetch(`/api/farms/${farmId}/fields/${fieldId}/crop-cycles`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cropCycleId, growthStage }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save crop stage.");
+      setData(current => current ? { ...current, myFarms: current.myFarms.map(farm => ({ ...farm, fields: farm.fields.map(field => ({ ...field, crops: field.crops.map(crop => crop.id === cropCycleId ? { ...crop, growthStage } : crop) })) })) } : current);
+      setStageMessage("Confirmed crop stage saved.");
+    } catch (err) {
+      setStageMessage(err instanceof Error ? err.message : "Could not save crop stage.");
+    } finally { setSavingStage(null); }
+  }, [stageDrafts]);
+
   const orderedDistricts = useMemo(() => [...(data?.districts ?? [])].sort((a, b) => {
     const rank = { HIGH: 0, WATCH: 1, LOW: 2 };
     return rank[a.assessment.level] - rank[b.assessment.level] || a.name.localeCompare(b.name);
@@ -114,6 +136,14 @@ export function CropRiskForecast() {
                 <strong>{crop.crop}{crop.variety ? " · " + crop.variety : ""}</strong>
                 <span>{crop.daysSincePlanting === null ? "Planting date not recorded" : crop.daysSincePlanting + " days since planting"}</span>
                 <small>{crop.status.replaceAll("_", " ").toLowerCase()}{crop.expectedHarvestDate ? " · Expected harvest " + new Date(crop.expectedHarvestDate).toLocaleDateString() : ""}</small>
+                <div className="crop-risk-stage-control">
+                  <label htmlFor={`stage-${crop.id}`}>Confirm actual growth stage</label>
+                  <select id={`stage-${crop.id}`} value={stageDrafts[crop.id] ?? crop.growthStage ?? ""} onChange={event => setStageDrafts(current => ({ ...current, [crop.id]: event.target.value }))}>
+                    <option value="">Not confirmed</option><option value="SEEDLING">Seedling</option><option value="VEGETATIVE">Vegetative growth</option><option value="FLOWERING">Flowering</option><option value="FRUITING">Fruiting / grain filling</option><option value="MATURITY">Maturity</option><option value="UNKNOWN">Not sure</option>
+                  </select>
+                  <button type="button" disabled={!stageDrafts[crop.id] || stageDrafts[crop.id] === crop.growthStage || savingStage === crop.id} onClick={() => void saveGrowthStage(farm.id, field.id, crop.id)}>{savingStage === crop.id ? "Saving…" : "Save stage"}</button>
+                </div>
+                {crop.growthStage && <p className="crop-risk-stage-advice">{crop.growthStage === "SEEDLING" ? "Check establishment, gaps and early weed pressure; avoid disturbing young roots." : crop.growthStage === "VEGETATIVE" ? "Scout leaf colour and growth uniformity; check soil moisture and weed competition." : crop.growthStage === "FLOWERING" ? "Observe flowering and pollination conditions; avoid unnecessary crop disturbance and confirm water needs locally." : crop.growthStage === "FRUITING" ? "Inspect fruit or grain development and watch for lodging, pests and visible disease symptoms." : crop.growthStage === "MATURITY" ? "Check maturity signs and prepare clean, dry harvest and storage arrangements." : "Confirm the crop stage with an observation or local extension worker before stage-specific decisions."} These are general field checks, not crop-specific treatment instructions.</p>}
               </div>)}
             </div>)}
             {farm.weatherAssessment && <p className="crop-risk-farm-note">{farm.weatherAssessment.summary}. District-centre weather is a regional approximation, not a measurement from your field.</p>}
