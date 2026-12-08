@@ -539,3 +539,17 @@ a{color:inherit;text-decoration:none}
 .soil-message{margin:0;color:#55745a}
 @media(max-width:650px){.soil-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.soil-form-grid{grid-template-columns:1fr}.soil-form-grid .soil-notes{grid-column:auto}}
+
+
+.soil-live-monitor{margin:12px 0;padding:12px;border:1px solid var(--border,#e5e7eb);border-radius:12px}
+.soil-live-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.soil-live-values>div{padding:9px;border:1px solid var(--border,#e5e7eb);border-radius:9px;display:flex;flex-direction:column;gap:4px}
+.soil-live-values small,.soil-live-device>small{font-size:11px;opacity:.72}
+.soil-live-values strong{font-size:15px;overflow-wrap:anywhere}
+.soil-live-device{padding:10px 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.soil-live-device .soil-field-title span{display:flex;align-items:center;gap:4px}
+.soil-sensor-connect{margin-top:12px}
+.soil-sensor-connect summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:13px}
+.soil-token-box{display:grid;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--border,#e5e7eb);border-radius:9px}
+.soil-token-box code{overflow-wrap:anywhere;font-size:11px}
+.soil-token-box button{justify-self:start}
