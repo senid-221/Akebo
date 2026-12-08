@@ -57,3 +57,14 @@ Agricultural guidance should be localized and evidence-based. AKEBO should commu
 ## Verification
 
 GitHub Actions currently runs Prisma client generation, ESLint, and a Next.js production build on pushes and pull requests to `main`. Check the latest run in the [Actions tab](https://github.com/senid-221/Akebo/actions) before treating a commit as verified. CI does not deploy the app or apply production database migrations.
+
+
+## National Agriculture Intelligence access
+
+The national agriculture intelligence dashboard is restricted to explicitly authorized officials. Set `AKEBO_AGRI_INTELLIGENCE_ADMINS` in the production environment to a comma-separated allowlist of account email addresses, for example:
+
+```env
+AKEBO_AGRI_INTELLIGENCE_ADMINS=agriculture-admin@example.org,analyst@example.org
+```
+
+Only aggregated observations from the last 90 days are returned. District, crop and suspected-issue groups with fewer than three reports are suppressed. The endpoint does not return farmer names, contact details, farm coordinates or individual symptom descriptions. These submissions are unverified observations, not confirmed outbreak alerts.
