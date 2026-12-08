@@ -178,3 +178,9 @@ Farm owners continue to provision devices from their field's Soil Intelligence p
 - Alert evaluation currently runs when an authenticated farm owner opens or refreshes that device's diagnostics panel. It is not a background monitoring worker, SMS/WhatsApp push service or guaranteed real-time alerting system.
 - Screening patterns are advisory. Flat readings can be legitimate stable conditions; they do not prove a failed probe. Physical range checks are limited to parameters with defensible broad bounds and known units.
 - Apply the `20261209040000_soil_sensor_alerts` Prisma migration before enabling alert persistence in production.
+
+
+### Farm-aware AKEBO AI intelligence
+When a farmer selects one of their own saved farms in AKEBO AI Advisor, the server enriches the prompt with available field crop cycles and growth stages, soil test history with provenance and units, recent sensor readings and timestamps, open sensor alerts, outstanding farm tasks, recent harvest/expense records, and farmer-reported crop observations with their review status. Where the farm has a recognized Rwanda district, the advisor also retrieves a seven-day Open-Meteo district-centre forecast (15-minute revalidation; optional commercial API key via `OPEN_METEO_API_KEY`). Weather is not farm-specific and is explicitly labelled as a model estimate.
+
+All records are treated as farmer/device supplied unless independently verified. The advisor is instructed not to infer crop growth stage from elapsed days, not to treat sensor heartbeat as proof of accuracy, not to infer yield/profitability from incomplete records, and not to invent missing measurements or fertilizer/pesticide prescriptions. Weather outages do not block the AI answer; the advisor proceeds without weather context. The farm selector remains owner-scoped on the server.
