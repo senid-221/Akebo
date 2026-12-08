@@ -81,7 +81,10 @@ export async function POST(request: NextRequest) {
         model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
         instructions: agricultureInstructions,
         input: `Language: ${language === "rw" ? "Kinyarwanda" : "English"}\n${context}\n\nFarmer's question:\n${question}`,
-        max_output_tokens: 900,
+        tools: [{ type: "web_search", filters: { allowed_domains: ["rab.gov.rw", "minagri.gov.rw", "meteorwanda.gov.rw", "statistics.gov.rw", "rema.gov.rw", "fao.org", "cgiar.org", "worldbank.org"] } }],
+        tool_choice: "auto",
+        include: ["web_search_call.action.sources"],
+        max_output_tokens: 1100,
       }),
     });
 
@@ -90,8 +93,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The AI provider could not complete the request." }, { status: 502 });
     }
 
-    const result = await upstream.json() as { output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }> };
-    const answer = result.output?.flatMap(item => item.content ?? []).filter(part => part.type === "output_text").map(part => part.text ?? "").join("\n").trim();
+    const result = await upstream.json() as { output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string; annotations?: Array<{ type?: string; url?: string; title?: string }> }> }> };
+    const textParts = result.output?.flatMap(item => item.content ?? []).filter(part => part.type === "output_text") ?? [];
+    const answer = textParts.map(part => part.text ?? "").join("\n").trim();
+    const allowedHosts = ["rab.gov.rw", "minagri.gov.rw", "meteorwanda.gov.rw", "statistics.gov.rw", "rema.gov.rw", "fao.org", "cgiar.org", "worldbank.org"];
+    const citationMap = new Map<string, { title: string; url: string }>();
+    for (const part of textParts) {
+      for (const annotation of part.annotations ?? []) {
+        if (annotation.type !== "url_citation" || !annotation.url) continue;
+        try {
+          const url = new URL(annotation.url);
+          const host = url.hostname.replace(/^www\\./, "");
+          if (url.protocol !== "https:" || !allowedHosts.some(domain => host === domain || host.endsWith("." + domain))) continue;
+          citationMap.set(url.href, { title: annotation.title || host, url: url.href });
+        } catch { /* Ignore malformed citation URLs. */ }
+      }
+    }
+    const citations = Array.from(citationMap.values()).slice(0, 8);
 
     if (!answer) return NextResponse.json({ error: "The AI returned no usable answer. Please try again." }, { status: 502 });
     return NextResponse.json({ answer, citations, language, model: process.env.OPENAI_MODEL || "gpt-4.1-mini", knowledgeMode: "official-source-web-search" });
