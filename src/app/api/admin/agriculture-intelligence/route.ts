@@ -55,16 +55,19 @@ export async function GET() {
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count);
 
+    const suppressCounts = <T extends Record<string, number>>(counts: T) =>
+      Object.fromEntries(Object.entries(counts).map(([key, count]) => [key, count >= MIN_REPORTS_TO_DISPLAY ? count : null]));
+
     return NextResponse.json({
       periodDays: LOOKBACK_DAYS,
       generatedAt: new Date().toISOString(),
-      totalReports: reports.length,
+      totalReports: reports.length >= MIN_REPORTS_TO_DISPLAY ? reports.length : null,
       privacyThreshold: MIN_REPORTS_TO_DISPLAY,
       districts: suppressSmallGroups(districts),
       crops: suppressSmallGroups(crops),
       suspectedIssues: suppressSmallGroups(issues),
-      severities,
-      statuses,
+      severities: suppressCounts(severities),
+      statuses: suppressCounts(statuses),
       notice: "Aggregated farmer-submitted observations only. These are not verified diagnoses or confirmed outbreak alerts. Small groups are suppressed.",
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
