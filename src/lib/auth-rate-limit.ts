@@ -1,0 +1,53 @@
+import { createHash } from "node:crypto";
+import { prisma } from "@/lib/prisma";
+
+type RateLimitRow = { count: number };
+
+function keyDigest(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function requestAddress(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip") || "unknown";
+}
+
+/**
+ * Uses PostgreSQL upsert so limits persist across serverless instances and
+ * increments remain atomic under concurrent requests.
+ */
+export async function enforceAuthRateLimit(
+  request: Request,
+  email: string,
+  action: "login" | "register",
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const windowMinutes = action === "login" ? 15 : 60;
+  const limits = action === "login" ? { ip: 30, email: 8 } : { ip: 8, email: 4 };
+  const keys = [
+    { type: "ip", value: requestAddress(request), limit: limits.ip },
+    { type: "email", value: email.trim().toLowerCase(), limit: limits.email },
+  ];
+
+  let allowed = true;
+  for (const item of keys) {
+    const key = keyDigest(`akebo-auth:${action}:${item.type}:${item.value}`);
+    const rows = await prisma.$queryRaw<RateLimitRow[]>\`
+      INSERT INTO "AuthRateLimit" ("key", "count", "windowStart", "updatedAt")
+      VALUES (${key}, 1, NOW(), NOW())
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN 1 ELSE "AuthRateLimit"."count" + 1
+        END,
+        "windowStart" = CASE
+          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN NOW() ELSE "AuthRateLimit"."windowStart"
+        END,
+        "updatedAt" = NOW()
+      RETURNING "count"
+    \`;
+    if ((rows[0]?.count ?? item.limit + 1) > item.limit) allowed = false;
+  }
+
+  return { allowed, retryAfterSeconds: windowMinutes * 60 };
+}
