@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { Leaf, MessageCircle, Send, UploadCloud } from "lucide-react";
 
 type Farm = { id: string; name: string };
-type KnowledgeCitation = { title: string; url: string };\ntype ChatMessage = { role: "farmer" | "akebo"; text: string; citations?: KnowledgeCitation[] };
+type KnowledgeCitation = { title: string; url: string };
+type ChatMessage = { role: "farmer" | "akebo"; text: string; citations?: KnowledgeCitation[] };
 
 export function AIWorkspace() {
   const [farms, setFarms] = useState<Farm[]>([]);
