@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { isApiAuthorized } from "@/lib/api-auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -15,10 +15,15 @@ const createFarmSchema = z.object({
   areaHectare: z.number().positive().max(100000).optional().nullable(),
 });
 
-export async function GET(request: NextRequest) {
-  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session auth is not configured yet." }, { status: 401 });
+export async function GET() {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   try {
-    const farms = await prisma.farm.findMany({ orderBy: { createdAt: "desc" }, include: { _count: { select: { fields: true } } } });
+    const farms = await prisma.farm.findMany({
+      where: { ownerId: user.id },
+      orderBy: { createdAt: "desc" },
+      include: { _count: { select: { fields: true } } },
+    });
     return NextResponse.json({ farms });
   } catch (error) {
     console.error("GET /api/farms failed", error);
@@ -27,13 +32,14 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session auth is not configured yet." }, { status: 401 });
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const parsed = createFarmSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid farm details.", details: parsed.error.flatten() }, { status: 400 });
   try {
-    const farm = await prisma.farm.create({ data: parsed.data });
+    const farm = await prisma.farm.create({ data: { ...parsed.data, ownerId: user.id } });
     return NextResponse.json({ farm }, { status: 201 });
   } catch (error) {
     console.error("POST /api/farms failed", error);
