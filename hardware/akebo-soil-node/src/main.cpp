@@ -54,17 +54,17 @@ String makeReadingPayload() {
   JsonDocument doc;
   doc["ph"] = ph;
   doc["nitrogen"] = n;
-  doc["nitrogenUnit"] = "mg/kg";
+  doc["nitrogenUnit"] = UNIT_NITROGEN;
   doc["phosphorus"] = p;
-  doc["phosphorusUnit"] = "mg/kg";
+  doc["phosphorusUnit"] = UNIT_PHOSPHORUS;
   doc["potassium"] = k;
-  doc["potassiumUnit"] = "mg/kg";
+  doc["potassiumUnit"] = UNIT_POTASSIUM;
   doc["moisture"] = moisture;
-  doc["moistureUnit"] = "%";
+  doc["moistureUnit"] = UNIT_MOISTURE;
   doc["temperature"] = temperature;
-  doc["temperatureUnit"] = "°C";
+  doc["temperatureUnit"] = UNIT_TEMPERATURE;
   doc["ec"] = ec;
-  doc["ecUnit"] = "µS/cm";
+  doc["ecUnit"] = UNIT_EC;
   doc["calibrationStatus"] = "UNCALIBRATED";
   doc["measurementMethod"] = "RS485 Modbus probe; raw values scaled per configured datasheet";
   String payload;
@@ -88,7 +88,7 @@ bool postPayload(const String &payload) {
     return false;
   }
   secureClient.stop();
-  if (!secureClient.setCACert(AKEBO_ROOT_CA)) {
+  if (!secureClient.setCertificate(AKEBO_ROOT_CA_FILE)) {
     Serial.println("Could not configure TLS CA certificate.");
     return false;
   }
