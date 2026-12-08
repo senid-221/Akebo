@@ -1,0 +1,59 @@
+/* AKEBO adaptation inspired by the free Acreage farm dashboard (MIT).
+   Keeps AKEBO's existing components, APIs and brand while adopting its
+   quieter farm-workspace layout and compact navigation. */
+:root {
+  --akebo-surface: #fffefa;
+  --akebo-canvas: #f3f3eb;
+  --akebo-line: #e2e2d8;
+  --akebo-green: #496b27;
+  --akebo-green-soft: #edf1e4;
+  --akebo-ink: #20291e;
+}
+html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
+.shell { grid-template-columns: 256px minmax(0, 1fr); }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--akebo-surface); color: #465044;
+  border-right: 1px solid var(--akebo-line); padding: 20px 14px;
+  gap: 24px;
+}
+.brand { color: var(--akebo-ink); }
+.brand small { color: #788071; }
+.navlabel { color: #818779; }
+.navitem { color: #566052; border-radius: 8px; }
+.navitem:hover { background: #f3f4ed; color: var(--akebo-ink); }
+.navitem.active { background: var(--akebo-green-soft); color: #3d5b22; font-weight: 700; }
+.sidebarbottom { border-top-color: var(--akebo-line); color: #687263; }
+.main { max-width: 1600px; width: 100%; padding: 28px clamp(18px, 3vw, 42px) 48px; }
+.title, .paneltitle, .statvalue { color: var(--akebo-ink); }
+.stat, .panel { background: var(--akebo-surface); border-color: var(--akebo-line); }
+.stat { border-radius: 11px; box-shadow: none; }
+.panel { border-radius: 11px; box-shadow: none; }
+.staticon, .farm-list-icon { background: var(--akebo-green-soft); color: var(--akebo-green); }
+.textlink { color: var(--akebo-green); }
+.primary { background: var(--akebo-green); border-radius: 8px; }
+.hero { border-radius: 12px; background: linear-gradient(115deg, #405d27, #668044); }
+.advisor { background: #f6f3e8; border-color: #e8e1cc; }
+.farm-workspace, .ai-tool { border-radius: 11px; box-shadow: none; }
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 220px minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .shell { display: block; }
+  .sidebar {
+    display: flex; position: sticky; top: 0; z-index: 30;
+    width: 100%; height: auto; flex-direction: row; align-items: center;
+    gap: 10px; padding: 8px 12px; overflow-x: auto; border-right: 0;
+    border-bottom: 1px solid var(--akebo-line);
+  }
+  .brand { flex: 0 0 auto; padding: 0 4px; gap: 7px; font-size: 12px; }
+  .brand svg { width: 30px; height: 30px; }
+  .brand small { font-size: 9px; }
+  .navgroup { display: flex; flex: 0 0 auto; align-items: center; gap: 3px; }
+  .navlabel, .sidebarbottom { display: none; }
+  .navitem { white-space: nowrap; padding: 8px 9px; font-size: 11px; gap: 6px; }
+  .main { padding: 18px 14px 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
