@@ -6,6 +6,7 @@ import { AuthShell } from "@/components/auth-shell";
 import { AIWorkspace } from "@/components/ai-workspace";
 import { DiseaseEarlyWarning } from "@/components/disease-early-warning";
 import { NationalAgricultureIntelligence } from "@/components/national-agriculture-intelligence";
+import { CropRiskForecast } from "@/components/crop-risk-forecast";
 import { AgricultureReviewAndNotifications } from "@/components/agriculture-review-notifications";
 import { AgricultureAlertCenter } from "@/components/agriculture-alert-center";
 
@@ -74,6 +75,7 @@ function DashboardContent() {
       <AgricultureAlertCenter />
       <AgricultureReviewAndNotifications />
       <NationalAgricultureIntelligence />
+      <CropRiskForecast />
       <DiseaseEarlyWarning />
       <AIWorkspace />
       <div style={{marginTop:20,textAlign:"center",fontSize:11,color:"#8b988f"}}>AKEBO AI Agriculture · MVP foundation · Connect your farm to get started</div>
