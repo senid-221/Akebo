@@ -35,6 +35,12 @@ type ForecastResponse = {
   forecastDays: number;
   districtCount: number;
   districts: DistrictForecast[];
+  myFarms: { id: string; name: string; district: string | null; sector: string | null; districtForecastAvailable: boolean;
+    weatherAssessment: DistrictForecast["assessment"] | null;
+    fields: { id: string; name: string; soilType: string | null; crops: { id: string; crop: string; variety: string | null;
+      status: string; plantingDate: string | null; expectedHarvestDate: string | null; daysSincePlanting: number | null;
+    }[] }[];
+  }[];
   methodology: { title: string; thresholds: string[]; caveat: string };
 };
 
@@ -86,7 +92,7 @@ export function CropRiskForecast() {
 
   return <section className="crop-risk-panel" id="crop-risk-forecast">
     <div className="crop-risk-head">
-      <div><div className="eyebrow">WEATHER-AWARE FARM PLANNING</div><h2><CloudSun size={21}/> Crop Risk Forecasting</h2><p>Seven-day weather exposure indicators for Rwanda's 30 districts.</p></div>
+      <div><div className="eyebrow">WEATHER-AWARE FARM PLANNING</div><h2><CloudSun size={21}/> Crop Risk Forecasting</h2><p>Seven-day weather exposure indicators for Rwanda&apos;s 30 districts.</p></div>
       <button className="crop-risk-refresh" onClick={() => void load()} disabled={loading} aria-label="Refresh weather forecast"><RefreshCw size={15}/></button>
     </div>
     <div className="crop-risk-disclaimer"><Info size={16}/><span>This is a district-level weather outlook, not a crop disease prediction or a farm-specific forecast. Confirm field conditions with local observations and extension advice.</span></div>
@@ -95,6 +101,23 @@ export function CropRiskForecast() {
         <div><span>Districts covered</span><strong>{data.districtCount}</strong></div>
         <div><span>Heavy-rain signals</span><strong>{data.districts.filter(d => d.assessment.level === "HIGH").length}</strong></div>
         <div><span>Need monitoring</span><strong>{data.districts.filter(d => d.assessment.level === "WATCH").length}</strong></div>
+      </div>
+      <div className="crop-risk-myfarms">
+        <div className="crop-risk-list-head"><strong>Your farm weather context</strong><span>Matched to your saved farm and crop records</span></div>
+        {!data.myFarms.length ? <p className="crop-risk-farm-empty">Add a farm, district, field and crop cycle to see weather context alongside your own records.</p> :
+          data.myFarms.map(farm => <article className="crop-risk-farm" key={farm.id}>
+            <div className="crop-risk-farm-head"><div><strong>{farm.name}</strong><small>{[farm.district, farm.sector].filter(Boolean).join(" · ") || "Location not recorded"}</small></div>
+              {farm.weatherAssessment ? <WeatherRiskBadge level={farm.weatherAssessment.level}/> : <span className="crop-risk-muted">District not matched</span>}</div>
+            {farm.fields.map(field => <div className="crop-risk-field" key={field.id}>
+              <div><strong>{field.name}</strong><small>{field.soilType || "Soil type not recorded"}</small></div>
+              {!field.crops.length ? <span className="crop-risk-muted">No active crop cycle recorded</span> : field.crops.map(crop => <div className="crop-risk-crop" key={crop.id}>
+                <strong>{crop.crop}{crop.variety ? " · " + crop.variety : ""}</strong>
+                <span>{crop.daysSincePlanting === null ? "Planting date not recorded" : crop.daysSincePlanting + " days since planting"}</span>
+                <small>{crop.status.replaceAll("_", " ").toLowerCase()}{crop.expectedHarvestDate ? " · Expected harvest " + new Date(crop.expectedHarvestDate).toLocaleDateString() : ""}</small>
+              </div>)}
+            </div>)}
+            {farm.weatherAssessment && <p className="crop-risk-farm-note">{farm.weatherAssessment.summary}. District-centre weather is a regional approximation, not a measurement from your field.</p>}
+          </article>)}
       </div>
       <div className="crop-risk-district-list">
         <div className="crop-risk-list-head"><strong>District outlook</strong><span>Choose a district for daily details</span></div>
