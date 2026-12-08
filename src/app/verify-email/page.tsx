@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 export default function VerifyEmailPage() {
-  const params = useSearchParams();
-  const token = params.get("token") || "";
+  const [token, setToken] = useState("");
+  const started = useRef(false);
+  useEffect(() => { setToken(new URLSearchParams(window.location.search).get("token") || ""); }, []);
   const [message, setMessage] = useState("Verifying your email…");
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    if (!token || started.current) return;
+    started.current = true;
     if (!token) { setMessage("Verification link is missing."); setError(true); return; }
     fetch("/api/auth/verify-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
       .then(async response => {
