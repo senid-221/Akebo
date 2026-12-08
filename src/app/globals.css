@@ -285,3 +285,59 @@ a{color:inherit;text-decoration:none}
 .national-intel-bar-col small{font-size:8px;color:#89958b;white-space:nowrap;transform:translateY(17px)}
 .national-intel-trend>.national-intel-muted{margin-top:25px}
 @media(max-width:600px){.national-intel-map-panel,.national-intel-trend{padding:11px}.national-intel-bars{gap:3px;height:125px}.national-intel-bar-col small{font-size:7px;letter-spacing:-.2px}.national-intel-map-legend{gap:8px}.national-intel-map-legend span{font-size:8px}}
+
+
+/* District-level weather exposure and crop planning */
+.crop-risk-panel{margin-top:18px;padding:18px;border:1px solid #e6ede5;border-radius:15px;background:#fff}
+.crop-risk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.crop-risk-head h2{display:flex;align-items:center;gap:8px;margin:5px 0;color:#304b39;font-size:19px}
+.crop-risk-head>div>p{margin:0;color:#839087;font-size:12px}
+.crop-risk-refresh{display:grid;place-items:center;width:34px;height:34px;border:1px solid #e2e9e1;border-radius:9px;background:#f8fbf7;color:#47664d;cursor:pointer}
+.crop-risk-refresh:disabled{opacity:.5;cursor:wait}
+.crop-risk-disclaimer{display:flex;align-items:flex-start;gap:8px;margin:14px 0;padding:10px 12px;border:1px solid #e8ecdf;border-radius:9px;background:#fbfcf6;color:#6e796b;font-size:10px;line-height:1.55}
+.crop-risk-disclaimer svg{flex:none;color:#8c9b64}
+.crop-risk-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.crop-risk-stats>div{padding:11px;border:1px solid #edf0eb;border-radius:10px;background:#fbfcfb}
+.crop-risk-stats span,.crop-risk-metrics span{display:block;color:#879188;font-size:10px}
+.crop-risk-stats strong{display:block;margin-top:5px;color:#304b39;font-size:20px}
+.crop-risk-district-list{border:1px solid #e9eee8;border-radius:11px;overflow:hidden}
+.crop-risk-list-head{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;background:#f8faf7;color:#425a47;font-size:11px}
+.crop-risk-list-head span{color:#89938a;font-size:10px}
+.crop-risk-district-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(120px,1.5fr) auto;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-top:1px solid #eef1ed;background:#fff;text-align:left;cursor:pointer}
+.crop-risk-district-row:hover,.crop-risk-district-row.selected{background:#f6faf5}
+.crop-risk-district-name strong{display:block;color:#3e5443;font-size:11px}
+.crop-risk-district-name small{display:block;margin-top:2px;color:#929b92;font-size:9px}
+.crop-risk-district-summary{color:#7d897f;font-size:10px}
+.crop-risk-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border-radius:20px;white-space:nowrap;font-size:9px;font-weight:650}
+.crop-risk-badge.high{background:#f9e9e3;color:#a74f32}
+.crop-risk-badge.watch{background:#f8f1df;color:#94712c}
+.crop-risk-badge.low{background:#eaf2eb;color:#58765e}
+.crop-risk-detail{margin-top:14px;padding:13px;border:1px solid #e6ede5;border-radius:11px;background:#fcfdfb}
+.crop-risk-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crop-risk-detail-head h3{display:flex;align-items:center;gap:5px;margin:4px 0 2px;color:#304b39;font-size:16px}
+.crop-risk-detail-head p{margin:0;color:#89938a;font-size:10px}
+.crop-risk-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.crop-risk-metrics>div{padding:9px;border:1px solid #edf0eb;border-radius:8px;background:#fff}
+.crop-risk-metrics svg{color:#78927a}
+.crop-risk-metrics strong{display:block;margin-top:4px;color:#3e5544;font-size:12px}
+.crop-risk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.crop-risk-day{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px 6px;border:1px solid #edf0eb;border-radius:8px;background:#fff}
+.crop-risk-day strong{color:#526755;font-size:9px}
+.crop-risk-day span{display:flex;align-items:center;gap:4px;color:#758278;font-size:9px;white-space:nowrap}
+.crop-risk-day svg{flex:none;color:#809782}
+.crop-risk-signals{margin-top:13px;padding-top:11px;border-top:1px solid #e8eee7}
+.crop-risk-signals>strong{display:block;margin-bottom:8px;color:#425a47;font-size:11px}
+.crop-risk-signals>p{color:#79867c;font-size:10px;line-height:1.5}
+.crop-risk-signal{display:grid;grid-template-columns:auto 1fr;gap:7px;margin-top:7px;align-items:start}
+.crop-risk-signal p{margin:0;color:#6f7d72;font-size:10px;line-height:1.5}
+.crop-risk-signal small{grid-column:2;color:#9aa39a;font-size:9px}
+.crop-risk-source{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;color:#929b92;font-size:9px}
+.crop-risk-source a{color:#52765a;text-decoration:underline}
+.crop-risk-method{margin-top:10px;color:#7d897f;font-size:10px}
+.crop-risk-method summary{cursor:pointer;color:#526755;font-weight:600}
+.crop-risk-method li{margin:5px 0}
+.crop-risk-method p{line-height:1.55}
+.crop-risk-empty,.crop-risk-error{padding:22px;text-align:center;color:#7d897f;font-size:11px}
+.crop-risk-error{color:#a34f39}
+.crop-risk-error button{margin-left:8px;border:0;background:none;color:#496d50;text-decoration:underline;cursor:pointer}
+@media(max-width:700px){.crop-risk-panel{padding:12px}.crop-risk-district-row{grid-template-columns:minmax(86px,1fr) auto;gap:6px}.crop-risk-district-summary{display:none}.crop-risk-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.crop-risk-days{grid-template-columns:repeat(2,minmax(0,1fr))}.crop-risk-day:last-child{grid-column:span 2}.crop-risk-stats strong{font-size:17px}.crop-risk-list-head{align-items:flex-start;flex-direction:column;gap:4px}}
