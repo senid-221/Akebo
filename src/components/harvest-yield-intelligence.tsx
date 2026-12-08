@@ -1,0 +1,140 @@
+"use client";
+
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { BarChart3, RefreshCw, Wheat } from "lucide-react";
+
+type Farm = { id: string; name: string };
+type Field = { id: string; name: string; areaHectare: number | null; cropCycles?: { crop: string }[] };
+type Harvest = { id: string; crop: string; quantityKg: string; harvestDate: string; saleAmountRwf: string | null; yieldKgPerHectare: number | null; field: { id: string; name: string; areaHectare: number | null } };
+type CropYear = { crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null };
+
+const money = (value: number) => new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(value);
+const kg = (value: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
+
+export function HarvestYieldIntelligence() {
+  const [farms, setFarms] = useState<Farm[]>([]);
+  const [farmId, setFarmId] = useState("");
+  const [fields, setFields] = useState<Field[]>([]);
+  const [harvests, setHarvests] = useState<Harvest[]>([]);
+  const [cropYears, setCropYears] = useState<CropYear[]>([]);
+  const [fieldId, setFieldId] = useState("");
+  const [crop, setCrop] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [sales, setSales] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function loadFarmRecords(selectedFarmId?: string) {
+    setError("");
+    const farmResponse = await fetch("/api/farms", { cache: "no-store" });
+    if (!farmResponse.ok) throw new Error("Could not load your farms.");
+    const farmData = await farmResponse.json();
+    const farmList: Farm[] = farmData.farms ?? [];
+    setFarms(farmList);
+    const activeFarm = selectedFarmId && farmList.some(f => f.id === selectedFarmId) ? selectedFarmId : (farmId || farmList[0]?.id || "");
+    setFarmId(activeFarm);
+    if (!activeFarm) { setFields([]); setHarvests([]); setCropYears([]); return; }
+    const [fieldResponse, harvestResponse] = await Promise.all([
+      fetch(`/api/farms/${activeFarm}/fields`, { cache: "no-store" }),
+      fetch(`/api/farms/${activeFarm}/harvests`, { cache: "no-store" }),
+    ]);
+    if (!fieldResponse.ok || !harvestResponse.ok) throw new Error("Could not load fields or harvest records.");
+    const [fieldData, harvestData] = await Promise.all([fieldResponse.json(), harvestResponse.json()]);
+    const fieldList: Field[] = fieldData.fields ?? [];
+    setFields(fieldList);
+    setHarvests(harvestData.harvests ?? []);
+    setCropYears(harvestData.cropYearSummary ?? []);
+    setFieldId(current => fieldList.some(f => f.id === current) ? current : (fieldList[0]?.id ?? ""));
+  }
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const farmResponse = await fetch("/api/farms", { cache: "no-store" });
+        if (!farmResponse.ok) throw new Error("Could not load your farms.");
+        const farmData = await farmResponse.json();
+        const farmList: Farm[] = farmData.farms ?? [];
+        if (!active) return;
+        setFarms(farmList);
+        const selected = farmList[0]?.id ?? "";
+        setFarmId(selected);
+        if (selected) {
+          const [fr, hr] = await Promise.all([fetch(`/api/farms/${selected}/fields`, { cache: "no-store" }), fetch(`/api/farms/${selected}/harvests`, { cache: "no-store" })]);
+          if (!fr.ok || !hr.ok) throw new Error("Could not load field and harvest data.");
+          const [fd, hd] = await Promise.all([fr.json(), hr.json()]);
+          if (!active) return;
+          setFields(fd.fields ?? []);
+          setHarvests(hd.harvests ?? []);
+          setCropYears(hd.cropYearSummary ?? []);
+          setFieldId(fd.fields?.[0]?.id ?? "");
+        }
+      } catch (e) { if (active) setError(e instanceof Error ? e.message : "Could not load harvest data."); }
+      finally { if (active) setLoading(false); }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const totalKg = useMemo(() => harvests.reduce((sum, h) => sum + Number(h.quantityKg), 0), [harvests]);
+  const totalSales = useMemo(() => harvests.reduce((sum, h) => sum + Number(h.saleAmountRwf ?? 0), 0), [harvests]);
+  const selectedField = fields.find(field => field.id === fieldId);
+
+  async function changeFarm(nextId: string) {
+    setFarmId(nextId);
+    setNotice("");
+    try {
+      const [fr, hr] = await Promise.all([fetch(`/api/farms/${nextId}/fields`, { cache: "no-store" }), fetch(`/api/farms/${nextId}/harvests`, { cache: "no-store" })]);
+      if (!fr.ok || !hr.ok) throw new Error("Could not load this farm's records.");
+      const [fd, hd] = await Promise.all([fr.json(), hr.json()]);
+      setFields(fd.fields ?? []);
+      setHarvests(hd.harvests ?? []);
+      setCropYears(hd.cropYearSummary ?? []);
+      setFieldId(fd.fields?.[0]?.id ?? "");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not load this farm."); }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!farmId || !fieldId) { setError("Add a field to this farm before recording a harvest."); return; }
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/farms/${farmId}/harvests`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fieldId, crop, quantityKg: Number(quantity), saleAmountRwf: sales.trim() ? Number(sales) : null, harvestDate: new Date(date + "T12:00:00.000Z").toISOString() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save harvest.");
+      setCrop(""); setQuantity(""); setSales("");
+      await loadFarmRecords(farmId);
+      setNotice("Harvest record saved.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save harvest."); }
+    finally { setSaving(false); }
+  }
+
+  return <section className="harvest-intel">
+    <div className="harvest-intel-head"><div><div className="eyebrow">FARM PERFORMANCE</div><h2><Wheat size={19}/> Harvest & Yield Intelligence</h2><p>Record actual harvests and compare recorded crop results over time.</p></div><button type="button" className="crop-risk-refresh" onClick={() => { setLoading(true); loadFarmRecords().catch(e => setError(e.message)).finally(() => setLoading(false)); }} aria-label="Refresh harvest data"><RefreshCw size={15}/></button></div>
+    <div className="harvest-intel-note">Yield is calculated only when the field area has been recorded. Crop-year comparisons use recorded harvests and unique field areas; they are not yield forecasts.</div>
+    {farms.length > 0 && <label className="harvest-farm-select">Farm<select value={farmId} onChange={e => changeFarm(e.target.value)}>{farms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>}
+    {loading ? <div className="harvest-empty">Loading harvest records…</div> : farms.length === 0 ? <div className="harvest-empty">Add a farm and field to start recording harvests.</div> : <>
+      <div className="harvest-metrics"><div><span>Total recorded harvest</span><strong>{kg(totalKg)} kg</strong></div><div><span>Recorded sales</span><strong>{money(totalSales)} RWF</strong></div><div><span>Harvest records</span><strong>{harvests.length}</strong></div></div>
+      <form className="harvest-form" onSubmit={submit}>
+        <label>Field<select required value={fieldId} onChange={e => setFieldId(e.target.value)}><option value="">Select field</option>{fields.map(f => <option key={f.id} value={f.id}>{f.name}{f.areaHectare ? ` · ${f.areaHectare} ha` : " · area not set"}</option>)}</select></label>
+        <label>Crop<input required minLength={2} maxLength={100} value={crop} onChange={e => setCrop(e.target.value)} placeholder="e.g. Maize"/></label>
+        <label>Quantity (kg)<input required type="number" min="0.01" step="0.01" value={quantity} onChange={e => setQuantity(e.target.value)} placeholder="e.g. 450"/></label>
+        <label>Sales (RWF, optional)<input type="number" min="0" step="0.01" value={sales} onChange={e => setSales(e.target.value)} placeholder="Amount received"/></label>
+        <label>Harvest date<input required type="date" value={date} onChange={e => setDate(e.target.value)}/></label>
+        <button className="auth-submit compact" type="submit" disabled={saving || !fields.length}>{saving ? "Saving…" : "Save harvest"}</button>
+      </form>
+      {selectedField && !selectedField.areaHectare && <p className="harvest-muted">The selected field has no area recorded, so kg/ha cannot yet be calculated.</p>}
+      {notice && <p className="harvest-success">{notice}</p>}
+      {error && <p className="harvest-error">{error}</p>}
+      <div className="harvest-section-title"><BarChart3 size={15}/> Crop performance by year</div>
+      {cropYears.length ? <div className="harvest-table-wrap"><table className="harvest-table"><thead><tr><th>Crop</th><th>Year</th><th>Harvest</th><th>Area</th><th>Yield</th><th>Sales</th></tr></thead><tbody>{cropYears.map((row, i) => <tr key={row.crop + row.year + i}><td>{row.crop}</td><td>{row.year}</td><td>{kg(row.quantityKg)} kg</td><td>{row.recordedFieldAreaHectares ? kg(row.recordedFieldAreaHectares) + " ha" : "—"}</td><td>{row.yieldKgPerHectare !== null ? kg(row.yieldKgPerHectare) + " kg/ha" : "Area missing"}</td><td>{money(row.salesRwf)} RWF</td></tr>)}</tbody></table></div> : <div className="harvest-empty">No harvest has been recorded for this farm yet.</div>}
+      <div className="harvest-section-title">Recent harvest records</div>
+      {harvests.length ? <div className="harvest-record-list">{harvests.slice(0, 12).map(h => <article key={h.id}><div><strong>{h.crop}</strong><small>{h.field.name} · {new Date(h.harvestDate).toLocaleDateString()}</small></div><div><strong>{kg(Number(h.quantityKg))} kg</strong><small>{h.yieldKgPerHectare !== null ? kg(h.yieldKgPerHectare) + " kg/ha" : "Field area not recorded"}</small></div></article>)}</div> : null}
+    </>}
+  </section>;
+}
