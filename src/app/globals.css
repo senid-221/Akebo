@@ -427,3 +427,18 @@ a{color:inherit;text-decoration:none}
 .farm-report-export button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #dce7dc;border-radius:8px;padding:8px 10px;background:#fff;color:#42644c;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
 .farm-report-export button:disabled{opacity:.5;cursor:wait}
 @media(max-width:520px){.farm-report-export{align-items:stretch;flex-direction:column}.farm-report-export>div:last-child{display:grid;grid-template-columns:1fr 1fr}.farm-report-export button{width:100%;padding:9px 5px}}
+
+
+/* Cross-farm crop and year performance comparison */
+.farm-comparison-panel{display:grid;gap:11px;margin:10px 0 15px;padding:13px;border:1px solid #e4ebe3;border-radius:11px;background:#fbfdfb}
+.farm-comparison-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.farm-comparison-heading>div{display:grid;gap:4px}
+.farm-comparison-heading strong{font-size:11px;color:#38523f}
+.farm-comparison-heading small{font-size:9px;color:#839087;line-height:1.5}
+.farm-comparison-heading button{display:flex;align-items:center;gap:5px;border:1px solid #dce7dc;border-radius:7px;padding:7px 9px;background:#fff;color:#42644c;font:inherit;font-size:9px;white-space:nowrap}
+.farm-comparison-heading button:disabled{opacity:.5}
+.farm-comparison-filters{display:flex;gap:9px;flex-wrap:wrap}
+.farm-comparison-filters label{display:grid;gap:5px;min-width:130px;color:#647568;font-size:9px}
+.farm-comparison-filters select{border:1px solid #dfe7df;border-radius:7px;padding:7px 9px;background:#fff;color:#425a47;font:inherit;font-size:10px}
+.farm-comparison-district{display:block;margin-top:3px;color:#929b92;font-size:8px}
+@media(max-width:520px){.farm-comparison-panel{padding:10px}.farm-comparison-heading{align-items:stretch;flex-direction:column}.farm-comparison-heading button{align-self:flex-start}.farm-comparison-filters{display:grid;grid-template-columns:1fr 1fr}.farm-comparison-filters label{min-width:0}}
