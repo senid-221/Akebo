@@ -19,6 +19,13 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Harvest records: crop, quantity in kg, optional sales amount in RWF.
 - Owner-scoped farm finance summary API: recorded sales, expenses, net balance, harvested kg, and current-month/all-time totals.
 - Farm workspace UI for fields, crops, tasks, expenses, and harvest records.
+- Seasonal crop planning: save planned crop cycles with farmer-entered crop, variety, planting date and expected harvest date; schedule field tasks with optional due dates.
+- Seven-day Open-Meteo weather exposure outlook for all 30 Rwanda districts, matched to a farm's saved district; weather thresholds are screening indicators, not official warnings or crop-specific predictions.
+- Crop growth-stage tracking and stage-aware field-check reminders.
+- Farmer disease observations, authorized review workflow, in-app notifications, district advisories, and privacy-protected national agriculture aggregates for authorized analysts.
+- AI harvest/yield analysis based on saved farm records.
+- Farm performance comparison by crop, year and farm, with yield shown only when recorded field area is available.
+- Downloadable farm reports: Excel-compatible CSV and a print-to-PDF report covering saved harvest and expense records.
 - AI Agriculture Advisor through the OpenAI Responses API, with Kinyarwanda/English answers and optional saved-farm context.
 - AI Crop Doctor photo triage using uploaded JPEG, PNG, or WebP images.
 - Health endpoint and GitHub Actions CI workflow.
@@ -29,11 +36,19 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Run `npm run db:deploy` against the intended PostgreSQL database before using the new tables in production.
 - Configure `DATABASE_URL`, `OPENAI_API_KEY`, and optionally `OPENAI_MODEL` in the deployment environment. Keep secrets server-side.
 - Configure `RESEND_API_KEY`, `AUTH_EMAIL_FROM` (a sender on a verified Resend domain), and `NEXT_PUBLIC_APP_URL` for verification and password recovery emails. Email flows cannot send until these are set.
-- Weather forecasts, official soil data, market prices, government/agriculture data, and external source citations are not yet integrated as live verified services.
-- The task planner is not yet a full calendar/season planner.
+- Official soil test data and verified farm-level soil measurements are not integrated.
+- Live market prices, produce trading, inventory, sales orders and payment workflows are not implemented.
+- Government agriculture datasets and a permissioned, cited retrieval service for current official agronomy recommendations are not integrated. The curated crop-health reference is educational context, not live guidance or a complete retrieval system.
+- Weather is currently a district-centre seven-day Open-Meteo forecast. It is not a farm sensor reading or an official Meteo Rwanda warning. Commercial deployment requires a valid `OPEN_METEO_API_KEY` subscription.
+- Crop cycles and due-dated tasks can now be recorded, but a visual month/week calendar, season templates and automated crop-specific task schedules are still outstanding.
 - Finance summary is based only on recorded sales and expenses; it is not a complete accounting or tax report. Inventory, sales orders, and payment workflow are not yet implemented.
-- Email verification and password reset routes/UI are implemented in code but need CI and live email-provider/database testing before production use. Account administration and production monitoring still need implementation.
+- Email verification and password reset routes/UI are implemented in code but need live email-provider/database testing before production use. Admin user/account management, role-based admin permissions beyond the configured allowlist, operational monitoring and alerting still need implementation.
 - AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
+
+## Additional configuration
+
+- `OPEN_METEO_API_KEY`: optional commercial Open-Meteo customer API key. The public endpoint is for non-commercial use only.
+- `AKEBO_AGRI_INTELLIGENCE_ADMINS`: comma-separated allowlist of authorized agriculture-review and analytics accounts.
 
 ## Technology
 
