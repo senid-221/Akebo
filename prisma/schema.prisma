@@ -78,6 +78,7 @@ model Field {
   expenses    FarmExpense[]
   harvests    Harvest[]
   soilTests   SoilTestRecord[]
+  soilSensorDevices SoilSensorDevice[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
@@ -255,4 +256,49 @@ model SoilTestRecord {
   updatedAt       DateTime @updatedAt
 
   @@index([fieldId, testDate])
+}
+
+
+model SoilSensorDevice {
+  id          String   @id @default(cuid())
+  name        String
+  provider    String   @default("CUSTOM_IOT")
+  model       String?
+  serialNumber String?
+  secretHash  String   @unique
+  status      String   @default("ACTIVE")
+  lastSeenAt  DateTime?
+  fieldId     String
+  field       Field    @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  readings    SoilSensorReading[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([fieldId, status])
+}
+
+model SoilSensorReading {
+  id              String   @id @default(cuid())
+  deviceId        String
+  device          SoilSensorDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  measuredAt      DateTime
+  ph              Float?
+  nitrogen        Float?
+  nitrogenUnit    String?
+  phosphorus      Float?
+  phosphorusUnit  String?
+  potassium       Float?
+  potassiumUnit   String?
+  moisture        Float?
+  moistureUnit    String?
+  temperature     Float?
+  temperatureUnit String?
+  ec              Float?
+  ecUnit          String?
+  calibrationStatus String?
+  measurementMethod String?
+  rawPayload      Json?
+  createdAt       DateTime @default(now())
+
+  @@index([deviceId, measuredAt])
 }
