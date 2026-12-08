@@ -15,6 +15,7 @@ type Diagnostics = {
   calibrationRecordCount: number; calibrationEvidence: string; faultCount: number;
 };
 type Fault = { code: string; severity: "WARNING" | "INFO"; message: string };
+type AlertRecord = { id: string; code: string; severity: string; message: string; status: string; occurrences: number; firstSeenAt: string; lastSeenAt: string; resolvedAt: string | null };
 type Draft = {
   parameter: string; sensorValue: string; referenceValue: string; unit: string;
   referenceMethod: string; observedAt: string; notes: string;
@@ -29,6 +30,7 @@ export function SensorCalibrationPanel({ fieldId, deviceId }: { fieldId: string;
   const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [records, setRecords] = useState<Calibration[]>([]);
   const [faults, setFaults] = useState<Fault[]>([]);
+  const [alertHistory, setAlertHistory] = useState<AlertRecord[]>([]);
   const [draft, setDraft] = useState<Draft>(freshDraft);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -43,6 +45,7 @@ export function SensorCalibrationPanel({ fieldId, deviceId }: { fieldId: string;
       setDiagnostics(result.diagnostics);
       setRecords(result.calibrations ?? []);
       setFaults(result.faults ?? []);
+      setAlertHistory(result.alertHistory ?? []);
       setMessage("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not load diagnostics.");
@@ -98,6 +101,15 @@ export function SensorCalibrationPanel({ fieldId, deviceId }: { fieldId: string;
           <span>{fault.severity === "WARNING" ? "Warning" : "Info"} · {fault.code.replaceAll("_", " ")}</span>
           <p>{fault.message}</p>
         </div>) : <p>No fault patterns detected in the available records. This does not certify sensor accuracy or hardware health.</p>}
+      </div>
+      <div className="soil-alert-history">
+        <strong>Alert history</strong>
+        {alertHistory.length ? alertHistory.map(alert => <div key={alert.id}>
+          <span className={alert.status === "OPEN" ? "open" : "resolved"}>{alert.status}</span>
+          <b>{alert.code.replaceAll("_", " ")}</b>
+          <p>{alert.message}</p>
+          <small>First: {formatDate(alert.firstSeenAt)} · Last: {formatDate(alert.lastSeenAt)} · Seen {alert.occurrences} times{alert.resolvedAt ? ` · Resolved: ${formatDate(alert.resolvedAt)}` : ""}</small>
+        </div>) : <p>No sensor alerts recorded yet.</p>}
       </div>
       <h4>Record a reference comparison</h4>
       <div className="soil-form-grid">
