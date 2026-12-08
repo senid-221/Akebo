@@ -9,6 +9,7 @@ import { NationalAgricultureIntelligence } from "@/components/national-agricultu
 import { CropRiskForecast } from "@/components/crop-risk-forecast";
 import { AgricultureReviewAndNotifications } from "@/components/agriculture-review-notifications";
 import { AgricultureAlertCenter } from "@/components/agriculture-alert-center";
+import { HarvestYieldIntelligence } from "@/components/harvest-yield-intelligence";
 
 const nav = [
   { label: "OVERVIEW", items: [{ name: "Dashboard", icon: Activity, active: true }, { name: "My farms", icon: MapPinned }, { name: "Crop Doctor", icon: Leaf }, { name: "AI Advisor", icon: MessageCircle }] },
@@ -76,6 +77,7 @@ function DashboardContent() {
       <AgricultureReviewAndNotifications />
       <NationalAgricultureIntelligence />
       <CropRiskForecast />
+      <HarvestYieldIntelligence />
       <DiseaseEarlyWarning />
       <AIWorkspace />
       <div style={{marginTop:20,textAlign:"center",fontSize:11,color:"#8b988f"}}>AKEBO AI Agriculture · MVP foundation · Connect your farm to get started</div>
