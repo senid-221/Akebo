@@ -39,7 +39,7 @@ export async function enforceAuthRateLimit(
   let allowed = true;
   for (const item of keys) {
     const key = keyDigest(`akebo-auth:${action}:${item.type}:${item.value}`);
-    const rows = await prisma.$queryRaw<RateLimitRow[]>\`
+    const rows = await prisma.$queryRaw<RateLimitRow[]>`
       INSERT INTO "AuthRateLimit" ("key", "count", "windowStart", "updatedAt")
       VALUES (${key}, 1, NOW(), NOW())
       ON CONFLICT ("key") DO UPDATE SET
@@ -53,7 +53,7 @@ export async function enforceAuthRateLimit(
         END,
         "updatedAt" = NOW()
       RETURNING "count"
-    \`;
+    `;
     if ((rows[0]?.count ?? item.limit + 1) > item.limit) allowed = false;
   }
 
