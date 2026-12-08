@@ -14,6 +14,7 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Farm task planner: create tasks, set due dates, and update task status.
 - Expense records in RWF, categorized and attached to a field.
 - Harvest records: crop, quantity in kg, optional sales amount in RWF.
+- Owner-scoped farm finance summary API: recorded sales, expenses, net balance, harvested kg, and current-month/all-time totals.
 - Farm workspace UI for fields, crops, tasks, expenses, and harvest records.
 - AI Agriculture Advisor through the OpenAI Responses API, with Kinyarwanda/English answers and optional saved-farm context.
 - AI Crop Doctor photo triage using uploaded JPEG, PNG, or WebP images.
@@ -26,7 +27,7 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Configure `DATABASE_URL`, `OPENAI_API_KEY`, and optionally `OPENAI_MODEL` in the deployment environment. Keep secrets server-side.
 - Weather forecasts, official soil data, market prices, government/agriculture data, and external source citations are not yet integrated as live verified services.
 - The task planner is not yet a full calendar/season planner.
-- Expense and harvest totals are basic record summaries; a complete profit/loss report, inventory, sales orders, and payment workflow are not yet implemented.
+- Finance summary is based only on recorded sales and expenses; it is not a complete accounting or tax report. Inventory, sales orders, and payment workflow are not yet implemented.
 - Email verification, password reset/recovery, account administration, and production monitoring still need implementation.
 - AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
 
