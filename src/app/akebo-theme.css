@@ -169,3 +169,18 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 .soil-field-card { border:1px solid var(--akebo-line); background:var(--akebo-surface); padding:16px; margin:12px 0; }
 .soil-live-device { border-color:#e5e9df; border-radius:9px; }
 .soil-intelligence-note { border-radius:8px; }
+
+/* Dedicated crop-health route keeps the Acreage content rhythm. */
+.akebo-page .disease-warning { width:100%; max-width:none; margin:14px 0 22px; border-radius:11px; box-shadow:none; }
+.akebo-page .disease-warning-head h2 { font-size:16px; }
+.akebo-page .disease-report-form { border-radius:9px; }
+.akebo-page .disease-report-card { background:#fffefa; border-radius:9px; }
+.akebo-page .disease-warning-notice { border-radius:8px; }
+@media(max-width:700px) {
+ .akebo-page .disease-warning { padding:13px; }
+ .akebo-page .disease-farm-select { align-items:stretch; flex-direction:column; }
+ .akebo-page .disease-kpis { gap:18px; }
+ .akebo-page .disease-form-grid { grid-template-columns:1fr; }
+ .akebo-page .disease-report-footer { align-items:flex-start; flex-direction:column; }
+ .akebo-page .disease-report-footer select { width:100%; }
+}
