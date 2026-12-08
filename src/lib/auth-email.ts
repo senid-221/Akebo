@@ -12,7 +12,7 @@ export async function sendAuthEmail(input: { to: string; subject: string; text: 
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [input.to], subject: input.subject, text: input.text, html: input.html }),
     cache: "no-store",
   });
