@@ -10,7 +10,7 @@ The exact 7-in-1 probe model and carrier board have not yet been selected/receiv
 2. Set the one-time AKEBO device token from the sensor registration screen.
 3. Set APN, modem UART pins and RS485 pins from the exact board schematic.
 4. Obtain the probe's Modbus register map. Configure every register address, function code and scale from that manual.
-5. Configure the trusted root CA for the deployed AKEBO hostname. TLS certificate validation must remain enabled.
+5. Upload the trusted root CA PEM to the SIM7670G modem filesystem using the SIMCom certificate-download procedure for the exact modem firmware, naming it to match `AKEBO_ROOT_CA_FILE`. The firmware selects this stored certificate for TLS verification; it does not disable certificate checks.
 6. Build and flash using PlatformIO.
 
 ## AKEBO API
@@ -21,7 +21,7 @@ The exact 7-in-1 probe model and carrier board have not yet been selected/receiv
 - JSON field names and units match the current Next.js ingestion route.
 - The API assigns server receive time when `measuredAt` is omitted.
 
-The node samples every five minutes and stores unsent JSON lines in LittleFS. It retries queued readings when 4G returns. Keep the device token private; never commit `config.h`.
+The node samples every five minutes and stores unsent JSON lines in LittleFS. It retries queued readings when 4G returns. Nutrient, moisture, temperature and EC units are configurable and must match the probe manual. Keep the device token private; never commit `config.h`.
 
 ## Calibration and data quality
 
@@ -32,7 +32,7 @@ The firmware currently assumes the sensor manual defines unsigned single-registe
 ## Validation still required
 
 - Compile against the exact ESP32-S3 carrier board and modem firmware.
-- Confirm SIM7670G TLS support with the selected TinyGSM fork and certificate chain.
+- Confirm SIM7670G TLS support with the selected TinyGSM fork, preload the root CA into the modem, and verify certificate validation against the production hostname.
 - Verify UART pinout, modem power key, SIM APN and LTE bands.
 - Verify Modbus function code, register addresses, baud/parity, scaling and signedness.
 - Test offline queue recovery, duplicate handling and server responses on real hardware.
