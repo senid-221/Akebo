@@ -179,7 +179,7 @@ export async function GET(request: NextRequest) {
       where: { ownerId: user.id },
       select: {
         id: true, name: true, district: true, sector: true,
-        fields: { select: { id: true, name: true, soilType: true, cropCycles: {
+        fields: { select: { id: true, name: true, soilType: true, tasks: { orderBy: [{ dueDate: "asc" }, { createdAt: "desc" }], take: 8, select: { id: true, title: true, description: true, dueDate: true, status: true } }, cropCycles: {
           where: { status: { notIn: ["HARVESTED", "CANCELLED"] } },
           select: { id: true, crop: true, variety: true, plantingDate: true, expectedHarvestDate: true, growthStage: true, status: true },
           orderBy: { createdAt: "desc" },
@@ -193,7 +193,7 @@ export async function GET(request: NextRequest) {
         id: farm.id, name: farm.name, district: farm.district, sector: farm.sector,
         districtForecastAvailable: Boolean(district), weatherAssessment: district?.assessment ?? null,
         fields: farm.fields.map(field => ({
-          id: field.id, name: field.name, soilType: field.soilType,
+          id: field.id, name: field.name, soilType: field.soilType, tasks: field.tasks,
           crops: field.cropCycles.map(cycle => ({
             id: cycle.id, crop: cycle.crop, variety: cycle.variety, growthStage: cycle.growthStage, status: cycle.status,
             plantingDate: cycle.plantingDate, expectedHarvestDate: cycle.expectedHarvestDate,
