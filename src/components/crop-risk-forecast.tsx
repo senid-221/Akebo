@@ -76,7 +76,7 @@ export function CropRiskForecast() {
   const [cropPlanSaving, setCropPlanSaving] = useState<string | null>(null);
   const [cropPlanMessage, setCropPlanMessage] = useState("");
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => { const today = new Date(); return today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0"); });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -117,7 +117,6 @@ export function CropRiskForecast() {
       return day > 0 && day <= dayCount ? new Date(year, month, day) : null;
     });
   }, [calendarMonth]);
-  const calendarMonthPrefix = calendarMonth.getFullYear() + "-" + String(calendarMonth.getMonth() + 1).padStart(2, "0");
   const selectedDayEvents = calendarEvents.filter(event => event.date === selectedCalendarDate);
   const calendarDateKey = (date: Date) => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
 
