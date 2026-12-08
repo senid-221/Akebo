@@ -7,7 +7,8 @@ type Farm = { id: string; name: string };
 type Field = { id: string; name: string; areaHectare: number | null; cropCycles?: { crop: string }[] };
 type Harvest = { id: string; crop: string; quantityKg: string; harvestDate: string; saleAmountRwf: string | null; yieldKgPerHectare: number | null; field: { id: string; name: string; areaHectare: number | null } };
 type CropYear = { crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null };
-type Expense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; field: { id: string; name: string } };\ntype FarmComparison = { farmId: string; farmName: string; district: string | null; crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null; harvestRecordCount: number };
+type Expense = { id: string; category: string; description: string | null; amountRwf: string; expenseDate: string; field: { id: string; name: string } };
+type FarmComparison = { farmId: string; farmName: string; district: string | null; crop: string; year: number; quantityKg: number; salesRwf: number; recordedFieldAreaHectares: number | null; yieldKgPerHectare: number | null; harvestRecordCount: number };
 
 const money = (value: number) => new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(value);
 const kg = (value: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value);
@@ -105,7 +106,10 @@ export function HarvestYieldIntelligence() {
   const totalSales = totalSalesAll;
   const recordedCashDifference = totalSales - totalExpenses;
   const selectedField = fields.find(field => field.id === fieldId);
-  const comparisonYears = [...new Set(comparisonRows.map(row => row.year))].sort((a, b) => b - a);\n  const comparisonCrops = [...new Set(comparisonRows.map(row => row.crop))].sort((a, b) => a.localeCompare(b));\n  const filteredComparisons = comparisonRows.filter(row => (comparisonYear === "all" || String(row.year) === comparisonYear) && (comparisonCrop === "all" || row.crop.toLocaleLowerCase() === comparisonCrop.toLocaleLowerCase()));\n
+  const comparisonYears = [...new Set(comparisonRows.map(row => row.year))].sort((a, b) => b - a);
+  const comparisonCrops = [...new Set(comparisonRows.map(row => row.crop))].sort((a, b) => a.localeCompare(b));
+  const filteredComparisons = comparisonRows.filter(row => (comparisonYear === "all" || String(row.year) === comparisonYear) && (comparisonCrop === "all" || row.crop.toLocaleLowerCase() === comparisonCrop.toLocaleLowerCase()));
+
   async function loadFarmComparisons() {
     setComparisonLoading(true);
     try {
