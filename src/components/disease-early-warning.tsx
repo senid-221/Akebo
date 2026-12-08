@@ -13,6 +13,7 @@ type Report = {
   affectedArea: number | null;
   observedAt: string;
   status: "OPEN" | "MONITORING" | "RESOLVED";
+  reviewStatus?: "PENDING" | "VERIFIED" | "DISMISSED";
 };
 
 const severityLabel: Record<Report["severity"], string> = {
@@ -137,7 +138,7 @@ export function DiseaseEarlyWarning() {
       {reports.length === 0 ? <div className="farm-empty">No crop-health reports recorded for this farm yet.</div> : <div className="disease-report-list">{reports.map(report => <article className="disease-report-card" key={report.id}>
         <div className="disease-report-main"><div><strong>{report.crop} · {report.suspectedIssue}</strong><small>{new Date(report.observedAt).toLocaleDateString()} · {report.affectedArea ? `${report.affectedArea} ha affected · ` : ""}Priority: {severityLabel[report.severity]}</small></div><span className={`disease-severity ${report.severity.toLowerCase()}`}>{severityLabel[report.severity]}</span></div>
         <p>{report.symptoms}</p>
-        <div className="disease-report-footer"><span>Status: {statusLabel[report.status]}</span><select aria-label="Update report status" value={report.status} onChange={event => updateStatus(report, event.target.value as Report["status"])}><option value="OPEN">New</option><option value="MONITORING">Monitoring</option><option value="RESOLVED">Resolved</option></select></div>
+        <div className="disease-report-footer"><span>Status: {statusLabel[report.status]}{report.reviewStatus && report.reviewStatus !== "PENDING" ? ` · Official review: ${report.reviewStatus === "VERIFIED" ? "Verified" : "Not verified"}` : " · Awaiting official review"}</span><select aria-label="Update report status" value={report.status} onChange={event => updateStatus(report, event.target.value as Report["status"])}><option value="OPEN">New</option><option value="MONITORING">Monitoring</option><option value="RESOLVED">Resolved</option></select></div>
       </article>)}</div>}
       {cropSummary.length > 0 && <div className="disease-crop-summary"><strong>Open observations by crop</strong><span>{cropSummary.map(([name, count]) => `${name}: ${count}`).join(" · ")}</span></div>}
     </>}
