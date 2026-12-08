@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Leaf, MessageCircle, Send, UploadCloud } from "lucide-react";
 
 type Farm = { id: string; name: string };
-type ChatMessage = { role: "farmer" | "akebo"; text: string };
+type KnowledgeCitation = { title: string; url: string };\ntype ChatMessage = { role: "farmer" | "akebo"; text: string; citations?: KnowledgeCitation[] };
 
 export function AIWorkspace() {
   const [farms, setFarms] = useState<Farm[]>([]);
@@ -46,7 +46,7 @@ export function AIWorkspace() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "AI advisor could not answer.");
-      setMessages(current => [...current, { role: "akebo", text: data.answer }]);
+      setMessages(current => [...current, { role: "akebo", text: data.answer, citations: Array.isArray(data.citations) ? data.citations : [] }]);
     } catch (error) {
       setAdvisorError(error instanceof Error ? error.message : "Could not contact AKEBO AI.");
     } finally { setBusy(false); }
@@ -85,10 +85,10 @@ export function AIWorkspace() {
   return <section className="ai-workspace">
     <div className="ai-tool"><div className="ai-tool-head"><div className="ai-tool-icon"><MessageCircle size={17}/></div><div><h3>AKEBO AI Advisor</h3><p>Ask farming questions and get practical guidance.</p></div></div>
       <div className="ai-controls"><label>Language<select value={language} onChange={e => setLanguage(e.target.value as "rw" | "en")}><option value="rw">Kinyarwanda</option><option value="en">English</option></select></label><label>Farm context<select value={farmId} onChange={e => setFarmId(e.target.value)}><option value="">No saved farm</option>{farms.map(farm => <option key={farm.id} value={farm.id}>{farm.name}</option>)}</select></label><label>{language === "rw" ? "Icyiciro cy’igihingwa" : "Confirmed crop stage"}<select value={growthStage} onChange={e => setGrowthStage(e.target.value)}><option value="unknown">{language === "rw" ? "Sinzi neza" : "Not sure"}</option><option value="seedling">{language === "rw" ? "Ingemwe" : "Seedling"}</option><option value="vegetative">{language === "rw" ? "Gikura amababi n’igiti" : "Vegetative growth"}</option><option value="flowering">{language === "rw" ? "Kurabya" : "Flowering"}</option><option value="fruiting_or_grain_filling">{language === "rw" ? "Gutanga imbuto / kuzura kw’intete" : "Fruiting / grain filling"}</option><option value="maturity">{language === "rw" ? "Kwera / kwitegura gusarurwa" : "Maturity"}</option></select></label><label>{language === "rw" ? "Amazi ahari" : "Water access"}<select value={waterAccess} onChange={e => setWaterAccess(e.target.value)}><option value="unknown">{language === "rw" ? "Ntibizwi" : "Not specified"}</option><option value="rainfed">{language === "rw" ? "Imvura gusa" : "Rain-fed"}</option><option value="irrigated">{language === "rw" ? "Kuhira" : "Irrigated"}</option><option value="marshland">{language === "rw" ? "Igishanga" : "Marshland"}</option></select></label></div>
-      <div className="ai-messages">{messages.length ? messages.map((message, i) => <div className={`ai-message ${message.role}`} key={i}><small>{message.role === "farmer" ? "You" : "AKEBO"}</small><p>{message.text}</p></div>) : <div className="ai-welcome">Ask about crop selection, planting, soil care, pest symptoms or farm planning.</div>}{busy && <div className="ai-thinking">AKEBO is thinking…</div>}</div>
+      <div className="ai-messages">{messages.length ? messages.map((message, i) => <div className={`ai-message ${message.role}`} key={i}><small>{message.role === "farmer" ? "You" : "AKEBO"}</small><p>{message.text}</p>{message.citations?.length ? <div className="ai-citations"><strong>Sources / Aho byavuye</strong>{message.citations.map(source => <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>)}</div> : null}</div>) : <div className="ai-welcome">Ask about crop selection, planting, soil care, pest symptoms or farm planning.</div>}{busy && <div className="ai-thinking">AKEBO is thinking…</div>}</div>
       {advisorError && <p className="auth-error">{advisorError}</p>}
       <form className="ai-question-form" onSubmit={askAdvisor}><textarea value={question} onChange={e => setQuestion(e.target.value)} rows={2} maxLength={4000} required placeholder={language === "rw" ? "Andika ikibazo cyawe ku buhinzi…" : "Ask an agriculture question…"}/><button className="auth-submit" disabled={busy || !question.trim()} aria-label="Send question"><Send size={16}/></button></form>
-      <p className="ai-disclaimer">AI guidance can be wrong. Verify important crop or chemical decisions with a qualified agronomist.</p>
+      <p className="ai-disclaimer">AI guidance can be wrong. Official-source search is limited to selected Rwandan institutions and international agriculture organizations. Check source dates and verify important crop or chemical decisions with a qualified agronomist.</p>
     </div>
     <div className="ai-tool"><div className="ai-tool-head"><div className="ai-tool-icon"><Leaf size={17}/></div><div><h3>AI Crop Doctor</h3><p>Upload a crop photo for visual symptom triage.</p></div></div>
       <form className="crop-form" onSubmit={checkCrop}><label>Crop name (optional)<input value={crop} onChange={e => setCrop(e.target.value)} maxLength={100} placeholder="e.g. Beans, maize"/></label><label>District (optional)<input value={district} onChange={e => setDistrict(e.target.value)} maxLength={100} placeholder="e.g. Huye, Musanze"/></label><label>What symptoms do you see?<textarea value={symptoms} onChange={e => setSymptoms(e.target.value)} rows={2} maxLength={1200} placeholder="Spots, yellow leaves, wilting…"/></label><label className="crop-upload"><UploadCloud size={20}/><span>{photo ? photo.name : "Choose crop photo (JPEG, PNG, WebP; max 4 MB)"}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} required/></label><button className="auth-submit" disabled={cropBusy || !photo}>{cropBusy ? "Assessing image…" : "Assess crop photo"}</button></form>
