@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { isApiAuthorized } from "@/lib/api-auth";
+import { getAuthenticatedUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -22,7 +22,8 @@ Never recommend pesticide brand, chemical mixing, or dosage from image alone. Do
 Keep advice practical and safe. If no plant or symptom is visible, say so plainly.`;
 
 export async function POST(request: NextRequest) {
-  if (!isApiAuthorized(request)) return NextResponse.json({ error: "Unauthorized. User session authentication is not configured yet." }, { status: 401 });
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
 
