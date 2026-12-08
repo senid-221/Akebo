@@ -32,12 +32,6 @@ export async function POST(request: NextRequest) {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
-  const usageLimit = await enforceAIUsageLimit(request, user.id, "ai-advisor");
-  if (!usageLimit.allowed) return NextResponse.json({ error: "AI request limit reached. Please try again in about an hour." }, { status: 429, headers: { "Retry-After": String(usageLimit.retryAfterSeconds) } });
-
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
-
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
 
@@ -47,17 +41,30 @@ export async function POST(request: NextRequest) {
   const { question, language, farmContext, farmId } = parsed.data;
   let savedFarmContext = "No saved farm selected.";
   if (farmId) {
-    const farm = await prisma.farm.findFirst({ where: { id: farmId, ownerId: user.id }, include: { fields: { include: { cropCycles: { where: { status: "ACTIVE" }, select: { crop: true, variety: true } } } } } });
+    const farm = await prisma.farm.findFirst({ where: { id: farmId, ownerId: user.id }, include: { fields: { include: { cropCycles: { where: { status: "ACTIVE" }, select: { crop: true, variety: true, plantingDate: true, expectedHarvestDate: true, status: true } } } } } });
     if (!farm) return NextResponse.json({ error: "Farm not found." }, { status: 404 });
     savedFarmContext = [
       `Farm: ${farm.name}`, farm.district ? `District: ${farm.district}` : "",
       farm.sector ? `Sector: ${farm.sector}` : "", farm.village ? `Village: ${farm.village}` : "",
       farm.areaHectare ? `Farm area (hectares): ${farm.areaHectare}` : "",
-      ...farm.fields.flatMap(field => field.cropCycles.map(cycle => `Active crop: ${cycle.crop}${cycle.variety ? ` (${cycle.variety})` : ""}; field: ${field.name}`)),
+      ...farm.fields.flatMap(field => [
+        field.soilType ? `Field soil type (farmer-recorded): ${field.soilType}; field: ${field.name}` : `Field: ${field.name}`,
+        ...field.cropCycles.map(cycle => [
+          `Crop cycle: ${cycle.crop}${cycle.variety ? ` (${cycle.variety})` : ""}; field: ${field.name}; status: ${cycle.status}`,
+          cycle.plantingDate ? `planting date: ${cycle.plantingDate.toISOString().slice(0, 10)}` : "",
+          cycle.expectedHarvestDate ? `expected harvest date: ${cycle.expectedHarvestDate.toISOString().slice(0, 10)}` : "",
+        ].filter(Boolean).join("; ")),
+      ]),
     ].filter(Boolean).join("\\n");
   }
   const extraContext = farmContext ? `Additional details provided by farmer (not verified):\\n${Object.entries(farmContext).filter(([, value]) => value).map(([key, value]) => `- ${key}: ${value}`).join("\\n")}` : "";
   const context = [savedFarmContext, extraContext].filter(Boolean).join("\\n");
+
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
+
+  const usageLimit = await enforceAIUsageLimit(request, user.id, "ai-advisor");
+  if (!usageLimit.allowed) return NextResponse.json({ error: "AI request limit reached. Please try again in about an hour." }, { status: 429, headers: { "Retry-After": String(usageLimit.retryAfterSeconds) } });
 
   try {
     const upstream = await fetch("https://api.openai.com/v1/responses", {
