@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/auth";
+import { enforceAIUsageLimit } from "@/lib/auth-rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,6 +25,9 @@ Keep advice practical and safe. If no plant or symptom is visible, say so plainl
 export async function POST(request: NextRequest) {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const usageLimit = await enforceAIUsageLimit(request, user.id, "ai-crop-doctor");
+  if (!usageLimit.allowed) return NextResponse.json({ error: "Crop photo analysis limit reached. Please try again in about an hour." }, { status: 429, headers: { "Retry-After": String(usageLimit.retryAfterSeconds) } });
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI provider is not configured on the server." }, { status: 503 });
 
