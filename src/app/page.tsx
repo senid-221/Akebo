@@ -1,4 +1,5 @@
 import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CloudSun, Leaf, MapPinned, MessageCircle, Plus, Sprout, Tractor, Wallet, Wheat } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
 
 const nav = [
   { label: "OVERVIEW", items: [{ name: "Dashboard", icon: Activity, active: true }, { name: "My farms", icon: MapPinned }, { name: "Crop Doctor", icon: Leaf }, { name: "AI Advisor", icon: MessageCircle }] },
@@ -14,7 +15,7 @@ function Stat({ title, value, note, icon: Icon }: { title: string; value: string
   return <div className="stat"><div className="stathead"><span>{title}</span><span className="staticon"><Icon size={16}/></span></div><div className="statvalue">{value}</div><div className="statnote">{note}</div></div>;
 }
 
-export default function Home() {
+function DashboardContent() {
   return <div className="shell">
     <aside className="sidebar"><div className="brand"><AgasekeMark/><div>AKEBO AI<small>AGRICULTURE</small></div></div>
       {nav.map(group => <div className="navgroup" key={group.label}><div className="navlabel">{group.label}</div>{group.items.map(item => <a href="#" className={`navitem ${item.active ? "active" : ""}`} key={item.name}><item.icon size={17}/>{item.name}</a>)}</div>)}
@@ -29,3 +30,5 @@ export default function Home() {
       <div style={{marginTop:20,textAlign:"center",fontSize:11,color:"#8b988f"}}>AKEBO AI Agriculture · MVP foundation · Connect your farm to get started</div>
     </main></div>;
 }
+
+export default function Home() {\n  return <AuthShell><DashboardContent /></AuthShell>;\n}\n
