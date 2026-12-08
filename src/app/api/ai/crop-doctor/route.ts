@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const cropDoctorSchema = z.object({
-  imageBase64: z.string().min(100).max(5_500_000),
+  imageBase64: z.string().min(100).max(5_700_000),
   mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   language: z.enum(["rw", "en"]).default("rw"),
   crop: z.string().trim().max(100).optional(),
