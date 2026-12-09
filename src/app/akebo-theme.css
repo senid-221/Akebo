@@ -1454,3 +1454,15 @@ body :where(.auth-card h1,.akebo-form h2,.akebo-panel-head h2,
   .farm-workspace-head h2,.farm-workspace-head h3) {
   font-weight:500 !important;
 }
+
+/* Final text-color safeguard: readable black typography across page content. */
+body :where(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,li,td,th,legend,
+  figcaption,summary,dt,dd,.stathead,.statnote,.paneltitle,.task-status,
+  .task-item-main,.task-record-info,.farmname,.farmmeta,.taskmeta) {
+  color:#111111 !important;
+}
+body :where(button,.akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth-submit) {
+  color:#ffffff !important;
+}
+body :where(button,.akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth-submit)
+  :where(span,strong,b,small) { color:inherit !important; }
