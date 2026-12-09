@@ -460,3 +460,80 @@ button:active, .akebo-primary:active, .auth-submit:active { transform: translate
 @media (prefers-reduced-motion: reduce) {
   button:active, .akebo-primary:active, .auth-submit:active { transform: none; }
 }
+
+
+/* Professional neutral card and action treatment: quiet surfaces, clear hierarchy. */
+:root {
+  --akebo-surface: #ffffff;
+  --akebo-canvas: #f5f6f7;
+  --akebo-line: #e3e6e8;
+  --akebo-green: #202124;
+  --akebo-green-soft: #f0f1f2;
+  --akebo-ink: #17191c;
+  --akebo-muted: #687078;
+  --akebo-accent: #b4232f;
+}
+html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
+/* Replace decorative gradients and saturated card fills with a restrained surface. */
+.hero { background: #202124; color: #fff; box-shadow: none; }
+.hero h2, .hero p, .hero .eyebrow { color: #fff; }
+.heroicon { opacity: .78; }
+.stat, .panel, .farm-workspace, .ai-tool, .akebo-farm-panel, .akebo-form,
+.akebo-metrics article, .akebo-page-panel, .akebo-admin-section,
+.akebo-admin-stats>div, .akebo-admin-device, .soil-field-card,
+.weather-summary>div, .weather-day, .input-stock-card, .harvest-card,
+.route-launch-card, .farm-decision-item, .soil-live-values>div {
+  background: #fff !important;
+  border-color: #e3e6e8 !important;
+  box-shadow: 0 1px 2px rgba(16,24,40,.035) !important;
+}
+.farm-list-item, .task-record, .akebo-farm-card, .field-manager, .task-manager,
+.akebo-admin-intelligence>div, .soil-live-device, .notification-item.unread {
+  background: #fbfbfc !important;
+  border-color: #e7e9eb !important;
+}
+.staticon, .farm-list-icon, .akebo-page-symbol, .akebo-farm-card-icon,
+.route-launch-icon, .notification-icon, .ai-tool-icon {
+  background: #f0f1f2 !important;
+  color: #34383d !important;
+}
+/* Primary actions are black with white type; destructive actions remain red. */
+.primary, .auth-submit, .akebo-primary, .akebo-admin-primary,
+.akebo-admin-device-footer button:last-child, .route-launch-card:hover {
+  background: #202124 !important;
+  border-color: #202124 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+button, .akebo-secondary, .akebo-admin-toolbar button,
+.akebo-admin-device-footer button, .notifications-toolbar button,
+.notification-actions button, .farm-decision-refresh, .farm-decision-buttons button,
+.soil-save, .season-template-manager>button, .season-template-apply button {
+  border-radius: 8px;
+  box-shadow: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.akebo-secondary, .akebo-admin-toolbar button, .akebo-admin-device-footer button,
+.notifications-toolbar button, .notification-actions button,
+.farm-decision-refresh, .farm-decision-buttons button.secondary {
+  background: #fff !important;
+  color: #30343a !important;
+  border: 1px solid #d9dde1 !important;
+}
+button:hover:not(:disabled), .primary:hover, .auth-submit:hover:not(:disabled),
+.akebo-primary:hover:not(:disabled), .akebo-admin-primary:hover:not(:disabled) {
+  filter: brightness(.94);
+}
+button:disabled { opacity: .52; cursor: not-allowed; }
+.textlink, .akebo-back, .akebo-back-link { color: #454b52; }
+.navitem.active { background: #f0f1f2; color: #202124; }
+.navitem:hover { background: #f5f6f7; color: #202124; }
+.input-mode, .input-mode button.selected { background: #f3f4f5; color: #25282c; box-shadow: none; }
+.task-status, .farm-decision-priority, .farm-decision-priority.medium,
+.farm-decision-priority.low { background: #f0f1f2; color: #555c63; }
+.task-status.completed, .akebo-admin-status.live { background: #edf6ef; color: #27643a; }
+.task-status.in_progress { background: #fff5e5; color: #8a5a13; }
+.task-status.cancelled { background: #fbeeee; color: #9a3535; }
+.akebo-error, .akebo-admin-error, .akebo-inline-error { background: #fff4f3; border-color: #f0d2cf; color: #a32d28; }
+.akebo-admin-notice { background: #f2f8f3; border-color: #d5e6d7; color: #315b3a; }
+@media (prefers-reduced-motion: reduce) { button, .primary, .auth-submit, .akebo-primary { transition: none !important; } }
