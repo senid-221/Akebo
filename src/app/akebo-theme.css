@@ -993,3 +993,171 @@ body:not(:has(.shell)) :where(input,select,textarea) {
 body:not(:has(.shell)) :where(input,select,textarea):focus {
   border-color:#283290 !important; box-shadow:0 0 0 3px rgb(40 50 144 / 12%) !important;
 }
+
+
+/* Sedap dashboard adaptation — scoped to the overview only.
+   Palette, card treatment, spacing and navigation are based on the supplied Sedap template. */
+.sedap-dashboard {
+  --sedap-primary: #00b074;
+  --sedap-primary-soft: rgb(0 176 116 / 15%);
+  --sedap-muted: #464255;
+  --sedap-subtle: #a3a3a3;
+  --sedap-line: #ebebeb;
+  --sedap-canvas: #f3f2f7;
+  background: var(--sedap-canvas);
+  color: var(--sedap-muted);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.sedap-dashboard .sidebar {
+  background: #fff;
+  color: var(--sedap-muted);
+  border-right: 1px solid var(--sedap-line);
+  padding: 32px 22px 28px;
+  gap: 28px;
+}
+.sedap-dashboard .brand { color: #333; padding: 0 8px; }
+.sedap-dashboard .brand small { color: var(--sedap-subtle); letter-spacing: 1.2px; }
+.sedap-dashboard .navgroup { gap: 5px; }
+.sedap-dashboard .navlabel { color: var(--sedap-subtle); letter-spacing: 1.1px; }
+.sedap-dashboard .navitem {
+  min-height: 48px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  color: #737183;
+  font-size: 14px;
+  transition: background-color .2s ease, color .2s ease;
+}
+.sedap-dashboard .navitem:hover { background: #f7f7f9; color: #333; }
+.sedap-dashboard .navitem.active {
+  position: relative;
+  background: var(--sedap-primary-soft);
+  color: var(--sedap-primary);
+  font-weight: 700;
+}
+.sedap-dashboard .navitem.active::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 6px;
+  bottom: 6px;
+  width: 5px;
+  border-radius: 0 5px 5px 0;
+  background: var(--sedap-primary);
+}
+.sedap-dashboard .sidebarbottom {
+  border-top-color: var(--sedap-line);
+  color: #737183;
+}
+.sedap-dashboard .main { padding: 34px clamp(18px, 3.2vw, 50px) 48px; }
+.sedap-dashboard .topbar { margin-bottom: 30px; }
+.sedap-dashboard .eyebrow { color: var(--sedap-subtle); letter-spacing: 1px; }
+.sedap-dashboard .title { color: var(--sedap-muted); font-weight: 600; letter-spacing: -.5px; }
+.sedap-dashboard .subtitle { color: #737183; }
+.sedap-dashboard .pill {
+  border-color: var(--sedap-line);
+  background: #fff;
+  color: var(--sedap-muted);
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 4%);
+}
+.sedap-dashboard .profile {
+  background: var(--sedap-primary-soft);
+  color: var(--sedap-primary);
+}
+.sedap-dashboard .hero {
+  background: var(--sedap-primary);
+  border-radius: 14px;
+  padding: 24px 28px;
+  box-shadow: 0 12px 24px rgb(0 176 116 / 12%);
+}
+.sedap-dashboard .hero .eyebrow { color: rgb(255 255 255 / 78%); }
+.sedap-dashboard .hero p { color: rgb(255 255 255 / 86%); }
+.sedap-dashboard .primary {
+  background: #fff;
+  color: var(--sedap-primary);
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 5%);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.sedap-dashboard .primary:hover { transform: translateY(-1px); box-shadow: 0 8px 16px rgb(0 0 0 / 9%); }
+.sedap-dashboard .stat,
+.sedap-dashboard .panel {
+  background: #fff;
+  border: 1px solid var(--sedap-line);
+  border-radius: 14px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 4%);
+}
+.sedap-dashboard .stat { padding: 20px; }
+.sedap-dashboard .stathead { color: var(--sedap-muted); }
+.sedap-dashboard .staticon {
+  background: var(--sedap-primary-soft);
+  color: var(--sedap-primary);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+.sedap-dashboard .statvalue { color: var(--sedap-muted); font-weight: 700; }
+.sedap-dashboard .statnote { color: var(--sedap-subtle); }
+.sedap-dashboard .panel { padding: 22px; }
+.sedap-dashboard .paneltitle { color: var(--sedap-muted); font-weight: 700; }
+.sedap-dashboard .paneldesc { color: var(--sedap-subtle); }
+.sedap-dashboard .textlink { color: var(--sedap-primary); }
+.sedap-dashboard .farm-list-item {
+  border-color: #f1f1f1;
+  background: #fff;
+  border-radius: 10px;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.sedap-dashboard .farm-list-item:hover { background: #fcfffd; border-color: rgb(0 176 116 / 25%); }
+.sedap-dashboard .farm-list-icon,
+.sedap-dashboard .route-launch-icon {
+  background: var(--sedap-primary-soft);
+  color: var(--sedap-primary);
+}
+.sedap-dashboard .empty {
+  background: #fdfdfd;
+  border-color: var(--sedap-line);
+  color: #737183;
+}
+.sedap-dashboard .advisor {
+  background: #fdfdfd;
+  border-color: var(--sedap-line);
+  border-radius: 12px;
+}
+.sedap-dashboard .advisorhead { color: var(--sedap-primary); }
+.sedap-dashboard .advisor p { color: #737183; }
+.sedap-dashboard .route-launch-card {
+  border: 1px solid var(--sedap-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 4%);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.sedap-dashboard .route-launch-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(0 176 116 / 35%);
+  box-shadow: 0 10px 20px rgb(0 0 0 / 6%);
+}
+.sedap-dashboard .route-launch-card strong { color: var(--sedap-muted); }
+.sedap-dashboard .route-launch-card small { color: var(--sedap-subtle); }
+@media (max-width: 720px) {
+  .sedap-dashboard .sidebar {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid var(--sedap-line);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .sedap-dashboard .brand { flex: 0 0 auto; }
+  .sedap-dashboard .navitem { min-height: 40px; padding: 8px 10px; }
+  .sedap-dashboard .navitem.active::before { display: none; }
+  .sedap-dashboard .main { padding: 18px 14px 32px; }
+  .sedap-dashboard .hero { padding: 19px; }
+  .sedap-dashboard .stat { padding: 14px; }
+  .sedap-dashboard .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sedap-dashboard *, .sedap-dashboard *::before, .sedap-dashboard *::after {
+    transition-duration: .01ms !important;
+  }
+}
