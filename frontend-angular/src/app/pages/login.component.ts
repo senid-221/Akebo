@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { ApiService } from '../core/api.service';
 
 interface LoginResponse { user: { id: string; name: string; email: string }; }
 interface ApiError { error?: string; }
@@ -36,16 +36,16 @@ export class LoginComponent {
   loading = false;
   errorMessage = '';
 
-  constructor(private readonly http: HttpClient, private readonly router: Router) {}
+  constructor(private readonly api: ApiService, private readonly router: Router) {}
 
   signIn(): void {
     if (this.loading) return;
     this.loading = true;
     this.errorMessage = '';
-    this.http.post<LoginResponse>('/api/auth/login', {
+    this.api.post<LoginResponse>('auth/login', {
       email: this.email.trim(),
       password: this.password
-    }, { withCredentials: true }).subscribe({
+    }).subscribe({
       next: () => {
         this.loading = false;
         void this.router.navigateByUrl('/');
