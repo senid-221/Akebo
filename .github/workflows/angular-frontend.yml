@@ -1,0 +1,31 @@
+name: AKEBO Angular Frontend CI
+
+on:
+  push:
+    branches: [main, migration/angular-argon]
+    paths:
+      - "frontend-angular/**"
+      - ".github/workflows/angular-frontend.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend-angular/**"
+      - ".github/workflows/angular-frontend.yml"
+
+concurrency:
+  group: ake-bo-angular-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-angular
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build
