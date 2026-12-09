@@ -903,3 +903,52 @@ body:not(:has(.shell)) :where(.farm-list-item,.task-record,.notification-item,.s
 }
 
 
+
+
+/* Shared visual rhythm — compact Acreage/Sedap template alignment. */
+:root {
+  --akebo-canvas: #f4f4ed;
+  --akebo-surface: #fffefa;
+  --akebo-line: #e2e4da;
+  --akebo-green: #496b27;
+  --akebo-green-soft: #edf1e4;
+  --akebo-ink: #20291e;
+  --akebo-muted: #707b6b;
+}
+body { font-size: 14px; line-height: 1.45; }
+.main { padding-top: 24px; }
+.title { font-size: clamp(25px, 2.1vw, 31px); line-height: 1.18; letter-spacing: -.55px; margin: 6px 0 4px; }
+.subtitle { font-size: 14px; line-height: 1.4; }
+.eyebrow { font-size: 12px; letter-spacing: 1.15px; }
+.paneltitle { font-size: 16px; line-height: 1.3; }
+.paneldesc, .stathead, .statnote, .farmmeta, .taskmeta { font-size: 12.5px; line-height: 1.4; }
+.statvalue { font-size: 27px; line-height: 1.15; margin: 11px 0 4px; }
+.stat, .panel, .farm-workspace, .ai-tool, .akebo-page, .akebo-farm-panel, .akebo-form { border-color: var(--akebo-line); background: var(--akebo-surface); box-shadow: none; }
+.stat, .panel, .farm-workspace, .ai-tool, .akebo-farm-panel, .akebo-form { border-radius: 10px; }
+.stat { padding: 15px; }
+.panel { padding: 18px; }
+.panelhead { margin-bottom: 14px; }
+.hero { border-radius: 11px; padding: 20px 22px; margin-bottom: 16px; background: linear-gradient(115deg,#405d27,#668044); }
+.hero h2 { font-size: 22px; line-height: 1.25; margin: 6px 0; letter-spacing: -.35px; }
+.hero p { font-size: 14px; line-height: 1.5; max-width: 410px; }
+.primary, .akebo-primary, .akebo-secondary, .pill { font-size: 13.5px; border-radius: 8px; }
+.primary { padding: 10px 13px; }
+.navitem { font-size: 14px; padding: 10px 11px; }
+.navlabel { font-size: 11px; letter-spacing: 1.25px; }
+.farm-list-item { padding: 10px 11px; }
+.farm-list-item strong, .farmname { font-size: 14.5px; }
+.farm-list-item small { font-size: 12.5px; }
+.empty { font-size: 13.5px; line-height: 1.45; padding: 20px 12px; }
+.advisor { padding: 13px; margin-top: 12px; border-radius: 9px; }
+.advisor p { font-size: 13px; line-height: 1.45; margin: 7px 0 0; }
+.route-launch-card { border-color: var(--akebo-line) !important; background: var(--akebo-surface) !important; border-radius: 10px !important; }
+@media (max-width: 720px) {
+  .main { padding: 16px 13px 28px; }
+  .title { font-size: 25px; }
+  .hero { padding: 17px; }
+  .hero h2 { font-size: 20px; }
+  .hero p { font-size: 13.5px; }
+  .panel { padding: 14px; }
+  .stat { padding: 12px; }
+  .statvalue { font-size: 23px; }
+}
