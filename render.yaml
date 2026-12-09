@@ -1,8 +1,6 @@
-# Render Blueprint for the AKEBO Angular frontend.
-# The API rewrite keeps browser requests and session cookies on the Render
-# origin while forwarding API traffic to the existing Vercel backend.
-staticSites:
-  - name: akebo-angular
+services:
+  - type: web
+    name: akebo-angular
     runtime: static
     rootDir: frontend-angular
     buildCommand: npm install && npm run build
