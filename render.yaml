@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: akebo
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./frontend-angular/dist/akebo
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://akebo.vercel.app/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
