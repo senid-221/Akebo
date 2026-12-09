@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
-const optionalReading = z.number().finite().optional().nullable();
 const nonNegativeReading = z.number().finite().min(0).max(1_000_000).optional().nullable();
 const moistureReading = z.number().finite().min(0).max(100).optional().nullable();
 const temperatureReading = z.number().finite().min(-80).max(100).optional().nullable();
@@ -42,9 +41,13 @@ export async function POST(request: NextRequest) {
   const value = parsed.data;
   const hasMeasurement = [value.ph, value.nitrogen, value.phosphorus, value.potassium, value.moisture, value.temperature, value.ec].some(item => item !== undefined && item !== null);
   if (!hasMeasurement) return NextResponse.json({ error: "At least one measurement is required." }, { status: 400 });
+  const measuredAt = value.measuredAt ? new Date(value.measuredAt) : new Date();
+  if (measuredAt.getTime() > Date.now() + 5 * 60 * 1000) {
+    return NextResponse.json({ error: "Measurement timestamp cannot be more than 5 minutes in the future." }, { status: 400 });
+  }
   const reading = await prisma.$transaction(async tx => {
     const saved = await tx.soilSensorReading.create({ data: {
-      deviceId: device.id, measuredAt: value.measuredAt ? new Date(value.measuredAt) : new Date(),
+      deviceId: device.id, measuredAt,
       ph: value.ph ?? null, nitrogen: value.nitrogen ?? null, nitrogenUnit: value.nitrogenUnit ?? null,
       phosphorus: value.phosphorus ?? null, phosphorusUnit: value.phosphorusUnit ?? null,
       potassium: value.potassium ?? null, potassiumUnit: value.potassiumUnit ?? null,
