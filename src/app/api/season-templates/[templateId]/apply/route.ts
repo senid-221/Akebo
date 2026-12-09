@@ -16,7 +16,7 @@ const storedTaskSchema = z.array(z.object({
   offsetDays: z.number().int().min(-365).max(730),
 })).min(1).max(40);
 
-export async function POST(request: Request, context: { params: Promise<{ templateId: string }> }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ templateId: string }> }) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
