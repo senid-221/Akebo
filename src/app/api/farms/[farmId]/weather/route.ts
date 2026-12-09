@@ -15,15 +15,31 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     select: { id: true, name: true, district: true, sector: true },
   });
   if (!farm) return NextResponse.json({ error: "Farm not found." }, { status: 404 });
-  if (!farm.district) return NextResponse.json({ error: "Add the farm district to view a district-centre forecast." }, { status: 422 });
-  const center = RWANDA_DISTRICT_CENTERS.find(item => item.name.toLowerCase() === farm.district?.trim().toLowerCase());
-  if (!center) return NextResponse.json({ error: "No forecast coordinates are configured for this district. Check the district name." }, { status: 422 });
+  const paramsQuery = _request.nextUrl.searchParams;
+  const latRaw = paramsQuery.get("latitude");
+  const lonRaw = paramsQuery.get("longitude");
+  const userLat = latRaw === null ? null : Number(latRaw);
+  const userLon = lonRaw === null ? null : Number(lonRaw);
+  const hasUserLocation = userLat !== null && userLon !== null && Number.isFinite(userLat) && Number.isFinite(userLon) && userLat >= -90 && userLat <= 90 && userLon >= -180 && userLon <= 180;
+  if ((latRaw !== null || lonRaw !== null) && !hasUserLocation) return NextResponse.json({ error: "Invalid device coordinates." }, { status: 400 });
+  const farmCenter = farm.district ? RWANDA_DISTRICT_CENTERS.find(item => item.name.toLowerCase() === farm.district?.trim().toLowerCase()) : undefined;
+  if (!hasUserLocation && !farmCenter) return NextResponse.json({ error: "Add a supported district to the farm, or allow device location for live weather." }, { status: 422 });
+  const lat = hasUserLocation ? userLat! : farmCenter!.lat;
+  const lon = hasUserLocation ? userLon! : farmCenter!.lon;
+  const nearest = RWANDA_DISTRICT_CENTERS.map(item => {
+    const toRad = (v:number) => v * Math.PI / 180;
+    const dLat = toRad(item.lat - lat), dLon = toRad(item.lon - lon);
+    const h = Math.sin(dLat/2)**2 + Math.cos(toRad(lat))*Math.cos(toRad(item.lat))*Math.sin(dLon/2)**2;
+    return { item, distanceKm: 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h))) };
+  }).sort((x,y)=>x.distanceKm-y.distanceKm)[0];
+  const estimatedDistrict = nearest?.item.name ?? null;
+  const districtMatch = farm.district && estimatedDistrict ? farm.district.trim().toLowerCase() === estimatedDistrict.toLowerCase() : null;
 
   try {
     const key = process.env.OPEN_METEO_API_KEY?.trim();
     const host = key ? "https://customer-api.open-meteo.com/v1/forecast" : "https://api.open-meteo.com/v1/forecast";
     const query = new URLSearchParams({
-      latitude: String(center.lat), longitude: String(center.lon),
+      latitude: String(lat), longitude: String(lon),
       current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,weather_code,wind_speed_10m,wind_direction_10m",
       hourly: "temperature_2m,precipitation_probability,precipitation,weather_code",
       daily: "precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max",
@@ -58,11 +74,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }));
     return NextResponse.json({
       farm: { id: farm.id, name: farm.name, district: farm.district, sector: farm.sector },
-      location: { latitude: center.lat, longitude: center.lon, label: `${farm.district} district centre` },
+      location: { latitude: lat, longitude: lon, label: hasUserLocation ? "Your device location" : `${farm.district} district centre`, source: hasUserLocation ? "DEVICE_GPS" : "DISTRICT_CENTRE", estimatedDistrict, districtMatch, nearestDistrictDistanceKm: nearest ? Math.round(nearest.distanceKm*10)/10 : null },
       provider: "Open-Meteo", providerUrl: "https://open-meteo.com/en/docs",
       generatedAt: payload.current.time, fetchedAt: new Date().toISOString(), timezone: "Africa/Kigali",
       current: payload.current, hourly, units: { rainfall: "mm", temperature: "°C", wind: "km/h", probability: "%" }, days,
-      limitation: "Live conditions and forecast are from the district centre, not a sensor at the farm. Local field conditions may differ.",
+      limitation: hasUserLocation ? "Weather uses your device GPS location. District is estimated from nearest district-centre coordinates; this is an approximate check, not an official boundary lookup. Soil readings require a soil test or connected sensor." : "Weather uses the district centre. Enable device location to get weather at your current position and compare its estimated district with your farm district. Soil readings require a soil test or connected sensor.",
     }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch {
     return NextResponse.json({ error: "Could not retrieve live weather. Check your connection and retry." }, { status: 502 });
