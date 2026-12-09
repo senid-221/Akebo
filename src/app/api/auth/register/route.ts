@@ -22,10 +22,21 @@ export async function POST(request: NextRequest) {
   try {
     const limit = await enforceAuthRateLimit(request, email, "register");
     if (!limit.allowed) return NextResponse.json({ error: "Too many registration attempts. Please try again later." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
-    const user = await prisma.user.create({
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true, emailVerifiedAt: true },
+    });
+    if (existing?.emailVerifiedAt) {
+      return NextResponse.json({ error: "An account with this email already exists. Please sign in instead." }, { status: 409 });
+    }
+
+    const user = existing ?? await prisma.user.create({
       data: { name: parsed.data.name, email, passwordHash: await hashPassword(parsed.data.password) },
       select: { id: true, name: true, email: true },
     });
+
+    // Rotate any previous link so a failed delivery can be retried safely.
+    await prisma.emailVerificationToken.deleteMany({ where: { userId: user.id } });
     const { token, tokenHash } = createOpaqueToken();
     await prisma.emailVerificationToken.create({ data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
     const url = `${getAppUrl(request.url)}/verify-email?token=${encodeURIComponent(token)}`;
@@ -35,7 +46,9 @@ export async function POST(request: NextRequest) {
       text: `Welcome to AKEBO. Verify your email within 24 hours: ${url}`,
       html: `<p>Welcome to AKEBO AI Agriculture.</p><p><a href="${url}">Verify your email address</a></p><p>This link expires in 24 hours.</p>`,
     });
-    return NextResponse.json({ message: "Account created. Check your email for a verification link." }, { status: 201 });
+    return NextResponse.json({ message: existing ? "Your account is awaiting verification. A new verification link has been sent." : "Account created. Check your email for a verification link." }, { status: existing ? 200 : 201 });
+  } catch (error) {
+
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
       return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
