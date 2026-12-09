@@ -7,7 +7,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="app-frame">
-      <aside class="sidebar sidenav navbar navbar-vertical navbar-expand-xs border-0 fixed-left bg-white">
+      <aside class="sidebar sidenav navbar navbar-vertical navbar-expand-xs border-0 bg-white">
         <a class="brand navbar-brand" routerLink="/">
           <span class="brand-mark">A</span><span>AKEBO</span>
         </a>
@@ -28,7 +28,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           <span class="version">Angular migration · preview</span>
         </div>
       </aside>
-      <main class="main-area main-content">
+      <main class="main-area">
         <header class="topbar navbar navbar-top navbar-expand">
           <div class="mobile-brand"><span class="brand-mark">A</span> AKEBO</div>
           <div class="topbar-search"><i class="ni ni-zoom-split-in" aria-hidden="true"></i><span>Search dashboard...</span><kbd>⌘ K</kbd></div>
