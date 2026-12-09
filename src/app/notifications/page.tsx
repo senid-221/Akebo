@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, CheckCheck, RefreshCw } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, RefreshCw } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
 
 type Notification = { id: string; title: string; message: string; type: string; readAt: string | null; createdAt: string };
@@ -42,9 +42,9 @@ function NotificationsContent() {
   }
 
   return <main className="akebo-page notifications-page">
-    <header className="akebo-page-head"><div><Link href="/" className="akebo-back">← Back to dashboard</Link><div className="akebo-eyebrow">FARM UPDATES</div><h1>Notifications</h1><p>Updates about your farm records, sensor devices and agriculture advisories.</p></div><div className="notifications-count"><Bell size={16}/> {unreadCount} unread</div></header>
+    <header className="akebo-page-head"><div><Link href="/" className="akebo-back"><ArrowLeft size={15}/> Overview</Link><div className="akebo-eyebrow">FARM UPDATES</div><h1>Notifications</h1></div><div className="notifications-count"><Bell size={16}/> {unreadCount} unread</div></header>
     <section className="akebo-page-panel">
-      <div className="notifications-toolbar"><span>{items.length} recent notifications</span><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
+      <div className="notifications-toolbar"><span>{items.length} notifications</span><button type="button" onClick={() => void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></div>
       {error && <p className="akebo-inline-error" role="alert">{error}</p>}
       {loading ? <div className="akebo-empty-state">Loading notifications…</div> : items.length === 0 ? <div className="akebo-empty-state"><Bell size={26}/><strong>No notifications yet</strong><span>New farm updates and advisories will appear here.</span></div> : <div className="notifications-list">{items.map(item => <article className={item.readAt ? "notification-item read" : "notification-item unread"} key={item.id}><div className="notification-icon"><Bell size={16}/></div><div className="notification-body"><div className="notification-title">{item.title}</div><p>{item.message}</p><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time></div><div className="notification-actions">{item.readAt ? <span>Read</span> : <button type="button" disabled={busy === item.id} onClick={() => void markRead(item)}><CheckCheck size={14}/>{busy === item.id ? "Saving…" : "Mark read"}</button>}</div></article>)}</div>}
     </section>
