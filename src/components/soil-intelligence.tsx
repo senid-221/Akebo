@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FlaskConical, Plus, RefreshCw } from "lucide-react";
 import { SoilLiveMonitor } from "@/components/soil-live-monitor";
+import { SoilInspectorAssignments } from "@/components/soil-inspector-assignments";
 
 type SoilField = { id: string; name: string };
 type SoilFarm = { id: string; name: string; fields: SoilField[] };
@@ -90,6 +91,7 @@ export function SoilIntelligence({ farms }: { farms: SoilFarm[] }) {
       const fieldRecords = records[field.id] ?? [];
       return <article className="soil-field-card" key={field.id}>
         <div className="soil-field-title"><strong>{farm.name} / {field.name}</strong><span>{fieldRecords.length} record{fieldRecords.length === 1 ? "" : "s"}</span></div>
+        <SoilInspectorAssignments fieldId={field.id}/>
         <SoilLiveMonitor fieldId={field.id}/>
         <div className="soil-form-grid">
           <label>Test date<input type="date" value={draft.testDate} onChange={e => update(field.id, "testDate", e.target.value)}/></label>
