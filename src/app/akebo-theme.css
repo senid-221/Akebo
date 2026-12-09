@@ -1325,3 +1325,91 @@ body:not(:has(.shell)) :where(.akebo-page-head h1,.akebo-panel-head h2,.akebo-fo
   body:not(:has(.shell)) .accountbar-nav a { min-height:38px; padding:8px 10px; }
   body:not(:has(.shell)) :where(.akebo-primary,.akebo-secondary,.akebo-admin-primary,.primary) { min-height:40px !important; }
 }
+
+
+/* Small-phone responsive pass (320–480px): prevent clipped cards, tiny text,
+   squashed controls and nav wrapping while retaining the Overview theme. */
+@media (max-width:480px) {
+  html,body { width:100%; max-width:100%; overflow-x:hidden; }
+  body:not(:has(.shell)) :where(main,section,article,header,footer,form,fieldset,div) { min-width:0; }
+  body:not(:has(.shell)) .accountbar {
+    display:flex; flex-wrap:wrap; gap:7px; padding:8px 10px;
+    align-items:center; justify-content:space-between;
+  }
+  body:not(:has(.shell)) .accountbar > span { min-width:0; max-width:calc(100% - 84px); font-size:12px; }
+  body:not(:has(.shell)) .accountbar > button { min-height:38px; padding:7px 10px; font-size:12px; }
+  body:not(:has(.shell)) .accountbar-nav {
+    order:4; flex:0 0 100%; width:100%; max-width:100%; gap:3px;
+    overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;
+    padding:2px 0 5px; -webkit-overflow-scrolling:touch;
+  }
+  body:not(:has(.shell)) .accountbar-nav a { flex:0 0 auto; min-height:38px; padding:8px 9px; font-size:12px; }
+  body:not(:has(.shell)) .main { padding:16px 10px 26px; }
+  body:not(:has(.shell)) .akebo-page { width:calc(100% - 20px); margin:14px auto 28px; }
+  body:not(:has(.shell)) .farm-workspace,
+  body:not(:has(.shell)) .ai-workspace { width:calc(100% - 20px); margin:12px auto 28px; }
+  body:not(:has(.shell)) :where(.akebo-farm-panel,.akebo-form,.farm-workspace,.ai-tool,.panel,.stat) { padding:12px !important; }
+  body:not(:has(.shell)) :where(.akebo-page-head,.akebo-panel-head,.farm-workspace-head,.panelhead) {
+    align-items:flex-start; flex-wrap:wrap; gap:9px;
+  }
+  body:not(:has(.shell)) :where(.akebo-page-head h1,.title) { font-size:clamp(22px,6vw,28px) !important; line-height:1.2; overflow-wrap:anywhere; }
+  body:not(:has(.shell)) :where(.subtitle,.akebo-page-head p,.akebo-panel-head p,.farm-workspace-head p) { font-size:13px; line-height:1.5; }
+  body:not(:has(.shell)) :where(.akebo-metrics,.stats) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  body:not(:has(.shell)) .akebo-metrics article { padding:12px; }
+  body:not(:has(.shell)) .akebo-metrics article strong { font-size:clamp(20px,6vw,27px); overflow-wrap:anywhere; }
+  body:not(:has(.shell)) .akebo-metrics article:last-child { grid-column:auto; }
+  body:not(:has(.shell)) :where(.akebo-farm-grid,.akebo-form-grid,.task-layout,.contentgrid,.bottomgrid,.farm-record-panels) { grid-template-columns:minmax(0,1fr) !important; }
+  body:not(:has(.shell)) :where(.weather-days,.weather-live-stats) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body:not(:has(.shell)) :where(.task-toolbar,.weather-selector,.weather-actions,.akebo-form-actions) { flex-wrap:wrap; }
+  body:not(:has(.shell)) :where(.task-toolbar label,.weather-selector label) { min-width:0; width:100%; }
+  body:not(:has(.shell)) :where(.akebo-primary,.akebo-secondary,.akebo-admin-primary,.primary,.auth-submit) {
+    min-height:40px !important; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+    padding:9px 11px !important; font-size:13px !important;
+  }
+  body:not(:has(.shell)) :where(.akebo-page-head>.akebo-primary,.akebo-page-head>.akebo-secondary) { flex:0 1 auto; }
+  body:not(:has(.shell)) :where(input,select,textarea) { max-width:100%; min-width:0; font-size:16px !important; }
+  body:not(:has(.shell)) .auth-screen { padding:12px; }
+  body:not(:has(.shell)) .auth-card { width:100%; max-width:430px; padding:22px 16px; }
+  body:not(:has(.shell)) .auth-card h1 { font-size:24px; }
+  body:not(:has(.shell)) :where(.farm-list-item,.task-record,.task-item,.akebo-farm-card) { gap:9px; }
+  body:not(:has(.shell)) :where(.farm-list-item,.task-record) { flex-wrap:wrap; }
+  body:not(:has(.shell)) :where(table,.table-wrap,.data-table-wrap,.overflow-table) { max-width:100%; overflow-x:auto; display:block; }
+}
+@media (max-width:360px) {
+  body:not(:has(.shell)) .accountbar > span { max-width:calc(100% - 76px); font-size:11px; }
+  body:not(:has(.shell)) .accountbar-nav a { padding:7px 8px; font-size:11.5px; }
+  body:not(:has(.shell)) .akebo-page { width:calc(100% - 16px); }
+  body:not(:has(.shell)) :where(.akebo-metrics,.stats) { gap:7px; }
+  body:not(:has(.shell)) :where(.akebo-metrics article,.stat) { padding:10px !important; }
+  body:not(:has(.shell)) :where(.akebo-metrics article span,.stathead,.statnote) { font-size:11.5px; overflow-wrap:anywhere; }
+  body:not(:has(.shell)) :where(.akebo-page-head h1,.title) { font-size:22px !important; }
+  body:not(:has(.shell)) :where(.akebo-farm-card,.farm-list-item) { align-items:flex-start; }
+}
+
+/* Sedap dashboard narrow mobile refinements */
+@media(max-width:480px) {
+  body:has(.shell) .main { padding:14px 10px 26px; }
+  body:has(.shell) .sidebar { gap:7px; padding:7px 9px; }
+  body:has(.shell) .brand { gap:5px; font-size:12px; }
+  body:has(.shell) .brand img,body:has(.shell) .brand svg { width:27px; height:27px; }
+  body:has(.shell) .navgroup { gap:2px; }
+  body:has(.shell) .navitem { min-height:36px; padding:7px 8px; font-size:12px; }
+  body:has(.shell) .navitem svg { width:16px; height:16px; }
+  body:has(.shell) .title { font-size:23px; overflow-wrap:anywhere; }
+  body:has(.shell) .topbar { gap:8px; margin-bottom:16px; }
+  body:has(.shell) .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  body:has(.shell) .stat { padding:11px !important; }
+  body:has(.shell) .stathead { align-items:flex-start; font-size:11.5px; }
+  body:has(.shell) .statvalue { font-size:24px; overflow-wrap:anywhere; }
+  body:has(.shell) .statnote { font-size:11.5px; }
+  body:has(.shell) .hero { padding:15px; gap:10px; }
+  body:has(.shell) .hero h2 { font-size:19px; line-height:1.25; }
+  body:has(.shell) .hero p { font-size:12.8px; }
+  body:has(.shell) .heroicon { width:44px; height:44px; }
+  body:has(.shell) .panel { padding:12px !important; }
+  body:has(.shell) .panelhead { align-items:flex-start; flex-wrap:wrap; gap:8px; }
+  body:has(.shell) .farmrow { gap:9px; }
+  body:has(.shell) .farmthumb { width:40px; height:40px; }
+  body:has(.shell) .farmname { font-size:13.5px; overflow-wrap:anywhere; }
+  body:has(.shell) .farmmeta,body:has(.shell) .taskmeta { font-size:11.5px; overflow-wrap:anywhere; }
+}
