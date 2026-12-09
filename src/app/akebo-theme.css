@@ -1061,3 +1061,12 @@ body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !imp
 .weather-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .weather-location-message { margin:8px 0; color:#536d4b; font-size:13px; }
 @media(max-width:640px) { .weather-actions { width:100%; } .weather-actions button { flex:1; justify-content:center; } }
+
+
+/* Farm GPS capture row — compact, responsive and aligned with Sedap form cards. */
+.akebo-gps-capture { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding:12px 13px; border:1px solid var(--akebo-line); border-radius:9px; background:var(--akebo-green-soft); }
+.akebo-gps-capture>div { display:grid; gap:4px; min-width:0; }
+.akebo-gps-capture strong { display:flex; align-items:center; gap:6px; color:var(--akebo-ink); font-size:13px; }
+.akebo-gps-capture span { color:var(--akebo-muted); font-size:12px; overflow-wrap:anywhere; }
+.akebo-gps-capture button { flex-shrink:0; }
+@media(max-width:560px) { .akebo-gps-capture { align-items:stretch; flex-direction:column; } .akebo-gps-capture button { width:100%; } }
