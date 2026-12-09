@@ -802,3 +802,141 @@ body :where([role="alert"],.akebo-error,.akebo-admin-error,.akebo-inline-error,
 body :where(.task-status.completed,.akebo-admin-status.live,.success,.text-success) {
   color: #000000 !important;
 }
+
+
+/* TEMPLATE ADAPTATION — Sedap dashboard; Caremed app pages and auth.
+   Palette, proportions, transitions and hover behavior are taken from the supplied templates. */
+
+/* Sedap dashboard surface and sidebar */
+body:has(.shell) {
+  --sedap-primary: #00b074;
+  --sedap-primary-light: rgb(0 176 116 / 15%);
+  --sedap-secondary: #5e6c93;
+  --sedap-muted: #464255;
+  --sedap-subtle: #a3a3a3;
+  background: #f3f2f7 !important;
+  color: #333333 !important;
+}
+body:has(.shell) .shell { grid-template-columns: 345px minmax(0,1fr); background:#f3f2f7; }
+body:has(.shell) .sidebar {
+  position: sticky; top:0; height:100dvh; overflow-y:auto;
+  background:#ffffff !important; color:#333333 !important;
+  padding:52px 42px 30px; gap:32px; border-right:1px solid #f1f1f1;
+}
+body:has(.shell) .brand { color:#333333 !important; font-family: Poppins, Arial, sans-serif; font-size:22px; }
+body:has(.shell) .brand small { color:#a3a3a3 !important; letter-spacing:1.1px; }
+body:has(.shell) .navgroup { gap:8px; }
+body:has(.shell) .navlabel { color:#a3a3a3 !important; font-size:12px; letter-spacing:1.3px; padding:0 20px 8px; }
+body:has(.shell) .navitem {
+  min-height:54px; padding:0 20px; border-radius:8px;
+  color:#464255 !important; font-size:16px; font-weight:500;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+body:has(.shell) .navitem:hover { background:#f3f2f7 !important; color:#464255 !important; }
+body:has(.shell) .navitem.active { background:rgb(0 176 116 / 15%) !important; color:#00b074 !important; font-weight:700; }
+body:has(.shell) .navitem.active svg { color:#00b074 !important; stroke:#00b074 !important; }
+body:has(.shell) .sidebarbottom { border-color:#f1f1f1; color:#464255 !important; }
+body:has(.shell) .sidebarbottom span { color:#a3a3a3 !important; }
+body:has(.shell) .main { padding:32px 38px 48px; }
+body:has(.shell) .topbar { margin-bottom:28px; }
+body:has(.shell) .title { color:#464255 !important; font-size:32px; font-weight:600; }
+body:has(.shell) .eyebrow { color:#a3a3a3 !important; letter-spacing:1.5px; }
+body:has(.shell) .subtitle { color:#a3a3a3 !important; }
+body:has(.shell) .stat, body:has(.shell) .panel {
+  background:#ffffff !important; border:0 !important; border-radius:14px;
+  box-shadow:0 4px 8px rgb(0 0 0 / 4%) !important;
+}
+body:has(.shell) .stat { padding:24px; }
+body:has(.shell) .stathead { color:#464255 !important; }
+body:has(.shell) .staticon { background:rgb(0 176 116 / 15%) !important; color:#00b074 !important; }
+body:has(.shell) .statvalue { color:#464255 !important; font-weight:700; }
+body:has(.shell) .statnote { color:#a3a3a3 !important; }
+body:has(.shell) .panel { padding:28px; }
+body:has(.shell) .paneltitle, body:has(.shell) .farmname, body:has(.shell) .tasktitle { color:#464255 !important; }
+body:has(.shell) .paneldesc, body:has(.shell) .farmmeta, body:has(.shell) .taskmeta { color:#a3a3a3 !important; }
+body:has(.shell) .textlink { color:#00b074 !important; transition:color 200ms ease; }
+body:has(.shell) .textlink:hover { color:#009663 !important; }
+body:has(.shell) .farm-list-item, body:has(.shell) .task { border-color:#f1f1f1 !important; }
+body:has(.shell) .farm-list-icon { background:rgb(0 176 116 / 15%) !important; color:#00b074 !important; }
+body:has(.shell) .status { background:rgb(0 176 116 / 15%) !important; color:#00b074 !important; }
+body:has(.shell) .primary { background:#00b074 !important; color:#ffffff !important; border-radius:14px; transition:background-color 200ms ease; }
+body:has(.shell) .primary:hover { background:#009663 !important; }
+body:has(.shell) .hero { background:#00b074 !important; border-radius:14px; }
+body:has(.shell) .hero h2, body:has(.shell) .hero p, body:has(.shell) .hero .eyebrow { color:#ffffff !important; }
+body:has(.shell) .advisor { background:#f3f2f7 !important; border-color:#ebeaf1 !important; }
+body:has(.shell) .advisorhead { color:#5e6c93 !important; }
+body:has(.shell) .advisor p { color:#464255 !important; }
+@media(max-width:1100px) { body:has(.shell) .shell { grid-template-columns:260px minmax(0,1fr); } body:has(.shell) .sidebar { padding:32px 22px; } }
+@media(max-width:720px) { body:has(.shell) .shell { display:block; } body:has(.shell) .sidebar { display:none; } body:has(.shell) .main { padding:20px 15px 32px; } }
+
+/* Caremed header/navigation treatment on authenticated application pages */
+body:not(:has(.shell)) .accountbar {
+  position:sticky; top:0; z-index:100; min-height:82px;
+  display:flex; flex-wrap:wrap; justify-content:space-between;
+  background:#ffffff !important; color:#323232 !important;
+  border-bottom:1px solid #eeeeee !important;
+  padding:14px 30px; box-shadow:0 8px 24px rgb(0 0 0 / 4%);
+  backdrop-filter:blur(10px);
+}
+body:not(:has(.shell)) .accountbar span { color:#323232 !important; }
+body:not(:has(.shell)) .accountbar strong { color:#283290 !important; }
+body:not(:has(.shell)) .accountbar small { color:#777777 !important; }
+body:not(:has(.shell)) .accountbar-nav { display:flex; flex-wrap:wrap; align-items:center; gap:24px; }
+body:not(:has(.shell)) .accountbar-nav a { color:#323232 !important; font-size:15px; font-weight:500; transition:color 200ms ease; }
+body:not(:has(.shell)) .accountbar-nav a:hover { color:#283290 !important; }
+body:not(:has(.shell)) .accountbar>button {
+  border:0 !important; background:#283290 !important; color:#ffffff !important;
+  border-radius:0; padding:12px 20px; font-size:14px; font-weight:700;
+  transition:background-color 200ms ease;
+}
+body:not(:has(.shell)) .accountbar>button:hover { background:#ff0030 !important; }
+
+/* Caremed card, form and authentication styling */
+body:not(:has(.shell)) :where(.panel,.stat,.farm-workspace,.field-manager,.task-manager,
+  .farm-record-panels>section,.admin-card,.dashboard-card,.metric-card,.content-card,
+  .data-card,.workspace-card,.auth-card) {
+  background:#ffffff !important; border:1px solid #edf0f5 !important;
+  border-radius:0 !important; box-shadow:0 8px 24px rgb(40 50 144 / 7%) !important;
+}
+body:not(:has(.shell)) :where(.panel,.farm-workspace,.task-manager) { transition:box-shadow 200ms ease; }
+body:not(:has(.shell)) :where(.panel,.farm-workspace,.task-manager):hover { box-shadow:0 14px 32px rgb(40 50 144 / 10%) !important; }
+body:not(:has(.shell)) .auth-screen {
+  background:#f5f7fa !important; padding:36px 20px;
+  position:relative; overflow:hidden;
+}
+body:not(:has(.shell)) .auth-card {
+  width:min(100%,520px); text-align:left; padding:42px;
+  border-top:4px solid #20d34a !important; border-radius:0 !important;
+  box-shadow:0 20px 45px rgb(40 50 144 / 10%) !important;
+}
+body:not(:has(.shell)) .auth-card>svg { margin:0 0 18px; width:56px; height:56px; }
+body:not(:has(.shell)) .auth-card h1 { color:#283290 !important; font-size:30px; font-weight:600; }
+body:not(:has(.shell)) .auth-eyebrow { color:#283290 !important; }
+body:not(:has(.shell)) .auth-muted, body:not(:has(.shell)) .auth-switch { color:#777777 !important; }
+body:not(:has(.shell)) .auth-form label, body:not(:has(.shell)) .farm-form label { color:#323232 !important; }
+body:not(:has(.shell)) .auth-form input, body:not(:has(.shell)) .farm-form input,
+body:not(:has(.shell)) .farm-form select, body:not(:has(.shell)) .farm-form textarea {
+  border:1px solid #e5e7eb !important; border-radius:0 !important;
+  background:#ffffff !important; color:#323232 !important;
+}
+body:not(:has(.shell)) .auth-form input:focus, body:not(:has(.shell)) .farm-form input:focus {
+  border-color:#283290 !important; box-shadow:0 0 0 3px rgb(40 50 144 / 12%) !important;
+}
+body:not(:has(.shell)) .auth-submit {
+  background:#283290 !important; color:#ffffff !important; border-radius:0 !important;
+  padding:14px 22px; transition:background-color 200ms ease;
+}
+body:not(:has(.shell)) .auth-submit:hover:not(:disabled) { background:#ff0030 !important; }
+body:not(:has(.shell)) .auth-switch button { color:#20d34a !important; }
+body:not(:has(.shell)) .auth-error { border-radius:0 !important; }
+body:not(:has(.shell)) .farm-workspace { width:min(calc(100% - 48px),1200px); padding:28px; }
+body:not(:has(.shell)) .farm-workspace h2, body:not(:has(.shell)) .farm-workspace h3 { color:#283290 !important; }
+body:not(:has(.shell)) .farm-list-item { border-color:#edf0f5 !important; }
+body:not(:has(.shell)) .farm-list-icon { background:#f5f7fa !important; color:#283290 !important; border-radius:0 !important; }
+body:not(:has(.shell)) .farm-empty, body:not(:has(.shell)) .empty { background:#f5f7fa !important; border-color:#e5e7eb !important; color:#777777 !important; border-radius:0 !important; }
+@media(max-width:800px) {
+  body:not(:has(.shell)) .accountbar { padding:12px 16px; gap:12px; }
+  body:not(:has(.shell)) .accountbar-nav { gap:12px; }
+  body:not(:has(.shell)) .accountbar-nav a { font-size:13px; }
+  body:not(:has(.shell)) .auth-card { padding:28px 22px; }
+}
