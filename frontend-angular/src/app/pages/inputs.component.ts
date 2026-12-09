@@ -12,7 +12,7 @@ const categories = ['SEEDS','FERTILIZER','CROP_PROTECTION','FUEL','TOOLS','IRRIG
 @Component({
   standalone: true, selector: 'akebo-inputs', imports: [FormsModule, RouterLink],
   template: `
-    <div class="page-heading"><div><p class="eyebrow">FARM RESOURCES</p><h1>Inputs & costs</h1><p class="muted">Track purchases, remaining stock and farm expenses.</p></div><button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'Cancel' : '+ Add purchase' }}</button></div>
+    <div class="page-heading"><div><p class="eyebrow">FARM RESOURCES</p><h1>Inputs & costs</h1><p class="muted">Track purchases, remaining stock and farm expenses.</p></div><div class="heading-actions"><button class="btn btn-outline" type="button" (click)="showExpenseForm = !showExpenseForm; showForm = false">{{ showExpenseForm ? 'Cancel' : '+ Add expense' }}</button><button class="btn btn-primary" type="button" (click)="showForm = !showForm; showExpenseForm = false">{{ showForm ? 'Cancel' : '+ Add purchase' }}</button></div></div>
     <a class="back-link" [routerLink]="['/farms', farmId, 'fields']">← Back to fields</a>
     @if (loading) { <div class="panel card loading-panel">Loading farm inventory…</div> }
     @if (!loading && errorMessage && !showForm) { <p class="auth-error" role="alert">{{ errorMessage }}</p> }
@@ -22,6 +22,19 @@ const categories = ['SEEDS','FERTILIZER','CROP_PROTECTION','FUEL','TOOLS','IRRIG
         <article class="stat-card"><div class="stat-top"><span class="stat-label">Remaining stock value</span><span class="stat-icon"><i class="ni ni-box-2" aria-hidden="true"></i></span></div><strong>{{ money(summary.remainingStockValueRwf) }}</strong><span class="stat-foot">RWF · estimated at purchase cost</span></article>
         <article class="stat-card"><div class="stat-top"><span class="stat-label">Recorded expenses</span><span class="stat-icon"><i class="ni ni-money-coins" aria-hidden="true"></i></span></div><strong>{{ money(summary.recordedExpensesRwf) }}</strong><span class="stat-foot">RWF · {{ summary.expenseCount }} expense entries</span></article>
       </div>
+    }
+    @if (showExpenseForm) {
+      <section class="panel card farm-form-card"><h2>Record farm expense</h2>
+        <form class="farm-form" (ngSubmit)="createExpense()" #expenseForm="ngForm">
+          <div><label class="form-control-label" for="expenseField">Field *</label><select class="form-control" id="expenseField" name="fieldId" [(ngModel)]="expenseDraft.fieldId" required><option value="">Select field</option>@for (field of fields; track field.id) { <option [value]="field.id">{{ field.name }}</option> }</select></div>
+          <div><label class="form-control-label" for="expenseCategory">Category *</label><input class="form-control" id="expenseCategory" name="category" [(ngModel)]="expenseDraft.category" required minlength="2" maxlength="80" placeholder="e.g. Transport"></div>
+          <div><label class="form-control-label" for="expenseAmount">Amount (RWF) *</label><input class="form-control" id="expenseAmount" name="amountRwf" type="number" min="0.01" step="0.01" [(ngModel)]="expenseDraft.amountRwf" required></div>
+          <div><label class="form-control-label" for="expenseDate">Expense date</label><input class="form-control" id="expenseDate" name="expenseDate" type="date" [(ngModel)]="expenseDraft.expenseDate"></div>
+          <div class="task-description"><label class="form-control-label" for="expenseDescription">Description</label><textarea class="form-control" id="expenseDescription" name="description" rows="2" [(ngModel)]="expenseDraft.description" maxlength="1000" placeholder="Optional details"></textarea></div>
+          @if (errorMessage) { <p class="auth-error" role="alert">{{ errorMessage }}</p> }
+          <div class="farm-form-actions"><button class="btn btn-primary" type="submit" [disabled]="expenseForm.invalid || saving || fields.length === 0">{{ saving ? 'Saving…' : 'Save expense' }}</button></div>
+        </form>
+      </section>
     }
     @if (showForm) {
       <section class="panel card farm-form-card"><h2>Record input purchase</h2>
@@ -57,9 +70,10 @@ const categories = ['SEEDS','FERTILIZER','CROP_PROTECTION','FUEL','TOOLS','IRRIG
 export class InputsComponent implements OnInit {
   farmId = ''; fields: FieldOption[] = []; inputs: InputRecord[] = []; expenses: ExpenseRecord[] = [];
   summary = { inputCount: 0, totalPurchasedValueRwf: '0', remainingStockValueRwf: '0', recordedExpensesRwf: '0', expenseCount: 0 };
-  loading = true; saving = false; showForm = false; errorMessage = '';
+  loading = true; saving = false; showForm = false; showExpenseForm = false; errorMessage = '';
   categoryOptions = categories; stockDraft: Record<string, number> = {};
   draft = { fieldId: '', name: '', category: 'SEEDS', unit: 'kg', quantity: null as number | null, unitCostRwf: null as number | null, purchasedAt: '', supplier: '', notes: '' };
+  expenseDraft = { fieldId: '', category: '', amountRwf: null as number | null, expenseDate: '', description: '' };
   constructor(private readonly route: ActivatedRoute, private readonly api: ApiService) {}
   ngOnInit(): void {
     this.farmId = this.route.snapshot.paramMap.get('farmId') || '';
@@ -92,6 +106,19 @@ export class InputsComponent implements OnInit {
     this.api.post<{ input: InputRecord }>('farms/' + encodeURIComponent(this.farmId) + '/inputs', body).subscribe({
       next: () => { this.saving = false; this.showForm = false; this.draft = { fieldId: '', name: '', category: 'SEEDS', unit: 'kg', quantity: null, unitCostRwf: null, purchasedAt: '', supplier: '', notes: '' }; this.loading = true; this.load(); },
       error: (e: { error?: { error?: string } }) => { this.saving = false; this.errorMessage = e.error?.error || 'Could not save purchase.'; }
+    });
+  }
+  createExpense(): void {
+    if (this.saving || !this.expenseDraft.fieldId || this.expenseDraft.amountRwf == null) return;
+    this.saving = true; this.errorMessage = '';
+    const body: Record<string, unknown> = {
+      fieldId: this.expenseDraft.fieldId, category: this.expenseDraft.category.trim(),
+      amountRwf: Number(this.expenseDraft.amountRwf), description: this.expenseDraft.description.trim() || null
+    };
+    if (this.expenseDraft.expenseDate) body['expenseDate'] = new Date(this.expenseDraft.expenseDate + 'T12:00:00.000Z').toISOString();
+    this.api.post<{ expense: ExpenseRecord }>('farms/' + encodeURIComponent(this.farmId) + '/expenses', body).subscribe({
+      next: () => { this.saving = false; this.showExpenseForm = false; this.expenseDraft = { fieldId: '', category: '', amountRwf: null, expenseDate: '', description: '' }; this.loading = true; this.load(); },
+      error: (e: { error?: { error?: string } }) => { this.saving = false; this.errorMessage = e.error?.error || 'Could not save farm expense.'; }
     });
   }
   updateStock(item: InputRecord): void {
