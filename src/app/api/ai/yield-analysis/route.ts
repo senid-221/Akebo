@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedUser , isSameOriginRequest} from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { enforceAIUsageLimit } from "@/lib/auth-rate-limit";
 
@@ -19,7 +19,8 @@ Compare years only where the same crop has records in more than one year. State 
 Do not claim that a factor caused a yield change unless the records establish it. Offer plausible factors only as hypotheses and identify what evidence the farmer should record next (planting date, variety, confirmed crop stage, rainfall/irrigation, soil test, input use, pest/disease observations, labour and harvest losses).
 Treat sales as recorded sales only, not total crop value or profit. Do not present gross sales as profit. Do not recommend pesticide or fertilizer doses. Give a short, practical analysis with: 1) what the records show, 2) trend/comparison with caveats, 3) possible factors to investigate, 4) next records/actions. If there are too few records, say so and give useful steps to build a baseline.`;
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
