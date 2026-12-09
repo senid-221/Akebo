@@ -39,7 +39,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
   const { fieldId } = await context.params;
   try {
     if (!(await canInspectField(fieldId, user.id))) return NextResponse.json({ error: "Field not found or access not assigned." }, { status: 404 });
-    const records = await prisma.soilTestRecord.findMany({ where: { fieldId }, orderBy: { testDate: "desc" } });
+    const records = await prisma.soilTestRecord.findMany({ where: { fieldId }, orderBy: { testDate: "desc" }, include: { recordedByUser: { select: { name: true } } } });
     return NextResponse.json({ records });
   } catch (error) {
     console.error("GET soil tests failed", error);
@@ -65,6 +65,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ fi
         labName: parsed.data.labName || null, sampleId: parsed.data.sampleId || null,
         notes: parsed.data.notes || null, recordedByUserId: user.id,
       },
+      include: { recordedByUser: { select: { name: true } } },
     });
     return NextResponse.json({ record }, { status: 201 });
   } catch (error) {
