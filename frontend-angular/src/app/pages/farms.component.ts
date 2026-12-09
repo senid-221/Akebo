@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 
 interface Farm {
@@ -16,7 +17,7 @@ interface FarmsResponse { farms: Farm[]; error?: string; }
 @Component({
   standalone: true,
   selector: 'akebo-farms',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="page-heading">
       <div><p class="eyebrow">FARM MANAGEMENT</p><h1>My farms</h1><p class="muted">Manage your registered farms and their locations.</p></div>
@@ -46,7 +47,7 @@ interface FarmsResponse { farms: Farm[]; error?: string; }
         @for (farm of farms; track farm.id) {
           <article class="panel card farm-item">
             <div class="farm-item-icon"><i class="ni ni-shop" aria-hidden="true"></i></div>
-            <div class="farm-item-main"><h2>{{ farm.name }}</h2><p class="muted">{{ location(farm) }}</p><div class="farm-meta"><span>{{ farm._count?.fields ?? 0 }} fields</span>@if (farm.areaHectare) { <span>{{ farm.areaHectare }} ha</span> }</div></div>
+            <div class="farm-item-main"><h2>{{ farm.name }}</h2><p class="muted">{{ location(farm) }}</p><div class="farm-meta"><span>{{ farm._count?.fields ?? 0 }} fields</span>@if (farm.areaHectare) { <span>{{ farm.areaHectare }} ha</span> }</div><a class="farm-manage-link" [routerLink]="['/farms', farm.id, 'fields']">Manage fields →</a></div>
           </article>
         }
       </div>
