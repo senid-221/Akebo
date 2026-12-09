@@ -31,7 +31,9 @@ function WeatherContent() {
  const [loading,setLoading]=useState(true);
  const [farmsLoading,setFarmsLoading]=useState(true);
  const [error,setError]=useState("");
- const [refreshing,setRefreshing]=useState(false);\n const [deviceLocation,setDeviceLocation]=useState<{latitude:number;longitude:number}|null>(null);\n const [locationMessage,setLocationMessage]=useState("");
+ const [refreshing,setRefreshing]=useState(false);
+ const [deviceLocation,setDeviceLocation]=useState<{latitude:number;longitude:number}|null>(null);
+ const [locationMessage,setLocationMessage]=useState("");
  useEffect(()=>{
    let active=true;
    fetch("/api/farms",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load farms.");return d.farms??[];})
@@ -45,7 +47,8 @@ function WeatherContent() {
    if(manual)setRefreshing(true);else setLoading(true);
    setError("");
    try{
-     const query=coords? `?latitude=${encodeURIComponent(coords.latitude)}&longitude=${encodeURIComponent(coords.longitude)}` : "";\n     const r=await fetch(`/api/farms/${id}/weather${query}`,{cache:"no-store"});
+     const query=coords? `?latitude=${encodeURIComponent(coords.latitude)}&longitude=${encodeURIComponent(coords.longitude)}` : "";
+     const r=await fetch(`/api/farms/${id}/weather${query}`,{cache:"no-store"});
      const d=await r.json();
      if(!r.ok)throw new Error(d.error||"Could not load live weather.");
      setForecast(d);
@@ -53,7 +56,12 @@ function WeatherContent() {
    finally{setLoading(false);setRefreshing(false);}
  }
  useEffect(()=>{if(farmId)void load(farmId);},[farmId]);
- useEffect(()=>{if(!farmId)return;const timer=window.setInterval(()=>void load(farmId,true),10*60*1000);return()=>window.clearInterval(timer);},[farmId,deviceLocation]);\n function useMyLocation(){\n  if(!navigator.geolocation){setLocationMessage("This device does not support location.");return;}\n  setLocationMessage("Getting your location…");\n  navigator.geolocation.getCurrentPosition(pos=>{const coords={latitude:pos.coords.latitude,longitude:pos.coords.longitude};setDeviceLocation(coords);setLocationMessage("Weather will use your current device location.");if(farmId)void load(farmId,true,coords);},err=>{setLocationMessage(err.code===1?"Location permission denied. Allow location in your browser settings.":"Could not get your location. Check GPS and try again.");},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});\n }
+ useEffect(()=>{if(!farmId)return;const timer=window.setInterval(()=>void load(farmId,true),10*60*1000);return()=>window.clearInterval(timer);},[farmId,deviceLocation]);
+ function useMyLocation(){
+  if(!navigator.geolocation){setLocationMessage("This device does not support location.");return;}
+  setLocationMessage("Getting your location…");
+  navigator.geolocation.getCurrentPosition(pos=>{const coords={latitude:pos.coords.latitude,longitude:pos.coords.longitude};setDeviceLocation(coords);setLocationMessage("Weather will use your current device location.");if(farmId)void load(farmId,true,coords);},err=>{setLocationMessage(err.code===1?"Location permission denied. Allow location in your browser settings.":"Could not get your location. Check GPS and try again.");},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ }
  const fmt=(v:number|null,suffix:string)=>v===null?"—":`${Math.round(v*10)/10}${suffix}`;
  return <main className="akebo-page">
   <header className="akebo-page-head"><div><Link href="/" className="akebo-back"><ArrowLeft size={15}/> Overview</Link><div className="akebo-eyebrow">LIVE WEATHER</div><h1>Weather & forecast</h1></div><div className="akebo-page-symbol"><CloudSun size={22}/></div></header>
