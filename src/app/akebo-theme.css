@@ -454,7 +454,7 @@ body:has(.shell) .advisor p { color:#464255 !important; }
 @media(max-width:720px) { body:has(.shell) .shell { display:block; } body:has(.shell) .sidebar { display:none; } body:has(.shell) .main { padding:20px 15px 32px; } }
 
 /* Caremed header/navigation treatment on authenticated application pages */
-body:not(:has(.shell)) .accountbar {
+.accountbar {
   position:sticky; top:0; z-index:100; min-height:82px;
   display:flex; flex-wrap:wrap; justify-content:space-between;
   background:#ffffff !important; color:#323232 !important;
@@ -462,18 +462,18 @@ body:not(:has(.shell)) .accountbar {
   padding:14px 30px; box-shadow:0 8px 24px rgb(0 0 0 / 4%);
   backdrop-filter:blur(10px);
 }
-body:not(:has(.shell)) .accountbar span { color:#323232 !important; }
-body:not(:has(.shell)) .accountbar strong { color:#283290 !important; }
-body:not(:has(.shell)) .accountbar small { color:#777777 !important; }
-body:not(:has(.shell)) .accountbar-nav { display:flex; flex-wrap:wrap; align-items:center; gap:24px; }
-body:not(:has(.shell)) .accountbar-nav a { color:#323232 !important; font-size:15px; font-weight:500; transition:color 200ms ease; }
-body:not(:has(.shell)) .accountbar-nav a:hover { color:#283290 !important; }
-body:not(:has(.shell)) .accountbar>button {
+.accountbar span { color:#323232 !important; }
+.accountbar strong { color:#283290 !important; }
+.accountbar small { color:#777777 !important; }
+.accountbar-nav { display:flex; flex-wrap:wrap; align-items:center; gap:24px; }
+.accountbar-nav a { color:#323232 !important; font-size:15px; font-weight:500; transition:color 200ms ease; }
+.accountbar-nav a:hover { color:#283290 !important; }
+.accountbar>button {
   border:0 !important; background:#283290 !important; color:#ffffff !important;
   border-radius:0; padding:12px 20px; font-size:14px; font-weight:700;
   transition:background-color 200ms ease;
 }
-body:not(:has(.shell)) .accountbar>button:hover { background:#ff0030 !important; }
+.accountbar>button:hover { background:#ff0030 !important; }
 
 /* Caremed card, form and authentication styling */
 body:not(:has(.shell)) :where(.panel,.stat,.farm-workspace,.field-manager,.task-manager,
@@ -519,9 +519,9 @@ body:not(:has(.shell)) .farm-list-item { border-color:#edf0f5 !important; }
 body:not(:has(.shell)) .farm-list-icon { background:#f5f7fa !important; color:#283290 !important; border-radius:0 !important; }
 body:not(:has(.shell)) .farm-empty, body:not(:has(.shell)) .empty { background:#f5f7fa !important; border-color:#e5e7eb !important; color:#777777 !important; border-radius:0 !important; }
 @media(max-width:800px) {
-  body:not(:has(.shell)) .accountbar { padding:12px 16px; gap:12px; }
-  body:not(:has(.shell)) .accountbar-nav { gap:12px; }
-  body:not(:has(.shell)) .accountbar-nav a { font-size:13px; }
+  .accountbar { padding:12px 16px; gap:12px; }
+  .accountbar-nav { gap:12px; }
+  .accountbar-nav a { font-size:13px; }
   body:not(:has(.shell)) .auth-card { padding:28px 22px; }
 }
 
@@ -748,44 +748,44 @@ body:not(:has(.shell)) :where(input,select,textarea):focus {
 
 
 /* Step 2 — Caremed-inspired shared account navigation for app routes. */
-body:not(:has(.shell)) .accountbar {
+.accountbar {
   display:flex; flex-wrap:wrap; align-items:center; gap:14px;
   padding:12px clamp(14px,2.5vw,32px);
   background:#fff; border-bottom:1px solid #edf0f5;
   box-shadow:0 5px 18px rgb(40 50 144 / 5%);
   color:#323232;
 }
-body:not(:has(.shell)) .accountbar > span {
+.accountbar > span {
   display:grid; gap:3px; min-width:140px; margin-right:auto;
   font-size:12.8px; color:#777;
 }
-body:not(:has(.shell)) .accountbar > span strong { color:#283290; font-weight:700; }
-body:not(:has(.shell)) .accountbar > span small { margin:0; color:#8b8b8b; font-size:11.6px; }
-body:not(:has(.shell)) .accountbar-nav {
+.accountbar > span strong { color:#283290; font-weight:700; }
+.accountbar > span small { margin:0; color:#8b8b8b; font-size:11.6px; }
+.accountbar-nav {
   display:flex; flex:1 1 480px; flex-wrap:wrap; align-items:center;
   gap:5px; min-width:0;
 }
-body:not(:has(.shell)) .accountbar-nav a {
+.accountbar-nav a {
   display:inline-flex; align-items:center; min-height:36px;
   padding:8px 12px; border:1px solid transparent; border-radius:5px;
   color:#555; font-size:13px; font-weight:600; white-space:nowrap;
   transition:background-color .18s ease,color .18s ease,border-color .18s ease;
 }
-body:not(:has(.shell)) .accountbar-nav a:hover {
+.accountbar-nav a:hover {
   background:#f4f5fc; border-color:#e7e9f8; color:#283290;
 }
-body:not(:has(.shell)) .accountbar > button {
+.accountbar > button {
   min-height:36px; padding:8px 13px; border-radius:5px;
   background:#283290; color:#fff; font-size:12.8px; font-weight:700;
 }
-body:not(:has(.shell)) .accountbar > button:hover { background:#ff0030; }
+.accountbar > button:hover { background:#ff0030; }
 @media(max-width:900px) {
-  body:not(:has(.shell)) .accountbar { gap:10px; }
-  body:not(:has(.shell)) .accountbar-nav { flex:1 1 100%; order:3; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 5px; }
-  body:not(:has(.shell)) .accountbar-nav a { flex:0 0 auto; }
+  .accountbar { gap:10px; }
+  .accountbar-nav { flex:1 1 100%; order:3; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 5px; }
+  .accountbar-nav a { flex:0 0 auto; }
 }
 @media(prefers-reduced-motion:reduce) {
-  body:not(:has(.shell)) .accountbar-nav a { transition:none; }
+  .accountbar-nav a { transition:none; }
 }
 
 
@@ -1002,14 +1002,14 @@ body:not(:has(.shell)) :where(a,.textlink,.akebo-back,.akebo-back-link,.auth-swi
 body:not(:has(.shell)) :where(input,select,textarea) { border-color:#dce2d6 !important; border-radius:7px !important; color:var(--akebo-ink); }
 body:not(:has(.shell)) :where(input,select,textarea):focus { border-color:var(--akebo-focus) !important; box-shadow:0 0 0 3px rgb(118 147 76 / 13%) !important; outline:none; }
 /* Caremed-style horizontal navigation, recolored to match the farm template */
-body:not(:has(.shell)) .accountbar { background:var(--akebo-surface) !important; border-color:var(--akebo-line) !important; box-shadow:0 2px 8px rgb(39 51 38 / 4%) !important; }
-body:not(:has(.shell)) .accountbar > span strong { color:var(--akebo-green) !important; }
-body:not(:has(.shell)) .accountbar-nav a { color:#596653 !important; border-radius:7px; min-height:36px; font-size:13px; }
-body:not(:has(.shell)) .accountbar-nav a:hover { background:var(--akebo-green-soft) !important; border-color:#e1e8d7 !important; color:var(--akebo-green) !important; }
-body:not(:has(.shell)) .accountbar-nav a.active,body:not(:has(.shell)) .accountbar-nav a[aria-current="page"] {
+.accountbar { background:var(--akebo-surface) !important; border-color:var(--akebo-line) !important; box-shadow:0 2px 8px rgb(39 51 38 / 4%) !important; }
+.accountbar > span strong { color:var(--akebo-green) !important; }
+.accountbar-nav a { color:#596653 !important; border-radius:7px; min-height:36px; font-size:13px; }
+.accountbar-nav a:hover { background:var(--akebo-green-soft) !important; border-color:#e1e8d7 !important; color:var(--akebo-green) !important; }
+.accountbar-nav a.active,.accountbar-nav a[aria-current="page"] {
   color:var(--akebo-green) !important; background:var(--akebo-green-soft) !important; box-shadow:inset 0 -2px 0 var(--akebo-green) !important;
 }
-body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !important; color:#fff !important; border-color:var(--akebo-green) !important; }
+.accountbar > button { background:var(--akebo-green) !important; color:#fff !important; border-color:var(--akebo-green) !important; }
 /* Icon visibility and coherent icon chips */
 :where(.akebo-farm-card-icon,.farm-list-icon,.staticon,.route-launch-icon,.farm-list-icon,.akebo-admin-icon) {
   background:var(--akebo-green-soft) !important; color:var(--akebo-green) !important; flex-shrink:0;
@@ -1026,7 +1026,7 @@ body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !imp
 :where(a,button,input,select,textarea):focus-visible { outline:2px solid var(--akebo-focus) !important; outline-offset:2px; }
 @media(max-width:720px) {
   :where(.akebo-page-head p,.akebo-panel-head p,.farm-workspace-head p,.paneldesc,.subtitle) { font-size:13px; }
-  body:not(:has(.shell)) .accountbar-nav a { padding:7px 10px; min-height:34px; }
+  .accountbar-nav a { padding:7px 10px; min-height:34px; }
   body:not(:has(.shell)) :where(button,.akebo-primary,.akebo-secondary,.akebo-admin-primary) { min-height:35px; padding:7px 10px; }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -1081,7 +1081,7 @@ body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !imp
 
 /* Template fidelity pass: Sedap dashboard + Caremed application navigation/auth.
    Keep AKEBO routes, behavior and agriculture data intact. */
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Poppins:wght@600;700&family=Roboto:wght@400;500;700&display=swap');
+
 
 /* Sedap dashboard design tokens and component scale */
 :root {
@@ -1181,34 +1181,34 @@ body:has(.shell) .farm-list-item { border-color:var(--sedap-border); border-radi
 
 /* Caremed navigation, cards and account screens */
 body:not(:has(.shell)) { font-family:'Roboto',Arial,sans-serif !important; background:#f4f5fb !important; }
-body:not(:has(.shell)) .accountbar {
+.accountbar {
   flex-wrap:nowrap; gap:14px; background:#fff !important;
   border-bottom:1px solid #e7e8f1 !important; box-shadow:0 2px 8px rgb(40 50 144 / 5%) !important;
 }
-body:not(:has(.shell)) .accountbar-nav {
+.accountbar-nav {
   display:flex; flex:1 1 auto; flex-wrap:nowrap; min-width:0;
   gap:4px; overflow-x:auto; overflow-y:hidden; white-space:nowrap;
   scrollbar-width:thin;
 }
-body:not(:has(.shell)) .accountbar-nav a {
+.accountbar-nav a {
   flex:0 0 auto; min-height:38px; padding:9px 11px;
   border-radius:5px !important; color:#55576c !important;
   font-family:'Roboto',sans-serif; font-size:13px; font-weight:500;
   transition:background-color .2s ease,color .2s ease;
 }
-body:not(:has(.shell)) .accountbar-nav a:hover {
+.accountbar-nav a:hover {
   background:#f4f5fb !important; color:#283290 !important;
 }
-body:not(:has(.shell)) .accountbar-nav a.active,
-body:not(:has(.shell)) .accountbar-nav a[aria-current="page"] {
+.accountbar-nav a.active,
+.accountbar-nav a[aria-current="page"] {
   color:#c82026 !important; background:#fff0f0 !important;
   box-shadow:inset 0 -2px 0 #c82026 !important;
 }
-body:not(:has(.shell)) .accountbar > button {
+.accountbar > button {
   flex:0 0 auto; min-height:38px; border-radius:5px !important;
   background:#283290 !important; color:#fff !important; border-color:#283290 !important;
 }
-body:not(:has(.shell)) .accountbar > button:hover { background:#ff0030 !important; border-color:#ff0030 !important; }
+.accountbar > button:hover { background:#ff0030 !important; border-color:#ff0030 !important; }
 body:not(:has(.shell)) .auth-screen { background:#f4f5fb !important; }
 body:not(:has(.shell)) .auth-card {
   border:1px solid #e7e8f1 !important; border-radius:8px !important;
@@ -1240,12 +1240,12 @@ body:not(:has(.shell)) :where(.akebo-primary,.akebo-admin-primary,.soil-save):ho
 }
 body:not(:has(.shell)) :where(.akebo-secondary) { background:#fff !important; color:#283290 !important; border-color:#e2e4ee !important; }
 @media(max-width:900px) {
-  body:not(:has(.shell)) .accountbar { flex-wrap:wrap; }
-  body:not(:has(.shell)) .accountbar-nav { flex:1 1 100%; order:3; }
+  .accountbar { flex-wrap:wrap; }
+  .accountbar-nav { flex:1 1 100%; order:3; }
 }
 @media(max-width:600px) {
-  body:not(:has(.shell)) .accountbar-nav { flex:1 1 100%; }
-  body:not(:has(.shell)) .accountbar-nav a { padding:8px 10px; }
+  .accountbar-nav { flex:1 1 100%; }
+  .accountbar-nav a { padding:8px 10px; }
 }
 @media(prefers-reduced-motion:reduce) {
   body:has(.shell) *,body:not(:has(.shell)) * { transition:none !important; animation:none !important; }
