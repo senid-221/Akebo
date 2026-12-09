@@ -52,3 +52,22 @@
 @media(max-width:760px){.farm-form,.farm-list{grid-template-columns:1fr}.farm-form-card{padding:17px}.farm-form-actions .btn{width:100%}.farm-item{padding:15px}}
 
 .farm-manage-link{display:inline-block;margin-top:12px;color:#172b4d;font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px}.back-link{display:inline-block;margin:-8px 0 18px;color:#525f7f;font-size:11px}
+
+/* Crop cycles and field task views */
+.field-actions{display:flex;gap:18px;flex-wrap:wrap}
+.crop-card,.task-card{display:flex;align-items:flex-start;gap:14px;padding:18px}
+.crop-title-row,.task-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crop-title-row h2,.task-title-row h2{font-size:14px;margin:0;color:#111}
+.crop-card .farm-item-main,.task-main{min-width:0;flex:1}
+.crop-card .farm-item-main>p{margin:7px 0 12px}
+.stage-label{margin-top:14px}
+.stage-select,.task-status-actions .form-control{max-width:190px;height:36px;border:1px solid #cad1d7;border-radius:6px;padding:0 10px;background:#fff;color:#111;font-size:11px}
+.task-list{display:grid;gap:12px}
+.task-card{align-items:center}
+.task-desc{font-size:11px;margin:8px 0}
+.task-due{font-size:10px;color:#8898aa}
+.task-status-actions{width:160px;flex:0 0 160px}
+.task-status-actions .form-control{width:100%}
+.task-description{grid-column:1/-1}
+.task-description textarea{width:100%;border:1px solid #cad1d7;border-radius:6px;padding:10px;color:#111;font-size:12px;resize:vertical}
+@media(max-width:760px){.task-card{align-items:stretch;flex-direction:column}.task-status-actions{width:100%;flex-basis:auto}.crop-title-row,.task-title-row{align-items:flex-start;flex-direction:column}}
