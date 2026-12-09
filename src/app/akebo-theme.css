@@ -758,3 +758,47 @@ body .auth-card { background: var(--akebo-surface) !important; border-color: var
 body [role="alert"],body .akebo-error,body .akebo-admin-error,body .akebo-inline-error {
   background: #fff1ef !important; color: var(--akebo-red) !important; border-color: #e9b7b2 !important;
 }
+
+
+/* FINAL TEXT COLOR AUDIT: no green typography anywhere in AKEBO. */
+body :where(
+  p,span,strong,em,b,i,small,label,legend,li,dt,dd,
+  h1,h2,h3,h4,h5,h6,th,td,caption,
+  .text,.muted,.description,.subtitle,.eyebrow,.statnote,.paneldesc,
+  .navlabel,.navitem,.status,.badge,.chip,.tag,.helper-text,.form-hint,
+  .success,.text-success,.text-green,.text-emerald,.text-lime
+) {
+  color: #000000 !important;
+}
+/* Green utility classes and inline green text are normalized to black. */
+body :where(
+  [class*="text-green"],[class*="text-emerald"],[class*="text-lime"],
+  [class*="text-teal"],[class*="text-success"],
+  [style*="color:green"],[style*="color: green"],
+  [style*="color:#0"],[style*="color: #0"]
+) {
+  color: #000000 !important;
+}
+/* Brand emphasis is red; maintain white text on dark hero and black action surfaces. */
+body :where(a,.textlink,.akebo-back,.akebo-back-link,.akebo-eyebrow,
+  .notification-title,.navitem.active,.farm-decision-priority.high) {
+  color: #c82026 !important;
+}
+body :where(button,.primary,.auth-submit,.akebo-primary,.akebo-secondary,
+  .akebo-admin-primary,.akebo-admin-toolbar button,.akebo-admin-device-footer button,
+  .notifications-toolbar button,.notification-actions button,.farm-decision-refresh,
+  .farm-decision-buttons button,.soil-save,.season-template-manager>button,
+  .season-template-apply button) {
+  color: #ffffff !important;
+}
+body .hero :where(h1,h2,h3,h4,h5,h6,p,span,strong,small,.eyebrow) {
+  color: #ffffff !important;
+}
+body :where([role="alert"],.akebo-error,.akebo-admin-error,.akebo-inline-error,
+  .text-red,.text-danger,[class*="text-red"],[class*="text-rose"]) {
+  color: #c82026 !important;
+}
+/* Success/status indicators use black text on green status surfaces, not green text. */
+body :where(.task-status.completed,.akebo-admin-status.live,.success,.text-success) {
+  color: #000000 !important;
+}
