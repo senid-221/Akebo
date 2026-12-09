@@ -12,6 +12,7 @@ type SoilRecord = {
   ph: number | null; nitrogen: number | null; nitrogenUnit: string | null;
   phosphorus: number | null; phosphorusUnit: string | null; potassium: number | null; potassiumUnit: string | null;
   organicMatter: number | null; organicMatterUnit: string | null; notes: string | null;
+  recordedByUser?: { name: string } | null;
 };
 type Draft = {
   testDate: string; sourceType: "LAB_MEASURED" | "FARMER_ENTERED" | "ESTIMATED";
@@ -109,7 +110,7 @@ export function SoilIntelligence({ farms, inspectorMode = false }: { farms: Soil
         {fieldRecords.length > 0 && <div className="soil-record-list">{fieldRecords.map(record => <div key={record.id}>
           <strong>{new Date(record.testDate).toLocaleDateString("en-RW")} · {record.sourceType.replaceAll("_", " ").toLowerCase()}</strong>
           <span>{[record.ph !== null ? `pH ${record.ph}` : null, record.nitrogen !== null ? `N ${record.nitrogen} ${record.nitrogenUnit}` : null, record.phosphorus !== null ? `P ${record.phosphorus} ${record.phosphorusUnit}` : null, record.potassium !== null ? `K ${record.potassium} ${record.potassiumUnit}` : null, record.organicMatter !== null ? `Organic matter ${record.organicMatter}%` : null].filter(Boolean).join(" · ") || "No numeric measurements entered"}</span>
-          {(record.labName || record.sampleId || record.notes) && <small>{[record.labName, record.sampleId, record.notes].filter(Boolean).join(" · ")}</small>}
+          {(record.recordedByUser?.name || record.labName || record.sampleId || record.notes) && <small>{[record.recordedByUser?.name ? `Recorded by ${record.recordedByUser.name}` : null, record.labName, record.sampleId, record.notes].filter(Boolean).join(" · ")}</small>}
         </div>)}</div>}
       </article>;
     }))}
