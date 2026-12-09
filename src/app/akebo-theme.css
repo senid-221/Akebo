@@ -1466,3 +1466,32 @@ body :where(button,.akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth
 }
 body :where(button,.akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth-submit)
   :where(span,strong,b,small) { color:inherit !important; }
+
+
+/* Global typography: black by default; button text follows its surface contrast. */
+body :where(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,li,td,th,legend,figcaption,summary,dt,dd,a,div) {
+  color:#111111;
+}
+/* Primary/filled controls: light text on dark or saturated backgrounds. */
+body :where(.akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth-submit,
+  .accountbar>button,.farm-decision-refresh,.notification-actions button,
+  .notifications-toolbar button,.season-template-manager>button,
+  .season-template-apply button) {
+  background-color:#111111 !important;
+  color:#ffffff !important;
+  border-color:#111111 !important;
+}
+body :where(.akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth-submit,
+  .accountbar>button,.farm-decision-refresh,.notification-actions button,
+  .notifications-toolbar button,.season-template-manager>button,
+  .season-template-apply button) :where(span,strong,b,small,svg) { color:inherit !important; }
+/* Secondary and unfilled buttons remain light/transparent, so use black text. */
+body :where(.akebo-secondary,.auth-switch button,.input-mode button,
+  .farm-decision-buttons button,.akebo-farm-gps-row button) {
+  color:#111111 !important;
+}
+body :where(.akebo-secondary) { background:#ffffff !important; }
+body :where(button):not(.akebo-primary,.akebo-admin-primary,.soil-save,.primary,
+  .auth-submit,.accountbar>button,.farm-decision-refresh,
+  .notification-actions button,.notifications-toolbar button,
+  .season-template-manager>button,.season-template-apply button) { color:#111111; }
