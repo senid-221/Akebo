@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedUser , isSameOriginRequest} from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { enforceAIUsageLimit } from "@/lib/auth-rate-limit";
 import { getRwandaCropSeasonContext } from "@/lib/agriculture-knowledge";
@@ -35,7 +35,8 @@ Do not invent weather forecasts, soil test results, market prices, government pr
 For suspected poisoning or acute exposure to agrochemicals, advise immediate local emergency/medical assistance and following the product label's emergency instructions.
 Use the supplied Rwanda seasonal reference only as broad background, never as a live rainfall forecast or guaranteed planting schedule. Ask for district/sector, water access, crop, variety and confirmed growth stage when these details materially affect advice. Do not equate calendar progress with crop physiology. If local or current information is missing, clearly state the uncertainty and recommend checking with the sector/district agronomist or current MINAGRI/RAB guidance.`;
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
