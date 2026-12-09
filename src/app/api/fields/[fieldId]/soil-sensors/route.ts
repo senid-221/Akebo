@@ -22,7 +22,12 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
   const devices = await prisma.soilSensorDevice.findMany({
     where: { fieldId }, orderBy: { createdAt: "desc" },
     select: { id: true, name: true, provider: true, model: true, serialNumber: true, status: true, lastSeenAt: true, createdAt: true,
-      readings: { orderBy: { measuredAt: "desc" }, take: 1 } },
+      readings: { orderBy: { measuredAt: "desc" }, take: 1, select: {
+        id: true, measuredAt: true, ph: true, nitrogen: true, nitrogenUnit: true,
+        phosphorus: true, phosphorusUnit: true, potassium: true, potassiumUnit: true,
+        moisture: true, moistureUnit: true, temperature: true, temperatureUnit: true,
+        ec: true, ecUnit: true, calibrationStatus: true, measurementMethod: true,
+      } } },
   });
   return NextResponse.json({ devices });
 }
