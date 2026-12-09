@@ -13,15 +13,15 @@ interface ApiError { error?: string; }
   template: `
     <div class="auth-wrap">
       <a class="brand auth-brand" routerLink="/"><span class="brand-mark">A</span><span>AKEBO</span></a>
-      <section class="auth-card">
+      <section class="auth-card card shadow border-0">\n        <div class="card-body px-lg-5 py-lg-5">
         <p class="eyebrow">WELCOME BACK</p><h1>Sign in</h1><p class="muted">Access your agriculture workspace.</p>
         <form (ngSubmit)="signIn()" #loginForm="ngForm">
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="username" [(ngModel)]="email" required email maxlength="254" placeholder="name@example.com">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required maxlength="128" placeholder="Enter password">
+          <label class="form-control-label" for="email">Email address</label>
+          <input id="email" class="form-control" name="email" type="email" autocomplete="username" [(ngModel)]="email" required email maxlength="254" placeholder="name@example.com">
+          <label class="form-control-label" for="password">Password</label>
+          <input id="password" class="form-control" name="password" type="password" autocomplete="current-password" [(ngModel)]="password" required maxlength="128" placeholder="Enter password">
           @if (errorMessage) { <p class="auth-error" role="alert">{{ errorMessage }}</p> }
-          <button class="btn btn-primary auth-submit" type="submit" [disabled]="loginForm.invalid || loading">{{ loading ? 'Signing in…' : 'Sign in' }}</button>
+          <button class="btn btn-primary auth-submit btn-block" type="submit" [disabled]="loginForm.invalid || loading">{{ loading ? 'Signing in…' : 'Sign in' }}</button>
         </form>
       </section>
     </div>
