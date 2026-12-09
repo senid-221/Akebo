@@ -46,12 +46,12 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
     gap: 10px; padding: 8px 12px; overflow-x: auto; border-right: 0;
     border-bottom: 1px solid var(--akebo-line);
   }
-  .brand { flex: 0 0 auto; padding: 0 4px; gap: 7px; font-size: 12px; }
+  .brand { flex: 0 0 auto; padding: 0 4px; gap: 7px; font-size: 13.9px; }
   .brand svg { width: 30px; height: 30px; }
-  .brand small { font-size: 9px; }
+  .brand small { font-size: 10.4px; }
   .navgroup { display: flex; flex: 0 0 auto; align-items: center; gap: 3px; }
   .navlabel, .sidebarbottom { display: none; }
-  .navitem { white-space: nowrap; padding: 8px 9px; font-size: 11px; gap: 6px; }
+  .navitem { white-space: nowrap; padding: 8px 9px; font-size: 12.8px; gap: 6px; }
   .main { padding: 18px 14px 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -64,10 +64,10 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
   position: sticky; top: 0; z-index: 25; display: flex; align-items: center;
   justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 3vw, 42px);
   border-bottom: 1px solid var(--akebo-line); background: rgba(255,254,250,.96);
-  color: #596456; font-size: 11px; backdrop-filter: blur(10px);
+  color: #596456; font-size: 12.8px; backdrop-filter: blur(10px);
 }
 .accountbar span { display: grid; gap: 2px; }
-.accountbar small { color: #879083; font-size: 10px; }
+.accountbar small { color: #879083; font-size: 11.6px; }
 .accountbar button {
   border: 1px solid var(--akebo-line); border-radius: 7px; padding: 7px 11px;
   background: #fffefa; color: #526348; font: inherit; cursor: pointer;
@@ -81,10 +81,10 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 .farm-workspace-head h2, .farm-workspace-head h3 { color: var(--akebo-ink); letter-spacing: -.25px; }
 .farm-workspace-head p { color: #7c8778; }
 .farm-form { gap: 11px; padding: 14px; border: 1px solid var(--akebo-line); border-radius: 9px; background: #fafbf7; }
-.farm-form label { color: #687363; font-size: 10px; }
+.farm-form label { color: #687363; font-size: 11.6px; }
 .farm-form input, .farm-form select, .farm-form textarea {
   min-height: 36px; border: 1px solid #dfe4d8; border-radius: 7px;
-  background: #fffefa; color: #344333; font: inherit; font-size: 11px;
+  background: #fffefa; color: #344333; font: inherit; font-size: 12.8px;
 }
 .farm-list, .task-record-list { gap: 7px; }
 .farm-list-item, .task-record {
@@ -119,40 +119,40 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 /* Dedicated Acreage-inspired farm register route. */
 .akebo-page { width:min(1500px,calc(100% - 48px)); margin:28px auto 50px; color:var(--akebo-ink); }
 .akebo-page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
-.akebo-back { display:inline-flex; align-items:center; gap:6px; color:#66745e; text-decoration:none; font-size:12px; margin-bottom:18px; }
-.akebo-eyebrow { color:#7b8872; font-size:10px; font-weight:700; letter-spacing:1.2px; }
-.akebo-page-head h1 { margin:6px 0; font-size:clamp(25px,3vw,34px); letter-spacing:-1px; }
-.akebo-page-head p,.akebo-panel-head p { margin:0; color:#7c8778; font-size:12px; }
-.akebo-primary,.akebo-secondary { display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:8px; padding:10px 14px; font:inherit; font-size:12px; cursor:pointer; }
+.akebo-back { display:inline-flex; align-items:center; gap:6px; color:#66745e; text-decoration:none; font-size:13.9px; margin-bottom:18px; }
+.akebo-eyebrow { color:#7b8872; font-size:11.6px; font-weight:700; letter-spacing:1.2px; }
+.akebo-page-head h1 { margin:6px 0; font-size:clamp(29px,3vw,39.4px); letter-spacing:-1px; }
+.akebo-page-head p,.akebo-panel-head p { margin:0; color:#7c8778; font-size:13.9px; }
+.akebo-primary,.akebo-secondary { display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:8px; padding:10px 14px; font:inherit; font-size:13.9px; cursor:pointer; }
 .akebo-primary { border:1px solid var(--akebo-green); background:var(--akebo-green); color:white; }
 .akebo-primary:disabled { opacity:.6; cursor:wait; }
 .akebo-secondary { border:1px solid var(--akebo-line); background:#fffefa; color:#53624c; }
 .akebo-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
 .akebo-metrics article,.akebo-farm-panel,.akebo-form { border:1px solid var(--akebo-line); border-radius:11px; background:var(--akebo-surface); }
 .akebo-metrics article { display:grid; gap:7px; padding:17px; }
-.akebo-metrics article span { color:#73806d; font-size:11px; }
-.akebo-metrics article strong { font-size:25px; font-weight:650; letter-spacing:-.7px; }
-.akebo-metrics article small { color:#90998b; font-size:10px; }
+.akebo-metrics article span { color:#73806d; font-size:12.8px; }
+.akebo-metrics article strong { font-size:29px; font-weight:650; letter-spacing:-.7px; }
+.akebo-metrics article small { color:#90998b; font-size:11.6px; }
 .akebo-farm-panel,.akebo-form { padding:20px; margin-bottom:16px; }
 .akebo-panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
-.akebo-panel-head h2,.akebo-form h2 { margin:0 0 4px; font-size:16px; color:#344333; }
+.akebo-panel-head h2,.akebo-form h2 { margin:0 0 4px; font-size:18.6px; color:#344333; }
 .akebo-farm-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .akebo-farm-card { display:flex; gap:12px; padding:14px; border:1px solid #e9ece4; border-radius:9px; background:#fffefa; }
 .akebo-farm-card-icon { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:9px; background:var(--akebo-green-soft); color:var(--akebo-green); }
 .akebo-farm-card-body { min-width:0; flex:1; }
-.akebo-farm-card h3 { margin:0 0 7px; font-size:13px; color:#344333; }
-.akebo-farm-card p { display:flex; align-items:center; gap:4px; margin:0; color:#7d8878; font-size:10px; }
-.akebo-farm-card-meta { display:flex; flex-wrap:wrap; gap:14px; margin-top:13px; color:#687663; font-size:10px; }
+.akebo-farm-card h3 { margin:0 0 7px; font-size:15.1px; color:#344333; }
+.akebo-farm-card p { display:flex; align-items:center; gap:4px; margin:0; color:#7d8878; font-size:11.6px; }
+.akebo-farm-card-meta { display:flex; flex-wrap:wrap; gap:14px; margin-top:13px; color:#687663; font-size:11.6px; }
 .akebo-farm-card-meta span { display:inline-flex; align-items:center; gap:5px; }
-.akebo-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:180px; color:#82907c; text-align:center; font-size:12px; }
-.akebo-empty strong { color:#344333; font-size:14px; }
+.akebo-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:180px; color:#82907c; text-align:center; font-size:13.9px; }
+.akebo-empty strong { color:#344333; font-size:16.2px; }
 .akebo-empty span { max-width:360px; }
 .akebo-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
-.akebo-form-grid label { display:grid; gap:6px; color:#687363; font-size:11px; }
-.akebo-form-grid input { width:100%; min-height:38px; padding:8px 10px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; color:#344333; font:inherit; font-size:12px; }
+.akebo-form-grid label { display:grid; gap:6px; color:#687363; font-size:12.8px; }
+.akebo-form-grid input { width:100%; min-height:38px; padding:8px 10px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; color:#344333; font:inherit; font-size:13.9px; }
 .akebo-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:15px; }
-.akebo-error { padding:10px 12px; border:1px solid #ebc9c2; border-radius:8px; background:#fff6f3; color:#9a4234; font-size:12px; }
-.akebo-page-foot { padding:14px 0; color:#929b8e; font-size:10px; text-align:center; }
+.akebo-error { padding:10px 12px; border:1px solid #ebc9c2; border-radius:8px; background:#fff6f3; color:#9a4234; font-size:13.9px; }
+.akebo-page-foot { padding:14px 0; color:#929b8e; font-size:11.6px; text-align:center; }
 @media(max-width:700px) {
  .akebo-page { width:calc(100% - 26px); margin:18px auto 34px; }
  .akebo-page-head { align-items:flex-start; }
@@ -172,7 +172,7 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 
 /* Dedicated crop-health route keeps the Acreage content rhythm. */
 .akebo-page .disease-warning { width:100%; max-width:none; margin:14px 0 22px; border-radius:11px; box-shadow:none; }
-.akebo-page .disease-warning-head h2 { font-size:16px; }
+.akebo-page .disease-warning-head h2 { font-size:18.6px; }
 .akebo-page .disease-report-form { border-radius:9px; }
 .akebo-page .disease-report-card { background:#fffefa; border-radius:9px; }
 .akebo-page .disease-warning-notice { border-radius:8px; }
@@ -187,21 +187,21 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 
 /* Acreage-style weather and climate workspace */
 .weather-selector { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; }
-.weather-selector label { display:grid; gap:7px; width:min(100%,430px); color:#687363; font-size:11px; }
-.weather-selector select { width:100%; min-height:39px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:12px; }
+.weather-selector label { display:grid; gap:7px; width:min(100%,430px); color:#687363; font-size:12.8px; }
+.weather-selector select { width:100%; min-height:39px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:13.9px; }
 .weather-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0; }
 .weather-summary>div { display:grid; gap:6px; padding:16px; border:1px solid var(--akebo-line); border-radius:10px; background:var(--akebo-surface); }
-.weather-summary span { color:#788474; font-size:10px; }
-.weather-summary strong { color:#344333; font-size:16px; }
-.weather-summary small { color:#8b9585; font-size:10px; }
+.weather-summary span { color:#788474; font-size:11.6px; }
+.weather-summary strong { color:#344333; font-size:18.6px; }
+.weather-summary small { color:#8b9585; font-size:11.6px; }
 .weather-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; margin:14px 0; }
 .weather-day { display:flex; flex-direction:column; align-items:flex-start; gap:9px; padding:12px 9px; border:1px solid var(--akebo-line); border-radius:9px; background:var(--akebo-surface); color:#6f8069; }
-.weather-date { color:#66745e; font-size:10px; font-weight:700; }
-.weather-temp { color:#344333; font-size:12px; white-space:nowrap; }
-.weather-detail { display:flex; align-items:center; gap:5px; color:#788474; font-size:9px; }
-.weather-note { display:flex; align-items:flex-start; gap:9px; padding:12px; border:1px solid #e9e6d8; border-radius:8px; background:#faf8f0; color:#746b4c; font-size:11px; line-height:1.6; }
+.weather-date { color:#66745e; font-size:11.6px; font-weight:700; }
+.weather-temp { color:#344333; font-size:13.9px; white-space:nowrap; }
+.weather-detail { display:flex; align-items:center; gap:5px; color:#788474; font-size:10.4px; }
+.weather-note { display:flex; align-items:flex-start; gap:9px; padding:12px; border:1px solid #e9e6d8; border-radius:8px; background:#faf8f0; color:#746b4c; font-size:12.8px; line-height:1.6; }
 .weather-note svg { flex:none; }
-.weather-source { margin:12px 2px; color:#879182; font-size:10px; }
+.weather-source { margin:12px 2px; color:#879182; font-size:11.6px; }
 .weather-source a { color:#536d4b; text-decoration:underline; }
 @media(max-width:900px) { .weather-days { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:600px) {
@@ -215,28 +215,28 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 /* Farm tasks and calendar workspace */
 .task-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .task-toolbar { display:flex; align-items:flex-end; gap:12px; margin-bottom:14px; }
-.task-toolbar label,.akebo-form-grid label:has(select) { display:grid; gap:6px; color:#687363; font-size:11px; min-width:160px; }
-.task-toolbar select,.akebo-form-grid select { min-height:38px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:12px; }
+.task-toolbar label,.akebo-form-grid label:has(select) { display:grid; gap:6px; color:#687363; font-size:12.8px; min-width:160px; }
+.task-toolbar select,.akebo-form-grid select { min-height:38px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:13.9px; }
 .task-toolbar .akebo-secondary { margin-left:auto; }
 .task-layout { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr); gap:14px; align-items:start; }
 .task-layout>.akebo-farm-panel,.task-all { min-width:0; }
 .task-item { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid #edf0e9; }
 .task-item-main { min-width:0; display:grid; gap:5px; }
-.task-item-main strong { color:#354534; font-size:12px; }
-.task-item-main small { color:#879183; font-size:10px; }
-.task-item-main p { margin:2px 0 0; color:#788474; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+.task-item-main strong { color:#354534; font-size:13.9px; }
+.task-item-main small { color:#879183; font-size:11.6px; }
+.task-item-main p { margin:2px 0 0; color:#788474; font-size:11.6px; line-height:1.5; overflow-wrap:anywhere; }
 .task-item-actions { display:flex; align-items:flex-end; flex-direction:column; gap:7px; flex:none; }
-.task-item-actions select { max-width:120px; border:1px solid #e1e6dc; border-radius:6px; background:#fffefa; padding:5px 7px; color:#64715d; font-size:10px; }
-.task-status { padding:4px 7px; border-radius:20px; background:#f0f2ec; color:#687363; font-size:9px; text-transform:capitalize; white-space:nowrap; }
+.task-item-actions select { max-width:120px; border:1px solid #e1e6dc; border-radius:6px; background:#fffefa; padding:5px 7px; color:#64715d; font-size:11.6px; }
+.task-status { padding:4px 7px; border-radius:20px; background:#f0f2ec; color:#687363; font-size:10.4px; text-transform:capitalize; white-space:nowrap; }
 .task-status.in_progress { background:#f8f2e4; color:#8b7137; }
 .task-status.completed { background:#eaf3e9; color:#527451; }
 .task-status.cancelled { background:#f5ece9; color:#93675c; }
-.task-subhead { margin:16px 0 4px; padding-top:12px; border-top:1px solid #edf0e9; color:#52634d; font-size:12px; }
+.task-subhead { margin:16px 0 4px; padding-top:12px; border-top:1px solid #edf0e9; color:#52634d; font-size:13.9px; }
 .task-day { padding:9px 0 4px; }
-.task-day-date { display:inline-flex; margin-bottom:5px; padding:5px 8px; border-radius:6px; background:#f0f3ec; color:#5d7054; font-size:10px; font-weight:700; }
-.task-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:100px; color:#899483; text-align:center; font-size:11px; }
-.task-empty strong { color:#354534; font-size:13px; }
-.task-help { margin:10px 0 0; color:#879183; font-size:10px; }
+.task-day-date { display:inline-flex; margin-bottom:5px; padding:5px 8px; border-radius:6px; background:#f0f3ec; color:#5d7054; font-size:11.6px; font-weight:700; }
+.task-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:100px; color:#899483; text-align:center; font-size:12.8px; }
+.task-empty strong { color:#354534; font-size:15.1px; }
+.task-help { margin:10px 0 0; color:#879183; font-size:11.6px; }
 @media(max-width:900px) { .task-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .task-layout { grid-template-columns:1fr; } }
 @media(max-width:600px) {
  .task-toolbar { align-items:stretch; flex-direction:column; padding:13px; }
@@ -250,33 +250,33 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 /* Inputs, inventory and cost tracking */
 .input-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .input-toolbar { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
-.input-toolbar label { display:grid; gap:7px; width:min(100%,420px); color:#687363; font-size:11px; }
-.input-toolbar select { width:100%; min-height:38px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:12px; }
+.input-toolbar label { display:grid; gap:7px; width:min(100%,420px); color:#687363; font-size:12.8px; }
+.input-toolbar select { width:100%; min-height:38px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:13.9px; }
 .input-mode { display:flex; gap:4px; padding:3px; border:1px solid #e5e9df; border-radius:8px; background:#f5f6f0; }
-.input-mode button { border:0; border-radius:6px; padding:7px 9px; background:transparent; color:#75806e; font:inherit; font-size:10px; cursor:pointer; }
+.input-mode button { border:0; border-radius:6px; padding:7px 9px; background:transparent; color:#75806e; font:inherit; font-size:11.6px; cursor:pointer; }
 .input-mode button.selected { background:#fffefa; color:#435d34; box-shadow:0 1px 3px rgba(30,50,25,.08); }
-.input-form-total { min-height:18px; margin-top:12px; color:#778271; font-size:11px; }
+.input-form-total { min-height:18px; margin-top:12px; color:#778271; font-size:12.8px; }
 .input-form-total strong { color:#354b31; }
 .input-stock-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .input-stock-card { min-width:0; padding:14px; border:1px solid #e8ece3; border-radius:9px; background:#fffefa; }
 .input-stock-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
-.input-stock-top h3 { margin:5px 0; color:#344333; font-size:14px; }
-.input-stock-top>strong { color:#405b34; font-size:14px; white-space:nowrap; }
-.input-stock-top>strong small { color:#7b8872; font-size:10px; font-weight:500; }
-.input-stock-top small { color:#899384; font-size:10px; }
-.input-category { color:#74836a; font-size:9px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; }
+.input-stock-top h3 { margin:5px 0; color:#344333; font-size:16.2px; }
+.input-stock-top>strong { color:#405b34; font-size:16.2px; white-space:nowrap; }
+.input-stock-top>strong small { color:#7b8872; font-size:11.6px; font-weight:500; }
+.input-stock-top small { color:#899384; font-size:11.6px; }
+.input-category { color:#74836a; font-size:10.4px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; }
 .input-progress { height:6px; margin:14px 0 7px; overflow:hidden; border-radius:8px; background:#edf0e8; }
 .input-progress span { display:block; height:100%; border-radius:8px; background:#7d9860; }
-.input-stock-meta { display:flex; justify-content:space-between; gap:8px; color:#7e8977; font-size:9px; }
-.input-usage { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:13px; color:#687363; font-size:10px; }
-.input-usage input { width:92px; min-height:30px; border:1px solid #dfe4d8; border-radius:6px; padding:5px 7px; background:#fffefa; color:#344333; font:inherit; font-size:11px; }
-.input-supplier { display:block; margin-top:8px; color:#899384; font-size:9px; }
+.input-stock-meta { display:flex; justify-content:space-between; gap:8px; color:#7e8977; font-size:10.4px; }
+.input-usage { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:13px; color:#687363; font-size:11.6px; }
+.input-usage input { width:92px; min-height:30px; border:1px solid #dfe4d8; border-radius:6px; padding:5px 7px; background:#fffefa; color:#344333; font:inherit; font-size:12.8px; }
+.input-supplier { display:block; margin-top:8px; color:#899384; font-size:10.4px; }
 .input-expense-list { display:grid; }
 .input-expense-row { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid #edf0e9; }
 .input-expense-row>div { display:grid; gap:5px; min-width:0; }
-.input-expense-row>strong { color:#405b34; font-size:12px; white-space:nowrap; }
-.input-expense-row strong { font-size:12px; }
-.input-expense-row small,.input-expense-row p { margin:0; color:#879183; font-size:10px; }
+.input-expense-row>strong { color:#405b34; font-size:13.9px; white-space:nowrap; }
+.input-expense-row strong { font-size:13.9px; }
+.input-expense-row small,.input-expense-row p { margin:0; color:#879183; font-size:11.6px; }
 .input-expense-row p { overflow-wrap:anywhere; }
 @media(max-width:900px) { .input-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .input-stock-grid { grid-template-columns:1fr; } }
 @media(max-width:600px) {
@@ -290,25 +290,25 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 /* Harvest records and farm performance */
 .harvest-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .harvest-toolbar { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
-.harvest-toolbar label { display:grid; gap:7px; width:min(100%,420px); color:#687363; font-size:11px; }
-.harvest-toolbar select { width:100%; min-height:38px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:12px; }
+.harvest-toolbar label { display:grid; gap:7px; width:min(100%,420px); color:#687363; font-size:12.8px; }
+.harvest-toolbar select { width:100%; min-height:38px; border:1px solid #dfe4d8; border-radius:7px; background:#fffefa; padding:8px 10px; color:#344333; font:inherit; font-size:13.9px; }
 .harvest-negative { color:#a15d50!important; }
 .harvest-crop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .harvest-crop-card { min-width:0; padding:14px; border:1px solid #e8ece3; border-radius:9px; background:#fffefa; }
 .harvest-crop-card>div:first-child { display:flex; justify-content:space-between; gap:8px; align-items:center; }
-.harvest-crop-card>div:first-child span { color:#899384; font-size:9px; }
-.harvest-crop-card h3 { margin:6px 0 2px; color:#344333; font-size:14px; }
-.harvest-crop-card>strong { display:block; margin-top:8px; color:#405b34; font-size:17px; }
+.harvest-crop-card>div:first-child span { color:#899384; font-size:10.4px; }
+.harvest-crop-card h3 { margin:6px 0 2px; color:#344333; font-size:16.2px; }
+.harvest-crop-card>strong { display:block; margin-top:8px; color:#405b34; font-size:19.7px; }
 .harvest-crop-bar { height:6px; margin:12px 0 8px; overflow:hidden; border-radius:8px; background:#edf0e8; }
 .harvest-crop-bar span { display:block; height:100%; border-radius:8px; background:#7d9860; }
-.harvest-crop-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; color:#7e8977; font-size:9px; }
+.harvest-crop-meta { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; color:#7e8977; font-size:10.4px; }
 .harvest-table-wrap { width:100%; overflow-x:auto; }
 .harvest-table { width:100%; border-collapse:collapse; text-align:left; white-space:nowrap; }
-.harvest-table th { padding:10px 12px; background:#f7f8f3; color:#7c8775; font-size:9px; font-weight:600; }
-.harvest-table td { padding:12px; border-top:1px solid #edf0e9; color:#596653; font-size:10px; }
+.harvest-table th { padding:10px 12px; background:#f7f8f3; color:#7c8775; font-size:10.4px; font-weight:600; }
+.harvest-table td { padding:12px; border-top:1px solid #edf0e9; color:#596653; font-size:11.6px; }
 .harvest-table td strong,.harvest-table td small { display:block; }
-.harvest-table td strong { color:#354534; font-size:11px; }
-.harvest-table td small { margin-top:4px; color:#899384; font-size:9px; }
+.harvest-table td strong { color:#354534; font-size:12.8px; }
+.harvest-table td small { margin-top:4px; color:#899384; font-size:10.4px; }
 @media(max-width:900px) { .harvest-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .harvest-crop-grid { grid-template-columns:1fr; } }
 @media(max-width:600px) { .harvest-toolbar { align-items:stretch; flex-direction:column; } .harvest-toolbar label { width:100%; } }
 
@@ -317,10 +317,10 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 .akebo-system-card { width:min(100%,460px); padding:34px; border:1px solid #e3e8dc; border-radius:14px; background:#fffefa; box-shadow:0 12px 40px rgba(39,58,39,.06); text-align:center; }
 .akebo-system-icon { width:48px; height:48px; display:grid; place-items:center; margin:0 auto 18px; border-radius:12px; background:#edf2e7; color:#547044; }
 .akebo-system-icon.is-error { background:#f8eee8; color:#a15d50; }
-.akebo-system-eyebrow { margin:0 0 9px; color:#819075; font-size:10px; font-weight:700; letter-spacing:.12em; }
-.akebo-system-card h1 { margin:0; color:#2f4434; font-size:23px; line-height:1.3; font-weight:650; }
-.akebo-system-card>p:not(.akebo-system-eyebrow) { margin:12px 0 20px; color:#788273; font-size:13px; line-height:1.65; }
-.akebo-system-reference { display:block; margin:-8px 0 16px; color:#899384; font-size:10px; }
-.akebo-system-action { min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; border:0; border-radius:7px; background:#365a40; color:#fff; font:inherit; font-size:12px; font-weight:600; text-decoration:none; cursor:pointer; }
+.akebo-system-eyebrow { margin:0 0 9px; color:#819075; font-size:11.6px; font-weight:700; letter-spacing:.12em; }
+.akebo-system-card h1 { margin:0; color:#2f4434; font-size:26.7px; line-height:1.3; font-weight:650; }
+.akebo-system-card>p:not(.akebo-system-eyebrow) { margin:12px 0 20px; color:#788273; font-size:15.1px; line-height:1.65; }
+.akebo-system-reference { display:block; margin:-8px 0 16px; color:#899384; font-size:11.6px; }
+.akebo-system-action { min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; border:0; border-radius:7px; background:#365a40; color:#fff; font:inherit; font-size:13.9px; font-weight:600; text-decoration:none; cursor:pointer; }
 .akebo-system-action:hover { background:#294a33; }
-@media(max-width:480px) { .akebo-system-card { padding:26px 20px; } .akebo-system-card h1 { font-size:20px; } }
+@media(max-width:480px) { .akebo-system-card { padding:26px 20px; } .akebo-system-card h1 { font-size:23.2px; } }
