@@ -93,3 +93,6 @@
 .farm-quick-links .farm-manage-link{margin:0}
 @media(max-width:760px){.harvest-stats,.inputs-stats{grid-template-columns:1fr 1fr}.records-panel{padding:14px}.records-table th,.records-table td{padding:10px 9px}.farm-quick-links{gap:16px}}
 @media(max-width:360px){.harvest-stats,.inputs-stats{grid-template-columns:1fr}}
+
+.heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.heading-actions{width:100%}.heading-actions .btn{flex:1}}
