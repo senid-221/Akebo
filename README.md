@@ -30,6 +30,29 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - AI Crop Doctor photo triage using uploaded JPEG, PNG, or WebP images.
 - Health endpoint and GitHub Actions CI workflow.
 
+
+## Farmer workspace routes
+
+The overview dashboard is intentionally kept short. Detailed tools are separated into dedicated routes:
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Farm overview and quick links |
+| `/farms` | Register and review farms |
+| `/farm-workspace` | Manage fields, crop cycles, tasks, expenses and harvest records |
+| `/ai-advisor` | Kinyarwanda/English AI Advisor and Crop Doctor |
+| `/crop-health` | Farmer observations and crop-health review status |
+| `/soil` | Soil tests, sensors and readings |
+| `/weather` | District weather outlook |
+| `/intelligence` | National agriculture intelligence and crop-risk information |
+| `/alerts` | Agriculture alerts and review centre |
+| `/yield-intelligence` | Harvest and yield analysis |
+| `/tasks` | Task calendar and task records |
+| `/inputs-costs` | Farm inputs and cost records |
+| `/harvests` | Harvest records |
+
+Authenticated pages share a compact workspace navigation bar. Typography, form labels, dashboard metrics and secondary text use larger, higher-contrast styles for easier reading on mobile and desktop.
+
 ## Current limitations / not yet verified
 
 - This repository review confirms code exists; it does **not** prove that production deployment, database migrations, or live API credentials are configured.
