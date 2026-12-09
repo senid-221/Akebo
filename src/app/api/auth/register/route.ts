@@ -48,8 +48,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ message: existing ? "Your account is awaiting verification. A new verification link has been sent." : "Account created. Check your email for a verification link." }, { status: existing ? 200 : 201 });
   } catch (error) {
-
-  } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
       return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
     }
