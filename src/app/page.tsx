@@ -56,7 +56,7 @@ function DashboardContent() {
     return () => { active = false; };
   }, []);
   const fieldCount = farms.reduce((sum, farm) => sum + (farm._count?.fields ?? 0), 0);
-  return <div className="shell">
+  return <div className="shell sedap-dashboard">
     <aside className="sidebar"><div className="brand"><AgasekeMark/><div>AKEBO AI<small>AGRICULTURE</small></div></div>
       {nav.map(group => <div className="navgroup" key={group.label}><div className="navlabel">{group.label}</div>{group.items.map(item => <a href={item.href} className={`navitem ${item.active ? "active" : ""}` } key={item.name}><item.icon size={17}/>{item.name}</a>)}</div>)}
       <div className="sidebarbottom">Smart farming for Rwanda<br/><span>Knowledge in every basket.</span></div>
