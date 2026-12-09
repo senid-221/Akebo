@@ -50,3 +50,5 @@
 .dashboard-farm-row small,.farm-row-count{font-size:10px;color:#8898aa}
 .farm-row-count{white-space:nowrap}
 @media(max-width:760px){.farm-form,.farm-list{grid-template-columns:1fr}.farm-form-card{padding:17px}.farm-form-actions .btn{width:100%}.farm-item{padding:15px}}
+
+.farm-manage-link{display:inline-block;margin-top:12px;color:#172b4d;font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px}.back-link{display:inline-block;margin:-8px 0 18px;color:#525f7f;font-size:11px}
