@@ -952,3 +952,83 @@ body { font-size: 14px; line-height: 1.45; }
   .stat { padding: 12px; }
   .statvalue { font-size: 23px; }
 }
+
+
+/* Final template reconciliation: Sedap dashboard + Caremed app navigation,
+   with one consistent AKEBO agricultural palette and accessible component scale. */
+:root {
+  --akebo-canvas:#f4f5ef; --akebo-surface:#fffefa; --akebo-line:#e1e5da;
+  --akebo-green:#496b27; --akebo-green-soft:#edf2e5; --akebo-ink:#273326;
+  --akebo-muted:#596653; --akebo-subtle:#788273;
+  --akebo-focus:#76934c;
+}
+body:not(:has(.shell)) { background:var(--akebo-canvas) !important; color:var(--akebo-ink); }
+/* Type hierarchy and readable subtitle contrast */
+:where(.akebo-page,.farm-workspace,.ai-workspace,.akebo-admin-page) { color:var(--akebo-ink); }
+:where(.akebo-page-head p,.akebo-panel-head p,.farm-workspace-head p,.paneldesc,.subtitle,.akebo-muted,.auth-muted) {
+  color:var(--akebo-muted) !important; font-size:13.5px; line-height:1.45;
+}
+:where(.akebo-eyebrow,.eyebrow,.auth-eyebrow) { color:var(--akebo-subtle); font-size:11.5px; letter-spacing:1.05px; }
+:where(h1,.title,.akebo-page-head h1) { color:var(--akebo-ink); line-height:1.2; letter-spacing:-.45px; }
+:where(h2,.akebo-panel-head h2,.farm-workspace h2) { color:var(--akebo-ink); line-height:1.3; }
+:where(h3,.akebo-farm-card h3,.farm-list-item strong) { color:#354432; line-height:1.35; }
+/* Template cards: light surface, thin border, restrained shadow */
+body:not(:has(.shell)) :where(.notification-item,.season-template-card,.akebo-admin-section,.akebo-page-panel,
+.akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,.weather-summary>div,.weather-day,
+.input-stock-card,.harvest-card,.harvest-crop-card,.route-launch-card,.farm-decision-item,
+.soil-live-values>div,.farm-list-item,.task-record,.akebo-farm-card,.farmrow,.task,
+.farm-record-panel,.season-template-manager,.admin-card,.dashboard-card,.metric-card,
+.content-card,.data-card,.workspace-card,.akebo-metrics article,.akebo-farm-panel,.akebo-form,
+.soil-live-device,.disease-report-card,.field-manager,.task-manager,.farm-workspace,.ai-tool) {
+  background:var(--akebo-surface) !important; border:1px solid var(--akebo-line) !important;
+  border-radius:10px !important; box-shadow:0 2px 8px rgb(39 51 38 / 4%) !important;
+}
+/* Buttons and controls share compact dimensions, not oversized pill buttons */
+body:not(:has(.shell)) :where(button,.primary,.akebo-primary,.akebo-secondary,.akebo-admin-primary,
+.farm-decision-refresh,.farm-decision-buttons button,.soil-save,.notifications-toolbar button,
+.notification-actions button,.season-template-manager>button,.season-template-apply button) {
+  min-height:36px; border-radius:7px !important; font-size:13px !important;
+  padding:8px 12px; font-weight:600; transition:background-color .18s ease,color .18s ease,
+  border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+body:not(:has(.shell)) :where(.akebo-primary,.akebo-admin-primary,.soil-save,.auth-submit) {
+  background:var(--akebo-green) !important; color:#fff !important; border-color:var(--akebo-green) !important;
+}
+body:not(:has(.shell)) :where(.akebo-secondary) { background:#fffefa !important; color:var(--akebo-green) !important; border-color:#d9e0d2 !important; }
+body:not(:has(.shell)) :where(button,.akebo-primary,.akebo-secondary,.akebo-admin-primary,.soil-save):hover:not(:disabled) {
+  filter:brightness(.96); box-shadow:0 3px 9px rgb(39 51 38 / 9%); transform:translateY(-1px);
+}
+body:not(:has(.shell)) :where(a,.textlink,.akebo-back,.akebo-back-link,.auth-switch button) { color:var(--akebo-green); }
+body:not(:has(.shell)) :where(input,select,textarea) { border-color:#dce2d6 !important; border-radius:7px !important; color:var(--akebo-ink); }
+body:not(:has(.shell)) :where(input,select,textarea):focus { border-color:var(--akebo-focus) !important; box-shadow:0 0 0 3px rgb(118 147 76 / 13%) !important; outline:none; }
+/* Caremed-style horizontal navigation, recolored to match the farm template */
+body:not(:has(.shell)) .accountbar { background:var(--akebo-surface) !important; border-color:var(--akebo-line) !important; box-shadow:0 2px 8px rgb(39 51 38 / 4%) !important; }
+body:not(:has(.shell)) .accountbar > span strong { color:var(--akebo-green) !important; }
+body:not(:has(.shell)) .accountbar-nav a { color:#596653 !important; border-radius:7px; min-height:36px; font-size:13px; }
+body:not(:has(.shell)) .accountbar-nav a:hover { background:var(--akebo-green-soft) !important; border-color:#e1e8d7 !important; color:var(--akebo-green) !important; }
+body:not(:has(.shell)) .accountbar-nav a.active,body:not(:has(.shell)) .accountbar-nav a[aria-current="page"] {
+  color:var(--akebo-green) !important; background:var(--akebo-green-soft) !important; box-shadow:inset 0 -2px 0 var(--akebo-green) !important;
+}
+body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !important; color:#fff !important; border-color:var(--akebo-green) !important; }
+/* Icon visibility and coherent icon chips */
+:where(.akebo-farm-card-icon,.farm-list-icon,.staticon,.route-launch-icon,.farm-list-icon,.akebo-admin-icon) {
+  background:var(--akebo-green-soft) !important; color:var(--akebo-green) !important; flex-shrink:0;
+}
+:where(.akebo-farm-card-icon,.farm-list-icon,.route-launch-icon) svg { width:18px; height:18px; stroke-width:1.8; }
+:where(button,a) svg { flex-shrink:0; vertical-align:middle; }
+/* Smooth template interactions, while honoring reduced-motion preferences */
+:where(.route-launch-card,.akebo-farm-card,.farm-list-item,.weather-day,.notification-item,.season-template-card) {
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease !important;
+}
+:where(.route-launch-card,.akebo-farm-card,.farm-list-item,.weather-day,.notification-item,.season-template-card):hover {
+  border-color:#d2ddc6 !important; box-shadow:0 5px 14px rgb(39 51 38 / 7%) !important;
+}
+:where(a,button,input,select,textarea):focus-visible { outline:2px solid var(--akebo-focus) !important; outline-offset:2px; }
+@media(max-width:720px) {
+  :where(.akebo-page-head p,.akebo-panel-head p,.farm-workspace-head p,.paneldesc,.subtitle) { font-size:13px; }
+  body:not(:has(.shell)) .accountbar-nav a { padding:7px 10px; min-height:34px; }
+  body:not(:has(.shell)) :where(button,.akebo-primary,.akebo-secondary,.akebo-admin-primary) { min-height:35px; padding:7px 10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
