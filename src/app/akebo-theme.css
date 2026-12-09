@@ -607,3 +607,31 @@ button:disabled, .primary:disabled, .akebo-primary:disabled {
 }
 input, select, textarea { color: #000000; }
 input::placeholder, textarea::placeholder { color: #555555; opacity: 1; }
+
+
+/* Consistent green card surfaces across dashboard and feature routes. */
+.stat,.panel,.farm-workspace,.ai-tool,.disease-warning,.field-manager,.task-manager,
+.farm-record-panels .task-manager,.weather-summary>div,.weather-day,
+.input-stock-card,.harvest-crop-card,.akebo-farm-card,.akebo-metrics article,
+.akebo-farm-panel,.akebo-form,.soil-field-card,.route-launch-card,
+.farm-decision-item,.farm-list-item,.task-record,.farmrow,.task {
+  background: #e4f1df !important;
+  border-color: #b8d7ad !important;
+  color: #000000 !important;
+}
+.stat *, .panel *, .farm-workspace *, .ai-tool *, .disease-warning *,
+.field-manager *, .task-manager *, .akebo-farm-card *,
+.akebo-metrics article *, .akebo-farm-panel *, .akebo-form *,
+.soil-field-card *, .route-launch-card *, .weather-day *,
+.input-stock-card *, .harvest-crop-card * {
+  color: #000000;
+}
+:where(.stat,.panel,.farm-workspace,.ai-tool,.disease-warning,.field-manager,
+.task-manager,.akebo-farm-card,.akebo-metrics article,.akebo-farm-panel,
+.akebo-form,.soil-field-card,.route-launch-card,.weather-day,
+.input-stock-card,.harvest-crop-card) :where(a,.textlink,.akebo-eyebrow) {
+  color: #c82026 !important;
+}
+/* Compact system copy; retain labels, validation and real data. */
+.akebo-page-foot,.auth-small,.ai-disclaimer,.weather-source,
+.task-help,.akebo-system-reference { font-size: 12px; }
