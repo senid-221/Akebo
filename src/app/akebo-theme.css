@@ -537,3 +537,73 @@ button:disabled { opacity: .52; cursor: not-allowed; }
 .akebo-error, .akebo-admin-error, .akebo-inline-error { background: #fff4f3; border-color: #f0d2cf; color: #a32d28; }
 .akebo-admin-notice { background: #f2f8f3; border-color: #d5e6d7; color: #315b3a; }
 @media (prefers-reduced-motion: reduce) { button, .primary, .auth-submit, .akebo-primary { transition: none !important; } }
+
+
+/* User-requested AKEBO palette: black/red text, green card surfaces, black buttons. */
+:root {
+  --akebo-green-card: #e4f1df;
+  --akebo-green-card-border: #b8d7ad;
+  --akebo-text-black: #000000;
+  --akebo-text-red: #c82026;
+  --akebo-button-black: #000000;
+  --akebo-button-white: #ffffff;
+}
+/* Keep general text black; use red for links, highlights and purposeful emphasis. */
+body, main, .main, .akebo-page, .farm-workspace, .ai-workspace,
+.akebo-page p, .akebo-panel-head p, .akebo-page-foot,
+.statnote, .paneldesc, .farm-list-item small, .task-record small {
+  color: #000000;
+}
+:where(h1,h2,h3,h4,h5,h6,.title,.paneltitle,.statvalue,
+.akebo-page-head h1,.akebo-panel-head h2,.akebo-form h2) {
+  color: #000000 !important;
+}
+:where(a,.textlink,.akebo-back,.akebo-back-link,.akebo-eyebrow,
+.notification-title,.akebo-page-symbol) { color: #c82026; }
+/* Cards may use a soft green surface while preserving readable black text. */
+.akebo-metrics article,
+.akebo-farm-panel,
+.akebo-form,
+.akebo-page-panel,
+.akebo-admin-section,
+.akebo-admin-stats>div,
+.akebo-admin-device,
+.input-stock-card,
+.harvest-card,
+.route-launch-card,
+.farm-decision-item,
+.soil-live-values>div,
+.stat,.panel,.farm-workspace,.ai-tool {
+  background: #e4f1df !important;
+  border-color: #b8d7ad !important;
+  color: #000000 !important;
+}
+/* Every primary/standard action: black background and white text. */
+button, .primary, .auth-submit, .akebo-primary, .akebo-admin-primary,
+.akebo-admin-toolbar button, .akebo-admin-device-footer button,
+.notifications-toolbar button, .notification-actions button,
+.farm-decision-refresh, .farm-decision-buttons button, .soil-save {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+button:hover:not(:disabled), .primary:hover:not(:disabled),
+.auth-submit:hover:not(:disabled), .akebo-primary:hover:not(:disabled),
+.akebo-admin-primary:hover:not(:disabled) {
+  background: #c82026 !important;
+  color: #ffffff !important;
+  border-color: #c82026 !important;
+}
+button:disabled, .primary:disabled, .akebo-primary:disabled {
+  background: #333333 !important;
+  color: #ffffff !important;
+  border-color: #333333 !important;
+}
+/* Secondary controls stay white/neutral with black labels. */
+.akebo-secondary, .farm-decision-buttons button.secondary {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #cfd5cf !important;
+}
+input, select, textarea { color: #000000; }
+input::placeholder, textarea::placeholder { color: #555555; opacity: 1; }
