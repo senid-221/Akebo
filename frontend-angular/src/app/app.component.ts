@@ -15,7 +15,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <nav class="main-nav navbar-nav">
           <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><i class="ni ni-chart-bar-32 nav-icon" aria-hidden="true"></i> Overview</a>
           <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-shop nav-icon" aria-hidden="true"></i> Farms</a>
-          <a class="nav-link"><i class="ni ni-ungroup nav-icon" aria-hidden="true"></i> Fields &amp; crops</a>
+          <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-ungroup nav-icon" aria-hidden="true"></i> Fields &amp; crops</a>
           <a class="nav-link"><i class="ni ni-check-bold nav-icon" aria-hidden="true"></i> Tasks</a>
           <a class="nav-link"><i class="ni ni-basket nav-icon" aria-hidden="true"></i> Harvests</a>
           <a class="nav-link"><i class="ni ni-umbrella-13 nav-icon" aria-hidden="true"></i> Weather</a>
