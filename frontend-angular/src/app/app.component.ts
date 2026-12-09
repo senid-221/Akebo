@@ -16,8 +16,9 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><i class="ni ni-chart-bar-32 nav-icon" aria-hidden="true"></i> Overview</a>
           <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-shop nav-icon" aria-hidden="true"></i> Farms</a>
           <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-ungroup nav-icon" aria-hidden="true"></i> Fields &amp; crops</a>
-          <a class="nav-link"><i class="ni ni-check-bold nav-icon" aria-hidden="true"></i> Tasks</a>
-          <a class="nav-link"><i class="ni ni-basket nav-icon" aria-hidden="true"></i> Harvests</a>
+          <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-check-bold nav-icon" aria-hidden="true"></i> Tasks</a>
+          <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-basket nav-icon" aria-hidden="true"></i> Harvests</a>
+          <a class="nav-link" routerLink="/farms" routerLinkActive="active"><i class="ni ni-cart nav-icon" aria-hidden="true"></i> Inputs &amp; costs</a>
           <a class="nav-link"><i class="ni ni-umbrella-13 nav-icon" aria-hidden="true"></i> Weather</a>
           <a class="nav-link"><i class="ni ni-settings-gear-65 nav-icon" aria-hidden="true"></i> Soil &amp; sensors</a>
           <a class="nav-link"><i class="ni ni-planet nav-icon" aria-hidden="true"></i> Crop doctor</a>
