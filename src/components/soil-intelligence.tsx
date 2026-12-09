@@ -92,7 +92,7 @@ export function SoilIntelligence({ farms, inspectorMode = false }: { farms: Soil
       return <article className="soil-field-card" key={field.id}>
         <div className="soil-field-title"><strong>{farm.name} / {field.name}</strong><span>{fieldRecords.length} record{fieldRecords.length === 1 ? "" : "s"}</span></div>
         {!inspectorMode && <SoilInspectorAssignments fieldId={field.id}/>}
-        <SoilLiveMonitor fieldId={field.id}/>
+        <SoilLiveMonitor fieldId={field.id} inspectorMode={inspectorMode}/>
         <div className="soil-form-grid">
           <label>Test date<input type="date" value={draft.testDate} onChange={e => update(field.id, "testDate", e.target.value)}/></label>
           <label>Data source<select value={draft.sourceType} onChange={e => update(field.id, "sourceType", e.target.value)}><option value="LAB_MEASURED">Laboratory measured</option><option value="FARMER_ENTERED">Farmer entered</option><option value="ESTIMATED">Estimated (not measured)</option></select></label>
