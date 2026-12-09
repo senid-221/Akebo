@@ -32,7 +32,7 @@ function InspectorWorkspace() {
     </header>
     <section className="akebo-metrics"><article><span>Assigned farms</span><strong>{loading ? "—" : farms.length}</strong></article><article><span>Assigned fields</span><strong>{loading ? "—" : count}</strong></article></section>
     {error && <p className="akebo-error" role="alert">{error}</p>}
-    {loading ? <section className="akebo-farm-panel"><div className="akebo-empty">Loading assigned fields…</div></section> : count ? <SoilIntelligence farms={farms}/> : <section className="akebo-farm-panel"><div className="akebo-empty"><ClipboardCheck size={30}/><strong>No fields assigned yet</strong><span>A farm owner must add your registered AKEBO account as a soil inspector for one or more fields.</span><Link className="akebo-primary" href="/soil">Open soil workspace</Link></div></section>}
+    {loading ? <section className="akebo-farm-panel"><div className="akebo-empty">Loading assigned fields…</div></section> : count ? <SoilIntelligence farms={farms} inspectorMode/> : <section className="akebo-farm-panel"><div className="akebo-empty"><ClipboardCheck size={30}/><strong>No fields assigned yet</strong><span>A farm owner must add your registered AKEBO account as a soil inspector for one or more fields.</span><Link className="akebo-primary" href="/soil">Open soil workspace</Link></div></section>}
   </main>;
 }
 export default function SoilInspectorPage(){return <AuthShell showWorkspace={false}><InspectorWorkspace/></AuthShell>;}
