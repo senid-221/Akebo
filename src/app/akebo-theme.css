@@ -386,3 +386,64 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 @media(max-width:480px) {
  .accountbar-nav a { padding:7px 8px; font-size:13.5px; }
 }
+
+
+/* AKEBO high-contrast brand palette: black/red typography and black buttons. */
+:root {
+  --akebo-ink: #000000;
+  --akebo-red: #c82026;
+  --akebo-button-bg: #000000;
+  --akebo-button-text: #ffffff;
+}
+html, body, .main, .akebo-page, .farm-workspace, .ai-workspace {
+  color: #000000;
+}
+h1, h2, h3, h4, h5, h6,
+.title, .paneltitle, .statvalue,
+.akebo-page-head h1, .akebo-panel-head h2,
+.akebo-form h2, .farm-workspace-head h2,
+.farm-workspace-head h3 {
+  color: #000000 !important;
+}
+a, .textlink, .akebo-back, .akebo-back-link,
+.akebo-page-symbol, .akebo-eyebrow,
+.navitem.active, .notification-title,
+.farm-decision-priority.high {
+  color: #c82026;
+}
+.akebo-error, .akebo-inline-error, .farm-decision-error,
+.akebo-admin-error, [role="alert"] {
+  color: #c82026;
+}
+/* Standard buttons: black surface with clearly readable white label. */
+button, .primary, .auth-submit, .akebo-primary,
+.akebo-admin-primary, .farm-decision-refresh,
+.farm-decision-buttons button, .soil-save,
+.akebo-admin-toolbar button, .akebo-admin-device-footer button,
+.notifications-toolbar button, .notification-actions button {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+button:hover, .primary:hover, .auth-submit:hover,
+.akebo-primary:hover, .akebo-admin-primary:hover {
+  background: #c82026 !important;
+  color: #ffffff !important;
+  border-color: #c82026 !important;
+}
+button:disabled, .primary:disabled, .akebo-primary:disabled {
+  background: #333333 !important;
+  color: #ffffff !important;
+  opacity: .65;
+}
+input, select, textarea {
+  color: #000000;
+}
+input::placeholder, textarea::placeholder {
+  color: #666666;
+  opacity: 1;
+}
+@media (prefers-contrast: more) {
+  body, .main, .akebo-page { color: #000000; }
+  button, .primary, .akebo-primary { border-width: 2px !important; }
+}
