@@ -2,7 +2,7 @@ name: AKEBO CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, migration/angular-argon]
   pull_request:
     branches: [main]
 
