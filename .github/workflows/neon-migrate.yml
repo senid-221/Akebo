@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: "Type MIGRATE to apply pending Prisma migrations to the configured Neon database"
+        description: "Type exactly MIGRATE to apply pending Prisma migrations"
         required: true
         type: string
 
@@ -17,9 +17,28 @@ concurrency:
 
 jobs:
   migrate:
-    if: ${{ inputs.confirm == 'MIGRATE' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Validate migration confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRMATION" != "MIGRATE" ]; then
+            echo "::error::Migration not started. Enter exactly MIGRATE in the confirmation field."
+            exit 1
+          fi
+          echo "Migration confirmation accepted."
+
+      - name: Verify database secret is configured
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Repository Actions secret DATABASE_URL is missing."
+            exit 1
+          fi
+          echo "DATABASE_URL secret is present (value hidden)."
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -36,7 +55,17 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
+      - name: Check migration status
+        run: npx prisma migrate status
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
       - name: Apply pending migrations to Neon
         run: npm run db:deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Verify migration status after deployment
+        run: npx prisma migrate status
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
