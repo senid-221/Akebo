@@ -6,15 +6,18 @@ import { prisma } from "@/lib/prisma";
 export const runtime = "nodejs";
 
 const optionalReading = z.number().finite().optional().nullable();
+const nonNegativeReading = z.number().finite().min(0).max(1_000_000).optional().nullable();
+const moistureReading = z.number().finite().min(0).max(100).optional().nullable();
+const temperatureReading = z.number().finite().min(-80).max(100).optional().nullable();
 const schema = z.object({
   measuredAt: z.string().datetime({ offset: true }).optional(),
   ph: z.number().finite().min(0).max(14).optional().nullable(),
-  nitrogen: optionalReading, nitrogenUnit: z.string().trim().min(1).max(30).optional().nullable(),
-  phosphorus: optionalReading, phosphorusUnit: z.string().trim().min(1).max(30).optional().nullable(),
-  potassium: optionalReading, potassiumUnit: z.string().trim().min(1).max(30).optional().nullable(),
-  moisture: optionalReading, moistureUnit: z.string().trim().min(1).max(30).optional().nullable(),
-  temperature: optionalReading, temperatureUnit: z.string().trim().min(1).max(30).optional().nullable(),
-  ec: optionalReading, ecUnit: z.string().trim().min(1).max(30).optional().nullable(),
+  nitrogen: nonNegativeReading, nitrogenUnit: z.string().trim().min(1).max(30).optional().nullable(),
+  phosphorus: nonNegativeReading, phosphorusUnit: z.string().trim().min(1).max(30).optional().nullable(),
+  potassium: nonNegativeReading, potassiumUnit: z.string().trim().min(1).max(30).optional().nullable(),
+  moisture: moistureReading, moistureUnit: z.string().trim().min(1).max(30).optional().nullable(),
+  temperature: temperatureReading, temperatureUnit: z.string().trim().min(1).max(30).optional().nullable(),
+  ec: nonNegativeReading, ecUnit: z.string().trim().min(1).max(30).optional().nullable(),
   calibrationStatus: z.string().trim().max(60).optional().nullable(),
   measurementMethod: z.string().trim().max(120).optional().nullable(),
 }).superRefine((value, ctx) => {
