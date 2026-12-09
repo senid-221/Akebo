@@ -63,7 +63,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ fi
         ...parsed.data, field: { connect: { id: fieldId } },
         testDate: new Date(parsed.data.testDate + "T12:00:00.000Z"),
         labName: parsed.data.labName || null, sampleId: parsed.data.sampleId || null,
-        notes: parsed.data.notes || null, recordedByUserId: user.id,
+        notes: parsed.data.notes || null, recordedByUser: { connect: { id: user.id } },
       },
       include: { recordedByUser: { select: { name: true } } },
     });
