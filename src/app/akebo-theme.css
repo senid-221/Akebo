@@ -1203,3 +1203,58 @@ body:not(:has(.shell)) .accountbar > button:hover { background:#ff0030; }
 @media(prefers-reduced-motion:reduce) {
   body:not(:has(.shell)) .accountbar-nav a { transition:none; }
 }
+
+
+/* Step 3 — Caremed card surfaces for non-dashboard application pages. */
+body:not(:has(.shell)) :where(
+  .notification-item,.season-template-card,.akebo-admin-section,.akebo-page-panel,
+  .akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,.weather-summary>div,
+  .weather-day,.input-stock-card,.harvest-card,.harvest-crop-card,.route-launch-card,
+  .farm-decision-item,.soil-live-values>div,.farm-list-item,.task-record,.akebo-farm-card,
+  .farmrow,.task,.farm-record-panel,.season-template-manager,.admin-card,
+  .dashboard-card,.metric-card,.content-card,.data-card,.workspace-card,
+  .akebo-metrics article,.akebo-farm-panel,.akebo-form,.soil-live-device,
+  .disease-report-card,.field-manager,.task-manager,.farm-workspace,.ai-tool
+) {
+  border-radius:8px !important;
+  border-color:#e9eaf2 !important;
+  box-shadow:0 5px 18px rgb(40 50 144 / 6%) !important;
+  transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease;
+}
+body:not(:has(.shell)) :where(
+  .notification-item,.season-template-card,.akebo-admin-section,.akebo-page-panel,
+  .akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,.weather-summary>div,
+  .weather-day,.input-stock-card,.harvest-card,.harvest-crop-card,.route-launch-card,
+  .farm-decision-item,.soil-live-values>div,.farm-list-item,.task-record,.akebo-farm-card,
+  .farmrow,.task,.farm-record-panel,.season-template-manager,.admin-card,
+  .dashboard-card,.metric-card,.content-card,.data-card,.workspace-card,
+  .akebo-metrics article,.akebo-farm-panel,.akebo-form,.soil-live-device,
+  .disease-report-card
+):hover {
+  border-color:#dfe2f5 !important;
+  box-shadow:0 9px 24px rgb(40 50 144 / 9%) !important;
+}
+body:not(:has(.shell)) :where(.akebo-metrics article,.akebo-admin-stats>div,.metric-card) {
+  padding:18px !important;
+}
+body:not(:has(.shell)) :where(.akebo-page-panel,.akebo-admin-section,.akebo-farm-panel,.akebo-form) {
+  padding:clamp(14px,2vw,22px) !important;
+}
+body:not(:has(.shell)) :where(.farm-list-item,.task-record,.notification-item,.season-template-card) {
+  background:#fff !important;
+}
+@media(max-width:700px) {
+  body:not(:has(.shell)) :where(.akebo-page-panel,.akebo-admin-section,.akebo-farm-panel,.akebo-form) {
+    padding:13px !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  body:not(:has(.shell)) :where(.notification-item,.season-template-card,.akebo-admin-section,
+    .akebo-page-panel,.akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,
+    .weather-summary>div,.weather-day,.input-stock-card,.harvest-card,.harvest-crop-card,
+    .route-launch-card,.farm-decision-item,.soil-live-values>div,.farm-list-item,
+    .task-record,.akebo-farm-card,.farmrow,.task,.farm-record-panel,.season-template-manager,
+    .admin-card,.dashboard-card,.metric-card,.content-card,.data-card,.workspace-card) {
+    transition:none !important;
+  }
+}
