@@ -81,8 +81,23 @@ export async function destroyCurrentSession() {
 export function isSameOriginRequest(request: Request & { nextUrl?: URL }): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
+
   try {
-    return new URL(origin).origin === (request.nextUrl?.origin ?? new URL(request.url).origin);
+    const requestOrigin = request.nextUrl?.origin ?? new URL(request.url).origin;
+    const normalizedOrigin = new URL(origin).origin;
+    if (normalizedOrigin === requestOrigin) return true;
+
+    // Allow only explicitly configured frontend origins (for example, the
+    // Render static-site domain when /api is reverse-proxied to this backend).
+    const allowedOrigins = (process.env.AKEBO_ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => {
+        try { return new URL(value).origin; } catch { return ""; }
+      });
+
+    return allowedOrigins.includes(normalizedOrigin);
   } catch {
     return false;
   }
