@@ -22,6 +22,7 @@ model User {
   notifications FarmNotification[]
   seasonTemplates FarmSeasonTemplate[]
   soilInspectorAssignments SoilFieldInspector[]
+  recordedSoilTests SoilTestRecord[]
 
   @@index([createdAt])
 }
@@ -260,6 +261,7 @@ model SoilTestRecord {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   recordedByUserId String?
+  recordedByUser User? @relation("SoilTestRecordedBy", fields: [recordedByUserId], references: [id], onDelete: SetNull)
 
   @@index([fieldId, testDate])
   @@index([recordedByUserId, testDate])
