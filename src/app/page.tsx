@@ -8,7 +8,7 @@ import { AgasekeMark } from "@/components/agaseke-mark";
 
 const nav = [
   { label: "WORKSPACE", items: [{ name: "Overview", href: "/", icon: Activity, active: true }, { name: "My farms & fields", href: "/farms", icon: MapPinned }, { name: "Farm workspace", href: "/farm-workspace", icon: Tractor }] },
-  { label: "INTELLIGENCE", items: [{ name: "AI Advisor", href: "/ai-advisor", icon: MessageCircle }, { name: "Crop health", href: "/crop-health", icon: Leaf }, { name: "Soil & sensors", href: "/soil", icon: Sprout }, { name: "Weather & climate", href: "/weather", icon: CloudSun }, { name: "National intelligence", href: "/intelligence", icon: ChartColumn }] },
+  { label: "INTELLIGENCE", items: [{ name: "AI Advisor", href: "/ai-advisor", icon: MessageCircle }, { name: "Crop health", href: "/crop-health", icon: Leaf }, { name: "Soil & sensors", href: "/soil", icon: Sprout }, { name: "Soil Inspector", href: "/soil-inspector", icon: ShieldCheck }, { name: "Weather & climate", href: "/weather", icon: CloudSun }, { name: "National intelligence", href: "/intelligence", icon: ChartColumn }] },
   { label: "FARM OPERATIONS", items: [{ name: "Tasks & calendar", href: "/tasks", icon: CalendarDays }, { name: "Inputs & costs", href: "/inputs-costs", icon: Wallet }, { name: "Harvest records", href: "/harvests", icon: Wheat }, { name: "Alerts & reviews", href: "/alerts", icon: ShieldCheck }, { name: "Yield intelligence", href: "/yield-intelligence", icon: ChartColumn }] },
 ];
 
