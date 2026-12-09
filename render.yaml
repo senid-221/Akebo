@@ -2,8 +2,9 @@ services:
   - type: web
     name: akebo
     runtime: static
+    rootDir: frontend-angular
     buildCommand: npm install && npm run build
-    staticPublishPath: ./frontend-angular/dist/akebo
+    staticPublishPath: dist/akebo
     routes:
       - type: rewrite
         source: /api/*
