@@ -21,6 +21,7 @@ model User {
   farms        Farm[]
   notifications FarmNotification[]
   seasonTemplates FarmSeasonTemplate[]
+  soilInspectorAssignments SoilFieldInspector[]
 
   @@index([createdAt])
 }
@@ -81,6 +82,7 @@ model Field {
   harvests    Harvest[]
   soilTests   SoilTestRecord[]
   soilSensorDevices SoilSensorDevice[]
+  soilInspectors SoilFieldInspector[]
   recommendations FarmRecommendation[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -257,8 +259,10 @@ model SoilTestRecord {
   notes           String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  recordedByUserId String?
 
   @@index([fieldId, testDate])
+  @@index([recordedByUserId, testDate])
 }
 
 
@@ -389,4 +393,18 @@ model FarmInput {
 
   @@index([fieldId, purchasedAt])
   @@index([category, purchasedAt])
+}
+
+
+model SoilFieldInspector {
+  id             String   @id @default(cuid())
+  fieldId        String
+  field          Field    @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedByUserId String
+  createdAt      DateTime @default(now())
+
+  @@unique([fieldId, userId])
+  @@index([userId, createdAt])
 }
