@@ -17,7 +17,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { fieldId } = await context.params;
-  const field = await prisma.field.findFirst({ where: { id: fieldId, farm: { ownerId: user.id } }, select: { id: true } });
+  const field = await prisma.field.findFirst({ where: { id: fieldId, OR: [{ farm: { ownerId: user.id } }, { soilInspectors: { some: { userId: user.id } } }] }, select: { id: true } });
   if (!field) return NextResponse.json({ error: "Field not found." }, { status: 404 });
   const devices = await prisma.soilSensorDevice.findMany({
     where: { fieldId }, orderBy: { createdAt: "desc" },
