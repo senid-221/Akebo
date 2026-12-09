@@ -1336,3 +1336,14 @@ body:not(:has(.shell)) .auth-card .auth-switch button { color:#c82026 !important
 body:not(:has(.shell)) .auth-card .auth-switch button:hover { color:#171717 !important; }
 body:not(:has(.shell)) :where(.notification-item,.season-template-card,.akebo-admin-section,.akebo-page-panel,.akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,.weather-summary>div,.weather-day,.input-stock-card,.harvest-card,.harvest-crop-card,.route-launch-card,.farm-decision-item,.soil-live-values>div,.farm-list-item,.task-record,.akebo-farm-card,.farmrow,.task,.farm-record-panel,.season-template-manager,.admin-card,.dashboard-card,.metric-card,.content-card,.data-card,.workspace-card,.akebo-metrics article,.akebo-farm-panel,.akebo-form,.soil-live-device,.disease-report-card,.field-manager,.task-manager,.farm-workspace,.ai-tool) { box-shadow:0 4px 14px rgb(0 0 0 / 4%) !important; }
 body:not(:has(.shell)) :where(.notification-item,.season-template-card,.akebo-admin-section,.akebo-page-panel,.akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,.weather-summary>div,.weather-day,.input-stock-card,.harvest-card,.harvest-crop-card,.route-launch-card,.farm-decision-item,.soil-live-values>div,.farm-list-item,.task-record,.akebo-farm-card,.farmrow,.task,.farm-record-panel,.season-template-manager,.admin-card,.dashboard-card,.metric-card,.content-card,.data-card,.workspace-card,.akebo-metrics article,.akebo-farm-panel,.akebo-form,.soil-live-device,.disease-report-card,.field-manager,.task-manager,.farm-workspace,.ai-tool):hover { box-shadow:0 7px 20px rgb(0 0 0 / 7%) !important; }
+
+
+/* Keep dashboard shell navigation consistent with the requested black/red action palette. */
+body:has(.shell) .accountbar strong { color:#171717 !important; }
+body:has(.shell) .accountbar-nav a { color:#171717 !important; }
+body:has(.shell) .accountbar-nav a:hover { color:#c82026 !important; background:#fff0f0 !important; }
+body:has(.shell) .accountbar-nav a.active,
+body:has(.shell) .accountbar-nav a[aria-current="page"] { color:#c82026 !important; background:#fff0f0 !important; box-shadow:inset 0 -2px 0 #c82026 !important; }
+body:has(.shell) .accountbar>button { background:#171717 !important; color:#fff !important; border:1px solid #171717 !important; }
+body:has(.shell) .accountbar>button:hover { background:#c82026 !important; border-color:#c82026 !important; }
+body:has(.shell) .accountbar-nav a:focus-visible { outline:2px solid #c82026 !important; outline-offset:2px; }
