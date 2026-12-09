@@ -17,7 +17,7 @@ type Reading = {
 type Device = { id: string; name: string; provider: string; model: string | null; serialNumber: string | null;
   lastSeenAt: string | null; status: "LIVE" | "STALE"; ageSeconds: number | null; reading: Reading | null };
 
-export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
+export function SoilLiveMonitor({ fieldId, inspectorMode = false }: { fieldId: string; inspectorMode?: boolean }) {
   const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
@@ -75,7 +75,7 @@ export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
   const reportedCalibration = calibrationReports[0] || "Not reported by device";
 
   return <section className="soil-live-monitor">
-    <details className="soil-sensor-connect soil-install-wizard" open>
+    {!inspectorMode && <details className="soil-sensor-connect soil-install-wizard" open>
       <summary><Plus size={13}/> Sensor installation wizard · {registered ? "Device registered" : "Start setup"}</summary>
       <div className="soil-intelligence-note">Follow these steps when installing an ESP32-S3 / SIM7670G node and an RS485 soil probe. AKEBO cannot remotely test physical wiring, modem signal, or probe calibration; those checks must be confirmed at the device.</div>
       <ol className="soil-install-steps">
@@ -86,7 +86,7 @@ export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
         <li><strong>5. Review calibration evidence</strong><span>Compare the probe with an appropriate reference method and record the method and result. A device-reported calibration label is metadata, not independent verification.</span><small>Device-reported status: {reportedCalibration}</small></li>
       </ol>
       <div className="soil-intelligence-note">Do not enter guessed Modbus addresses, register scales, UART pins, or N/P/K units. Low-cost NPK probes provide indicative readings and should not replace a laboratory soil test for fertilizer decisions.</div>
-    </details>
+    </details>}
     <div className="soil-field-title"><strong><Activity size={14}/> Live sensor readings</strong><button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh live sensor readings"><RefreshCw size={13}/></button></div>
     <p className="soil-intelligence-note">Readings come directly from a registered field device. The dashboard refreshes every 20 seconds; a reading is marked live only when received within 5 minutes.</p>
     {devices.length === 0 && <p className="soil-message">No sensor connected to this field yet.</p>}
@@ -106,7 +106,7 @@ export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
       </> : <p className="soil-message">No readings received in the last 24 hours.</p>}
       <SensorCalibrationPanel fieldId={fieldId} deviceId={device.id}/>
     </article>)}
-    <details className="soil-sensor-connect">
+    {!inspectorMode && <details className="soil-sensor-connect">
       <summary><Plus size={13}/> Connect a soil sensor / API</summary>
       <div className="soil-form-grid">
         <label>Device name<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Field 1 sensor"/></label>
@@ -119,7 +119,7 @@ export function SoilLiveMonitor({ fieldId }: { fieldId: string }) {
         <code>{token}</code><button type="button" onClick={() => void copy(token)}><Copy size={12}/> Copy token</button>
         <small>POST {ingestUrl} with Authorization: Bearer YOUR_TOKEN. Send JSON with measuredAt (ISO timestamp), pH, nitrogen, phosphorus, potassium and each N/P/K unit.</small>
       </div>}
-    </details>
+    </details>}
     {message && <p className="soil-message" role="status">{message}</p>}
   </section>;
 }
