@@ -1250,3 +1250,78 @@ body:not(:has(.shell)) :where(.akebo-secondary) { background:#fff !important; co
 @media(prefers-reduced-motion:reduce) {
   body:has(.shell) *,body:not(:has(.shell)) * { transition:none !important; animation:none !important; }
 }
+
+
+/* Shared AKEBO UI consistency: keep every authenticated route visually aligned
+   with the Overview (Sedap) workspace instead of switching to Caremed colors. */
+body:not(:has(.shell)) {
+  --akebo-green:#00b074;
+  --akebo-green-soft:rgb(0 176 116 / 15%);
+  --akebo-ink:#333333;
+  --akebo-line:#ebebeb;
+  --akebo-surface:#ffffff;
+  --akebo-canvas:#f3f2f7;
+  --akebo-focus:#00b074;
+  background:#f3f2f7 !important;
+  color:#333333 !important;
+  font-family:'Barlow',ui-sans-serif,system-ui,sans-serif !important;
+}
+body:not(:has(.shell)) .accountbar {
+  background:#fff !important; border-color:#ebebeb !important;
+  color:#464255 !important; box-shadow:0 4px 8px rgb(0 0 0 / 4%) !important;
+}
+body:not(:has(.shell)) .accountbar-nav a,
+body:not(:has(.shell)) .accountbar > span strong {
+  color:#464255 !important; font-family:'Barlow',sans-serif !important;
+}
+body:not(:has(.shell)) .accountbar-nav a:hover,
+body:not(:has(.shell)) .accountbar-nav a.active,
+body:not(:has(.shell)) .accountbar-nav a[aria-current="page"] {
+  color:#00b074 !important; background:rgb(0 176 116 / 15%) !important;
+  border-color:transparent !important; box-shadow:inset 0 -2px 0 #00b074 !important;
+}
+body:not(:has(.shell)) .accountbar > button,
+body:not(:has(.shell)) .accountbar > button:hover {
+  background:#00b074 !important; color:#fff !important; border-color:#00b074 !important;
+}
+body:not(:has(.shell)) .auth-screen { background:#f3f2f7 !important; }
+body:not(:has(.shell)) .auth-card { border:0 !important; border-radius:14px !important; box-shadow:0 4px 8px rgb(0 0 0 / 4%) !important; }
+body:not(:has(.shell)) .auth-card h1 { color:#464255 !important; }
+body:not(:has(.shell)) .auth-card .auth-submit,
+body:not(:has(.shell)) .auth-card .auth-submit:hover:not(:disabled) {
+  background:#00b074 !important; color:#fff !important; border-color:#00b074 !important; border-radius:8px !important;
+}
+body:not(:has(.shell)) .auth-card .auth-switch button,
+body:not(:has(.shell)) :where(a,.textlink,.akebo-back,.akebo-back-link) { color:#00b074 !important; }
+body:not(:has(.shell)) :where(.akebo-farm-panel,.akebo-form,.akebo-metrics article,.akebo-farm-card,
+.weather-summary>div,.weather-day,.weather-live-card,.weather-hour,.akebo-page-panel,
+.notification-item,.season-template-card,.task-record,.farm-list-item,.input-stock-card,
+harvest-card,.harvest-crop-card,.route-launch-card,.soil-field-card,.akebo-admin-section,
+.akebo-admin-stats>div,.akebo-admin-device,.soil-live-values>div,.farm-decision-item,
+.farm-record-panel,.season-template-manager,.admin-card,.dashboard-card,.metric-card,
+.content-card,.data-card,.workspace-card,.field-manager,.task-manager,.farm-workspace,.ai-tool) {
+  background:#fff !important; border:0 !important; border-radius:14px !important;
+  box-shadow:0 4px 8px rgb(0 0 0 / 4%) !important;
+}
+body:not(:has(.shell)) :where(.akebo-primary,.akebo-admin-primary,.soil-save,.primary) {
+  min-height:48px !important; border-radius:10px !important; background:#00b074 !important;
+  color:#fff !important; border-color:#00b074 !important; font-family:'Barlow',sans-serif !important;
+}
+body:not(:has(.shell)) :where(.akebo-secondary,.pill) {
+  min-height:42px; border-radius:10px !important; background:#fff !important;
+  color:#464255 !important; border-color:#ebebeb !important;
+}
+body:not(:has(.shell)) :where(input,select,textarea) { border-color:#ebebeb !important; border-radius:8px !important; }
+body:not(:has(.shell)) :where(input,select,textarea):focus { border-color:#00b074 !important; box-shadow:0 0 0 3px rgb(0 176 116 / 13%) !important; }
+body:not(:has(.shell)) :where(.akebo-farm-card-icon,.farm-list-icon,.staticon,.route-launch-icon,.akebo-admin-icon) {
+  background:rgb(0 176 116 / 15%) !important; color:#00b074 !important;
+}
+body:not(:has(.shell)) :where(.akebo-page-head h1,.akebo-panel-head h2,.akebo-form h2,.akebo-farm-card h3,
+.akebo-metrics article strong,.weather-summary strong,.weather-live-main strong,.weather-section-title,
+.task-item-main strong,.task-record-info strong,.farm-list-item strong,.task-manager h3,.field-manager h3) {
+  color:#464255 !important; font-family:'Barlow',sans-serif !important;
+}
+@media(max-width:720px) {
+  body:not(:has(.shell)) .accountbar-nav a { min-height:38px; padding:8px 10px; }
+  body:not(:has(.shell)) :where(.akebo-primary,.akebo-secondary,.akebo-admin-primary,.primary) { min-height:40px !important; }
+}
