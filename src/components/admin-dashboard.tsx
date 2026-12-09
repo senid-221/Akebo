@@ -77,7 +77,7 @@ export function AdminDashboard({ adminEmail, sensorAdmin, agricultureOfficial }:
   return <main className="akebo-admin-page">
     <header className="akebo-admin-header">
       <Link href="/" className="akebo-admin-back"><ArrowLeft size={15}/> AKEBO workspace</Link>
-      <div><span className="akebo-admin-eyebrow">CONTROL CENTRE</span><h1>Administration</h1><p>Manage sensor access, review crop observations and publish verified agriculture advisories.</p></div>
+      <div><span className="akebo-admin-eyebrow">CONTROL CENTRE</span><h1>Administration</h1></div>
       <div className="akebo-admin-account"><ShieldCheck size={14}/> {adminEmail}</div>
     </header>
     <section className="akebo-admin-stats">
@@ -86,12 +86,12 @@ export function AdminDashboard({ adminEmail, sensorAdmin, agricultureOfficial }:
       {agricultureOfficial && <div><small>Verified observations</small><strong>{loading ? "…" : intelligence?.verifiedReports ?? "Suppressed"}</strong></div>}
       {agricultureOfficial && <div><small>Active advisories</small><strong>{loading ? "…" : intelligence?.activeAlerts ?? "Suppressed"}</strong></div>}
     </section>
-    <div className="akebo-admin-toolbar"><span>Signed in as {adminEmail}</span><button type="button" onClick={() => void load()} disabled={loading || !agricultureOfficial}><RefreshCw size={14}/> Refresh</button></div>
+    <div className="akebo-admin-toolbar"><button type="button" onClick={() => void load()} disabled={loading || !agricultureOfficial}><RefreshCw size={14}/> Refresh</button></div>
     {error && <div className="akebo-admin-error" role="alert">{error}</div>}
     {notice && <div className="akebo-admin-notice" role="status">{notice}</div>}
     {agricultureOfficial && <>
       <section className="akebo-admin-section">
-        <div className="akebo-admin-section-head"><div><span className="akebo-admin-eyebrow">OFFICIAL REVIEW</span><h2>Crop observation queue</h2><p>Review farmer-submitted reports. Verification does not automatically confirm a wider outbreak.</p></div><span className="akebo-admin-count">{reviews.length} pending</span></div>
+        <div className="akebo-admin-section-head"><div><span className="akebo-admin-eyebrow">OFFICIAL REVIEW</span><h2>Crop observation queue</h2></div><span className="akebo-admin-count">{reviews.length} pending</span></div>
         {loading ? <div className="akebo-admin-empty">Loading review queue…</div> : reviews.length === 0 ? <div className="akebo-admin-empty"><CheckCircle2 size={22}/> No pending observations require review.</div> : <div className="akebo-admin-device-list">{reviews.map(report => <article className="akebo-admin-device" key={report.id}>
           <div className="akebo-admin-device-top"><div><h2>{report.crop} · {report.suspectedIssue}</h2><p>{report.farm.district || "District not recorded"}{report.farm.sector ? ` · ${report.farm.sector}` : ""} · observed {new Date(report.observedAt).toLocaleDateString()}</p></div><span className="akebo-admin-status">{report.severity}</span></div>
           <p className="akebo-admin-report-text">{report.symptoms}</p>
@@ -99,7 +99,7 @@ export function AdminDashboard({ adminEmail, sensorAdmin, agricultureOfficial }:
         </article>)}</div>}
       </section>
       <section className="akebo-admin-section">
-        <div className="akebo-admin-section-head"><div><span className="akebo-admin-eyebrow">PUBLIC ADVISORIES</span><h2>Publish agriculture alert</h2><p>Alerts are sent only to farmer accounts matching the selected district and optional crop.</p></div><BellRing size={20}/></div>
+        <div className="akebo-admin-section-head"><div><span className="akebo-admin-eyebrow">PUBLIC ADVISORIES</span><h2>Publish agriculture alert</h2></div><BellRing size={20}/></div>
         <form className="akebo-admin-alert-form" onSubmit={issueAlert}>
           <label>Alert title<input value={title} onChange={e => setTitle(e.target.value)} minLength={5} maxLength={120} required placeholder="Short advisory title"/></label>
           <label>District<select value={district} onChange={e => setDistrict(e.target.value)} required><option value="">Choose district</option>{districts.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
@@ -111,11 +111,11 @@ export function AdminDashboard({ adminEmail, sensorAdmin, agricultureOfficial }:
         </form>
       </section>
       <section className="akebo-admin-section">
-        <div className="akebo-admin-section-head"><div><span className="akebo-admin-eyebrow">NATIONAL VIEW</span><h2>Agriculture intelligence</h2><p>Aggregated data with small groups suppressed for privacy.</p></div><Activity size={20}/></div>
+        <div className="akebo-admin-section-head"><div><span className="akebo-admin-eyebrow">NATIONAL VIEW</span><h2>Agriculture intelligence</h2></div><Activity size={20}/></div>
         {intelligence && <div className="akebo-admin-intelligence"><div><small>Reports in last 365 days</small><strong>{intelligence.totalReports ?? "Suppressed"}</strong></div><div><small>Verified reports</small><strong>{intelligence.verifiedReports ?? "Suppressed"}</strong></div><div><small>Active alerts</small><strong>{intelligence.activeAlerts ?? "Suppressed"}</strong></div></div>}
         {intelligence && <p className="akebo-admin-disclaimer"><AlertTriangle size={14}/> {intelligence.notice}</p>}
       </section>
-      <section className="akebo-admin-section"><div className="akebo-admin-section-head"><div><h2>Recent advisories</h2><p>Current published alerts.</p></div></div>{alerts.length ? <div className="akebo-admin-device-list">{alerts.map(alert => <article className="akebo-admin-device" key={alert.id}><div className="akebo-admin-device-top"><div><h2>{alert.title}</h2><p>{alert.district}{alert.crop ? ` · ${alert.crop}` : ""} · {alert.level}</p></div><span className="akebo-admin-status">{new Date(alert.expiresAt).toLocaleDateString()}</span></div></article>)}</div> : <div className="akebo-admin-empty">No active advisories.</div>}</section>
+      <section className="akebo-admin-section"><div className="akebo-admin-section-head"><div><h2>Recent advisories</h2></div></div>{alerts.length ? <div className="akebo-admin-device-list">{alerts.map(alert => <article className="akebo-admin-device" key={alert.id}><div className="akebo-admin-device-top"><div><h2>{alert.title}</h2><p>{alert.district}{alert.crop ? ` · ${alert.crop}` : ""} · {alert.level}</p></div><span className="akebo-admin-status">{new Date(alert.expiresAt).toLocaleDateString()}</span></div></article>)}</div> : <div className="akebo-admin-empty">No active advisories.</div>}</section>
     </>}
     {!agricultureOfficial && <div className="akebo-admin-empty">Your account has device administration access. Use the sensor management workspace to monitor and control registered devices.</div>}
     <footer className="akebo-admin-disclaimer">AKEBO administration · Access is restricted by server-side email allowlists. All review decisions and alerts are recorded.</footer>
