@@ -1304,3 +1304,16 @@ body:not(:has(.shell)) :where(.farm-list-item,.task-record,.notification-item,.s
 @media(prefers-reduced-motion:reduce) {
   .auth-form input,.auth-card .auth-submit { transition:none !important; }
 }
+
+
+/* Current page indicator for authenticated Caremed navigation. */
+.accountbar-nav a.active,
+.accountbar-nav a[aria-current="page"] {
+  color: #c82026;
+  background: #fff0f0;
+  box-shadow: inset 0 -2px 0 #c82026;
+}
+.accountbar-nav a:focus-visible {
+  outline: 2px solid #c82026;
+  outline-offset: 2px;
+}
