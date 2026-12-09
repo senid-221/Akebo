@@ -5,6 +5,8 @@ on:
     branches: [main, migration/angular-argon]
     paths:
       - "frontend-angular/**"
+      - "src/lib/auth.ts"
+      - "render.yaml"
       - ".github/workflows/angular-frontend.yml"
   pull_request:
     branches: [main]
