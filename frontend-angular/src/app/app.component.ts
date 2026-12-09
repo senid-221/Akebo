@@ -25,6 +25,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         </nav>
         <div class="sidebar-bottom">
           <a class="nav-link" routerLink="/login"><i class="ni ni-lock-circle-open nav-icon" aria-hidden="true"></i> Sign in</a>
+          <a class="nav-link" routerLink="/signup"><i class="ni ni-single-02 nav-icon" aria-hidden="true"></i> Sign up</a>
           <span class="version">Angular migration · preview</span>
         </div>
       </aside>
