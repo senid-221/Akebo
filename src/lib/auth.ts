@@ -81,8 +81,17 @@ export async function destroyCurrentSession() {
 export function isSameOriginRequest(request: Request & { nextUrl?: URL }): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
+
   try {
-    return new URL(origin).origin === (request.nextUrl?.origin ?? new URL(request.url).origin);
+    const requestOrigin = request.nextUrl?.origin ?? new URL(request.url).origin;
+    const allowedOrigins = (process.env.AKEBO_ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((value) => {
+        try { return new URL(value.trim()).origin; } catch { return ""; }
+      })
+      .filter(Boolean);
+
+    return new URL(origin).origin === requestOrigin || allowedOrigins.includes(new URL(origin).origin);
   } catch {
     return false;
   }
