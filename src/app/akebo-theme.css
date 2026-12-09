@@ -324,3 +324,53 @@ html, body { background: var(--akebo-canvas); color: var(--akebo-ink); }
 .akebo-system-action { min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; border:0; border-radius:7px; background:#365a40; color:#fff; font:inherit; font-size:13.9px; font-weight:600; text-decoration:none; cursor:pointer; }
 .akebo-system-action:hover { background:#294a33; }
 @media(max-width:480px) { .akebo-system-card { padding:26px 20px; } .akebo-system-card h1 { font-size:23.2px; } }
+
+
+/* Dedicated workspaces keep the overview short and make each task easier to scan. */
+.route-launch-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.route-launch-card { display:flex; align-items:center; gap:12px; min-width:0; padding:16px; border:1px solid var(--akebo-line); border-radius:11px; background:var(--akebo-surface); color:var(--akebo-ink); text-decoration:none; }
+.route-launch-card:hover { border-color:#b8c8a8; background:#fbfcf8; }
+.route-launch-card>span:nth-child(2) { display:grid; gap:5px; flex:1; min-width:0; }
+.route-launch-card strong { color:#2f402c; font-size:15.8px; line-height:1.35; }
+.route-launch-card small { color:#66745e; font-size:13.9px; line-height:1.45; }
+.route-launch-card>svg { flex:none; color:#75856c; }
+.route-launch-icon { display:grid; place-items:center; flex:0 0 42px; height:42px; border-radius:10px; background:var(--akebo-green-soft); color:var(--akebo-green); }
+.akebo-page-head { align-items:center; }
+.akebo-page-head h1 { font-size:clamp(30px,3.2vw,42px); line-height:1.15; color:#20291e; }
+.akebo-page-head p { color:#596653; font-size:15.8px; line-height:1.6; }
+.akebo-eyebrow { color:#596b4e; font-size:13px; }
+.akebo-back { color:#53664b; font-size:15px; font-weight:600; }
+.akebo-metrics article span { color:#596653; font-size:14.5px; }
+.akebo-metrics article strong { color:#253322; font-size:31px; }
+.akebo-metrics article small { color:#66745e; font-size:13.5px; }
+.akebo-panel-head h2,.akebo-form h2 { font-size:20px; }
+.akebo-panel-head p { color:#596653; font-size:14.5px; }
+.akebo-farm-card h3 { font-size:16.5px; }
+.akebo-farm-card p,.akebo-farm-card-meta { color:#596653; font-size:13.5px; }
+.akebo-form-grid label,.task-toolbar label,.weather-selector label { color:#4e5e48; font-size:14.5px; font-weight:600; }
+.akebo-form-grid input,.akebo-form-grid select,.weather-selector select,.task-toolbar select { font-size:15px; }
+.akebo-primary,.akebo-secondary { font-size:15px; font-weight:600; }
+.akebo-empty { color:#596653; font-size:15px; line-height:1.55; }
+.akebo-empty strong { font-size:17px; }
+.akebo-error { font-size:15px; }
+.akebo-page-foot { color:#687363; font-size:13.5px; line-height:1.5; }
+.navitem { font-size:14.5px; }
+.navlabel { font-size:12.5px; font-weight:750; }
+.stathead { color:#52614d; font-size:14.5px; }
+.statvalue { font-size:29px; }
+.statnote { color:#65715e; font-size:13.5px; }
+.paneltitle { font-size:19px; }
+.paneldesc { color:#65715e; font-size:14px; }
+.farm-list-item strong { font-size:15.5px; }
+.farm-list-item small { color:#64715d; font-size:13.5px; }
+.empty { color:#596653; font-size:14.5px; line-height:1.6; }
+@media(max-width:900px) { .route-launch-grid { grid-template-columns:1fr 1fr; } }
+@media(max-width:600px) {
+ .route-launch-grid { grid-template-columns:1fr; gap:9px; }
+ .route-launch-card { padding:13px; }
+ .route-launch-card strong { font-size:15.5px; }
+ .route-launch-card small { font-size:13.5px; }
+ .akebo-page-head h1 { font-size:29px; }
+ .akebo-page-head p { font-size:15px; }
+ .akebo-page { overflow-wrap:anywhere; }
+}
