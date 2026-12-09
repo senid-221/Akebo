@@ -1161,3 +1161,45 @@ body:not(:has(.shell)) :where(input,select,textarea):focus {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Step 2 — Caremed-inspired shared account navigation for app routes. */
+body:not(:has(.shell)) .accountbar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+  padding:12px clamp(14px,2.5vw,32px);
+  background:#fff; border-bottom:1px solid #edf0f5;
+  box-shadow:0 5px 18px rgb(40 50 144 / 5%);
+  color:#323232;
+}
+body:not(:has(.shell)) .accountbar > span {
+  display:grid; gap:3px; min-width:140px; margin-right:auto;
+  font-size:12.8px; color:#777;
+}
+body:not(:has(.shell)) .accountbar > span strong { color:#283290; font-weight:700; }
+body:not(:has(.shell)) .accountbar > span small { margin:0; color:#8b8b8b; font-size:11.6px; }
+body:not(:has(.shell)) .accountbar-nav {
+  display:flex; flex:1 1 480px; flex-wrap:wrap; align-items:center;
+  gap:5px; min-width:0;
+}
+body:not(:has(.shell)) .accountbar-nav a {
+  display:inline-flex; align-items:center; min-height:36px;
+  padding:8px 12px; border:1px solid transparent; border-radius:5px;
+  color:#555; font-size:13px; font-weight:600; white-space:nowrap;
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease;
+}
+body:not(:has(.shell)) .accountbar-nav a:hover {
+  background:#f4f5fc; border-color:#e7e9f8; color:#283290;
+}
+body:not(:has(.shell)) .accountbar > button {
+  min-height:36px; padding:8px 13px; border-radius:5px;
+  background:#283290; color:#fff; font-size:12.8px; font-weight:700;
+}
+body:not(:has(.shell)) .accountbar > button:hover { background:#ff0030; }
+@media(max-width:900px) {
+  body:not(:has(.shell)) .accountbar { gap:10px; }
+  body:not(:has(.shell)) .accountbar-nav { flex:1 1 100%; order:3; flex-wrap:nowrap; overflow-x:auto; padding:2px 0 5px; }
+  body:not(:has(.shell)) .accountbar-nav a { flex:0 0 auto; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body:not(:has(.shell)) .accountbar-nav a { transition:none; }
+}
