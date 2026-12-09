@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 
 interface Field { id: string; name: string; areaHectare?: number | null; soilType?: string | null; }
@@ -18,6 +17,7 @@ interface FarmResponse { farms: { id: string; name: string }[]; }
       <button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'Cancel' : '+ Add field' }}</button>
     </div>
     <a class="back-link" routerLink="/farms">← Back to farms</a>
+    <div class="farm-quick-links"><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'harvests']">Harvest records</a><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'inputs']">Inputs &amp; costs</a></div>
     @if (showForm) {
       <section class="panel card farm-form-card">
         <h2>Add a field</h2>
