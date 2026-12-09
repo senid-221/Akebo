@@ -44,12 +44,12 @@ export async function enforceAuthRateLimit(
       VALUES (${key}, 1, NOW(), NOW())
       ON CONFLICT ("key") DO UPDATE SET
         "count" = CASE
-          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
-          THEN 1 ELSE "AuthRateLimit"."count" + 1
+          WHEN rate_limit."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN 1 ELSE rate_limit."count" + 1
         END,
         "windowStart" = CASE
-          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
-          THEN NOW() ELSE "AuthRateLimit"."windowStart"
+          WHEN rate_limit."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN NOW() ELSE rate_limit."windowStart"
         END,
         "updatedAt" = NOW()
       RETURNING "count"
@@ -85,12 +85,12 @@ export async function enforceAIUsageLimit(
       VALUES (${key}, 1, NOW(), NOW())
       ON CONFLICT ("key") DO UPDATE SET
         "count" = CASE
-          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
-          THEN 1 ELSE "AuthRateLimit"."count" + 1
+          WHEN rate_limit."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN 1 ELSE rate_limit."count" + 1
         END,
         "windowStart" = CASE
-          WHEN "AuthRateLimit"."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
-          THEN NOW() ELSE "AuthRateLimit"."windowStart"
+          WHEN rate_limit."windowStart" <= NOW() - (${windowMinutes} * INTERVAL '1 minute')
+          THEN NOW() ELSE rate_limit."windowStart"
         END,
         "updatedAt" = NOW()
       RETURNING "count"
