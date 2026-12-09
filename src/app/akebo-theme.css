@@ -940,3 +940,56 @@ body:not(:has(.shell)) .farm-empty, body:not(:has(.shell)) .empty { background:#
   body:not(:has(.shell)) .accountbar-nav a { font-size:13px; }
   body:not(:has(.shell)) .auth-card { padding:28px 22px; }
 }
+
+
+/* Template-specific refinements for shared cards, controls and the Sedap account bar. */
+body:has(.shell) .accountbar {
+  background:#ffffff !important; color:#464255 !important;
+  border-bottom:1px solid #f1f1f1 !important;
+  box-shadow:0 4px 8px rgb(0 0 0 / 4%);
+}
+body:has(.shell) .accountbar strong { color:#464255 !important; }
+body:has(.shell) .accountbar-nav a { color:#464255 !important; }
+body:has(.shell) .accountbar-nav a:hover { color:#00b074 !important; }
+body:has(.shell) .accountbar>button { background:#00b074 !important; color:#ffffff !important; border:0 !important; }
+body:not(:has(.shell)) :where(.notification-item,.season-template-card,.akebo-admin-section,
+  .akebo-page-panel,.akebo-admin-stats>div,.akebo-admin-device,.soil-field-card,
+  .weather-summary>div,.weather-day,.input-stock-card,.harvest-card,.harvest-crop-card,
+  .route-launch-card,.farm-decision-item,.soil-live-values>div,.farm-list-item,
+  .task-record,.akebo-farm-card,.farmrow,.task,.farm-record-panel,.season-template-manager,
+  .admin-card,.dashboard-card,.metric-card,.content-card,.data-card,.workspace-card) {
+  background:#ffffff !important; border:1px solid #edf0f5 !important;
+  color:#323232 !important; border-radius:0 !important;
+  box-shadow:0 8px 24px rgb(40 50 144 / 7%) !important;
+}
+body:not(:has(.shell)) :where(.notification-item,.season-template-card,.akebo-admin-section,
+  .akebo-page-panel,.akebo-admin-device,.soil-field-card,.weather-day,.input-stock-card,
+  .harvest-card,.harvest-crop-card,.route-launch-card,.farm-decision-item,
+  .soil-live-values>div,.farm-list-item,.task-record,.akebo-farm-card,.farmrow,.task,
+  .farm-record-panel,.season-template-manager,.admin-card,.dashboard-card,.metric-card,
+  .content-card,.data-card,.workspace-card) :where(p,span,strong,small,label,h1,h2,h3,h4,h5,h6,li,td,th) {
+  color:#323232 !important;
+}
+body:not(:has(.shell)) :where(h1,h2,h3,h4,h5,h6,.paneltitle,.farm-workspace h2,.farm-workspace h3) {
+  color:#283290 !important;
+}
+body:not(:has(.shell)) :where(a,.textlink,.akebo-back,.akebo-back-link,.auth-switch button) {
+  color:#20d34a !important;
+}
+body:not(:has(.shell)) :where(button,.primary,.akebo-primary,.akebo-secondary,.akebo-admin-primary,
+  .farm-decision-refresh,.farm-decision-buttons button,.soil-save,.notifications-toolbar button,
+  .notification-actions button,.season-template-manager>button,.season-template-apply button) {
+  background:#283290 !important; color:#ffffff !important; border:0 !important;
+  border-radius:0 !important; transition:background-color 200ms ease;
+}
+body:not(:has(.shell)) :where(button,.primary,.akebo-primary,.akebo-secondary,.akebo-admin-primary,
+  .farm-decision-refresh,.farm-decision-buttons button,.soil-save,.notifications-toolbar button,
+  .notification-actions button,.season-template-manager>button,.season-template-apply button):hover:not(:disabled) {
+  background:#ff0030 !important; color:#ffffff !important;
+}
+body:not(:has(.shell)) :where(input,select,textarea) {
+  border-radius:0 !important; border-color:#e5e7eb !important;
+}
+body:not(:has(.shell)) :where(input,select,textarea):focus {
+  border-color:#283290 !important; box-shadow:0 0 0 3px rgb(40 50 144 / 12%) !important;
+}
