@@ -17,7 +17,7 @@ const schema = z.object({
 
 async function ownedDevice(fieldId: string, deviceId: string, userId: string) {
   return prisma.soilSensorDevice.findFirst({
-    where: { id: deviceId, fieldId, field: { farm: { ownerId: userId } } },
+    where: { id: deviceId, fieldId, field: { OR: [{ farm: { ownerId: userId } }, { soilInspectors: { some: { userId } } }] } },
     select: { id: true, name: true, status: true, lastSeenAt: true, field: { select: { farm: { select: { ownerId: true } } } } },
   });
 }
