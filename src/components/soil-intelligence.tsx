@@ -27,7 +27,7 @@ const emptyDraft = (): Draft => ({
 });
 const numberOrNull = (value: string) => value.trim() === "" ? null : Number(value);
 
-export function SoilIntelligence({ farms }: { farms: SoilFarm[] }) {
+export function SoilIntelligence({ farms, inspectorMode = false }: { farms: SoilFarm[]; inspectorMode?: boolean }) {
   const [records, setRecords] = useState<Record<string, SoilRecord[]>>({});
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [loading, setLoading] = useState(false);
@@ -91,7 +91,7 @@ export function SoilIntelligence({ farms }: { farms: SoilFarm[] }) {
       const fieldRecords = records[field.id] ?? [];
       return <article className="soil-field-card" key={field.id}>
         <div className="soil-field-title"><strong>{farm.name} / {field.name}</strong><span>{fieldRecords.length} record{fieldRecords.length === 1 ? "" : "s"}</span></div>
-        <SoilInspectorAssignments fieldId={field.id}/>
+        {!inspectorMode && <SoilInspectorAssignments fieldId={field.id}/>}
         <SoilLiveMonitor fieldId={field.id}/>
         <div className="soil-form-grid">
           <label>Test date<input type="date" value={draft.testDate} onChange={e => update(field.id, "testDate", e.target.value)}/></label>
