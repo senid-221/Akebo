@@ -646,3 +646,11 @@ input::placeholder, textarea::placeholder { color: #555555; opacity: 1; }
   stroke: #000000;
 }
 .navitem svg,.navgroup svg,.brand svg { color:#000000 !important; stroke:#000000; }
+
+/* Preserve contrast for icons inside black action buttons. */
+:where(button,.primary,.auth-submit,.akebo-primary,.akebo-admin-primary,
+.farm-decision-refresh,.farm-decision-buttons button,.soil-save,
+.notifications-toolbar button,.notification-actions button) svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
