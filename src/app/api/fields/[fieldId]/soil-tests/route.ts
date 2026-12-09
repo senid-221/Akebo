@@ -44,7 +44,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fi
   }
 }
 
-export async function POST(request: Request, context: { params: Promise<{ fieldId: string }> }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ fieldId: string }> }) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
