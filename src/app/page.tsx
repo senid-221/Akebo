@@ -4,6 +4,7 @@ import { Activity, Bell, CalendarDays, ChartColumn, ChevronRight, CloudSun, Leaf
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth-shell";
+import { AgasekeMark } from "@/components/agaseke-mark";
 
 const nav = [
   { label: "WORKSPACE", items: [{ name: "Overview", href: "/", icon: Activity, active: true }, { name: "My farms & fields", href: "/farms", icon: MapPinned }, { name: "Farm workspace", href: "/farm-workspace", icon: Tractor }] },
@@ -11,9 +12,7 @@ const nav = [
   { label: "FARM OPERATIONS", items: [{ name: "Tasks & calendar", href: "/tasks", icon: CalendarDays }, { name: "Inputs & costs", href: "/inputs-costs", icon: Wallet }, { name: "Harvest records", href: "/harvests", icon: Wheat }, { name: "Alerts & reviews", href: "/alerts", icon: ShieldCheck }, { name: "Yield intelligence", href: "/yield-intelligence", icon: ChartColumn }] },
 ];
 
-function AgasekeMark({ className = "" }: { className?: string }) {
-  return <svg className={className} viewBox="0 0 100 100" role="img" aria-label="AKEBO agaseke icon"><circle cx="50" cy="50" r="45" fill="none" stroke="#c82026" strokeWidth="4" strokeDasharray="54 14 54 14"/><path d="M27 42 50 23 73 42 68 69Q50 82 32 69Z" fill="#c82026"/><path d="M32 45 50 31 68 45 64 65Q50 74 36 65Z" fill="#ffffff"/><path d="M35 48 65 48M34 56 66 56M37 64 63 64" stroke="#000000" strokeWidth="4" strokeLinecap="round"/><path d="M27 42 50 23 73 42" fill="none" stroke="#000000" strokeWidth="5" strokeLinejoin="round"/><path d="M43 24Q50 13 57 24" fill="none" stroke="#000000" strokeWidth="4" strokeLinecap="round"/></svg>;
-}
+
 
 function Stat({ title, value, note, icon: Icon }: { title: string; value: string; note: string; icon: typeof Leaf }) {
   return <div className="stat"><div className="stathead"><span>{title}</span><span className="staticon"><Icon size={16}/></span></div><div className="statvalue">{value}</div><div className="statnote">{note}</div></div>;
