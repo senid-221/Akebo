@@ -20,3 +20,33 @@
 .weather-symbol>.ni{font-size:30px;line-height:1}
 .main-nav .nav-link{min-height:40px}
 @media(max-width:760px){.main-nav .nav-link{min-height:42px}}
+
+/* Angular feature pages */
+.auth-switch{margin:18px 0 0;text-align:center;color:#525f7f;font-size:12px}
+.auth-switch a{color:#172b4d;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.auth-success{padding:13px 14px;margin:20px 0;border:1px solid #b7e4c7;border-radius:6px;background:#effaf3;color:#155d35;font-size:12px;line-height:1.6}
+.farm-form-card{margin-bottom:18px;padding:22px}
+.farm-form-card h2{margin-bottom:18px}
+.farm-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.farm-form .form-control{width:100%;height:42px;border:1px solid #cad1d7;border-radius:6px;padding:0 12px;color:#111;background:#fff;font-size:12px}
+.form-control-label{display:block;margin:0 0 7px;color:#111;font-size:12px;font-weight:400}
+.farm-form-actions{display:flex;align-items:end}
+.farm-form-actions .btn{min-width:130px}
+.farm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.farm-item{display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:18px}
+.farm-item-icon,.farm-row-icon{width:38px;height:38px;flex:0 0 38px;border-radius:8px;background:#f6f9fc;color:#172b4d;display:grid;place-items:center}
+.farm-item-icon .ni,.farm-row-icon .ni{font-size:18px}
+.farm-item-main{min-width:0;flex:1}
+.farm-item-main h2{margin:0 0 5px;font-size:14px}
+.farm-item-main p{margin:0 0 12px;font-size:11px}
+.farm-meta{display:flex;gap:12px;color:#8898aa;font-size:10px}
+.loading-panel{padding:24px;color:#525f7f;font-size:12px}
+.farms-empty{padding:40px 18px}
+.farms-empty .btn{margin-top:16px}
+.dashboard-farm-list{margin-top:14px}
+.dashboard-farm-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e9ecef}
+.dashboard-farm-row>div{min-width:0;flex:1;display:grid;gap:4px}
+.dashboard-farm-row strong{font-size:12px;font-weight:600;color:#111}
+.dashboard-farm-row small,.farm-row-count{font-size:10px;color:#8898aa}
+.farm-row-count{white-space:nowrap}
+@media(max-width:760px){.farm-form,.farm-list{grid-template-columns:1fr}.farm-form-card{padding:17px}.farm-form-actions .btn{width:100%}.farm-item{padding:15px}}
