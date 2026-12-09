@@ -24,6 +24,7 @@ interface ApiError { error?: string; }
           @if (errorMessage) { <p class="auth-error" role="alert">{{ errorMessage }}</p> }
           <button class="btn btn-primary auth-submit btn-block" type="submit" [disabled]="loginForm.invalid || loading">{{ loading ? 'Signing in…' : 'Sign in' }}</button>
         </form>
+        <p class="auth-switch">New to AKEBO? <a routerLink="/signup">Create account</a></p>
         </div>
       </section>
     </div>
