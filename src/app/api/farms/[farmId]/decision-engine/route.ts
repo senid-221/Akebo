@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getAuthenticatedUser } from "@/lib/auth";
+import { getAuthenticatedUser , isSameOriginRequest} from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -134,6 +134,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fa
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ farmId: string }> }) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { farmId } = await context.params;
