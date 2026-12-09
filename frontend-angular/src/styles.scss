@@ -10,3 +10,13 @@
 @media(max-width:1150px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-content{padding:25px 22px}.topbar{padding:0 22px}}
 @media(max-width:760px){.sidebar{display:none}.topbar{height:62px;padding:0 16px}.mobile-brand{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.07em}.mobile-brand .brand-mark{width:27px;height:27px}.topbar-search{display:none}.status-label{display:none}.page-content{padding:22px 15px 30px}.page-heading{align-items:flex-start;flex-direction:column;margin-bottom:20px}.page-heading .btn{width:100%}.stats-grid{gap:10px}.stat-card{padding:15px}.stat-card strong{font-size:23px}.stat-foot{font-size:9px}.content-grid{grid-template-columns:1fr;gap:12px}.panel{padding:17px}.auth-wrap{min-height:calc(100vh - 62px);padding:20px 14px}.auth-card{padding:24px 20px}}
 @media(max-width:360px){.stats-grid{grid-template-columns:1fr}.stat-card{padding:17px}}
+
+/* Argon Nucleo icon alignment */
+.nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;font-size:16px;line-height:1}
+.nav-icon::before{line-height:1}
+.topbar-search>.ni{font-size:17px;color:#525f7f}
+.stat-icon>.ni{font-size:16px;line-height:1}
+.empty-symbol>.ni{font-size:20px;line-height:1}
+.weather-symbol>.ni{font-size:30px;line-height:1}
+.main-nav .nav-link{min-height:40px}
+@media(max-width:760px){.main-nav .nav-link{min-height:42px}}
