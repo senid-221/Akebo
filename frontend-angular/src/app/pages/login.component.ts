@@ -13,7 +13,8 @@ interface ApiError { error?: string; }
   template: `
     <div class="auth-wrap">
       <a class="brand auth-brand" routerLink="/"><span class="brand-mark">A</span><span>AKEBO</span></a>
-      <section class="auth-card card shadow border-0">\n        <div class="card-body px-lg-5 py-lg-5">
+      <section class="auth-card card shadow border-0">
+        <div class="card-body px-lg-5 py-lg-5">
         <p class="eyebrow">WELCOME BACK</p><h1>Sign in</h1><p class="muted">Access your agriculture workspace.</p>
         <form (ngSubmit)="signIn()" #loginForm="ngForm">
           <label class="form-control-label" for="email">Email address</label>
@@ -23,6 +24,7 @@ interface ApiError { error?: string; }
           @if (errorMessage) { <p class="auth-error" role="alert">{{ errorMessage }}</p> }
           <button class="btn btn-primary auth-submit btn-block" type="submit" [disabled]="loginForm.invalid || loading">{{ loading ? 'Signing in…' : 'Sign in' }}</button>
         </form>
+        </div>
       </section>
     </div>
   `
