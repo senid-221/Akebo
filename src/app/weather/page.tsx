@@ -40,7 +40,7 @@ function WeatherContent() {
  useEffect(()=>{if(farmId)void load(farmId);},[farmId]);
  const fmt=(v:number|null,suffix:string)=>v===null?"—":`${Math.round(v*10)/10}${suffix}`;
  return <main className="akebo-page">
-  <header className="akebo-page-head"><div><Link href="/" className="akebo-back"><ArrowLeft size={15}/> Overview</Link><div className="akebo-eyebrow">WEATHER & CLIMATE INTELLIGENCE</div><h1>Weather forecast</h1><p>Seven-day district-centre outlook for farms with a recorded Rwanda district.</p></div><div className="akebo-page-symbol"><CloudSun size={22}/></div></header>
+  <header className="akebo-page-head"><div><Link href="/" className="akebo-back"><ArrowLeft size={15}/> Overview</Link><div className="akebo-eyebrow">WEATHER</div><h1>Weather forecast</h1></div><div className="akebo-page-symbol"><CloudSun size={22}/></div></header>
   <section className="akebo-farm-panel weather-selector"><label>Choose farm<select value={farmId} onChange={e=>setFarmId(e.target.value)} disabled={farmsLoading||!farms.length}><option value="">Select a farm</option>{farms.map(f=><option key={f.id} value={f.id}>{f.name}{f.district?` · ${f.district}`:" · District missing"}</option>)}</select></label><button className="akebo-secondary" disabled={!farmId||refreshing||loading} onClick={()=>void load(farmId,true)}><RefreshCw size={14}/>{refreshing?"Refreshing…":"Refresh forecast"}</button></section>
   {error&&<p className="akebo-error" role="alert">{error}</p>}
   {farmsLoading||loading?<section className="akebo-farm-panel"><div className="akebo-empty">Loading weather forecast…</div></section>:forecast?<>
@@ -49,7 +49,7 @@ function WeatherContent() {
    <section className="weather-note"><Thermometer size={16}/><span>{forecast.limitation}</span></section>
    <div className="weather-source">Source: <a href={forecast.providerUrl} target="_blank" rel="noopener noreferrer">Open-Meteo documentation</a> · Timezone: {forecast.timezone} · Units: {forecast.units.rainfall}, {forecast.units.temperature}, {forecast.units.wind}</div>
   </>:<section className="akebo-farm-panel"><div className="akebo-empty"><CloudSun size={30}/><strong>{farms.length?"No farm with a supported district":"Register a farm first"}</strong><span>{farms.length?"Choose a farm with its district recorded, or update the farm location before requesting a forecast.":"Add a farm and its district to access the weather outlook."}</span><Link href="/farms" className="akebo-primary">Open farm register</Link></div></section>}
-  <footer className="akebo-page-foot">Weather information supports planning but is not a guarantee of conditions at the field. Confirm important decisions with local observations and official advisories.</footer>
+  <footer className="akebo-page-foot">Forecasts are guidance; check field conditions and local advisories.</footer>
  </main>;
 }
 export default function WeatherPage(){return <AuthShell showWorkspace={false}><WeatherContent/></AuthShell>;}
