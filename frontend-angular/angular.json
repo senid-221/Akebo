@@ -22,6 +22,7 @@
             "assets": [],
             "styles": [
               "src/assets/argon-design-system.css",
+              "src/assets/argon-nucleo-icons.css",
               "src/styles.scss"
             ],
             "scripts": []
