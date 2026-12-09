@@ -40,7 +40,7 @@ interface FarmResponse { farms: { id: string; name: string }[]; }
         @for (field of fields; track field.id) {
           <article class="panel card farm-item">
             <div class="farm-item-icon"><i class="ni ni-ungroup" aria-hidden="true"></i></div>
-            <div class="farm-item-main"><h2>{{ field.name }}</h2><p class="muted">{{ field.soilType || 'Soil type not recorded' }}</p><div class="farm-meta"><span>{{ field.areaHectare ? field.areaHectare + ' ha' : 'Area not recorded' }}</span></div><div class="field-actions"><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'fields', field.id, 'crops']">Crop cycles</a><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'fields', field.id, 'tasks']">Tasks</a></div></div>
+            <div class="farm-item-main"><h2>{{ field.name }}</h2><p class="muted">{{ field.soilType || 'Soil type not recorded' }}</p><div class="farm-meta"><span>{{ field.areaHectare ? field.areaHectare + ' ha' : 'Area not recorded' }}</span></div><div class="field-actions"><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'fields', field.id, 'crops']">Crop cycles</a><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'fields', field.id, 'tasks']">Tasks</a><a class="farm-manage-link" [routerLink]="['/farms', farmId, 'fields', field.id, 'soil']">Soil &amp; sensors</a></div></div>
           </article>
         }
       </div>
