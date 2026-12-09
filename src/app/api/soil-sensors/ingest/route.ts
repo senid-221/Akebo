@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
+const MAX_BODY_BYTES = 8 * 1024;
 const nonNegativeReading = z.number().finite().min(0).max(1_000_000).optional().nullable();
 const moistureReading = z.number().finite().min(0).max(100).optional().nullable();
 const temperatureReading = z.number().finite().min(-80).max(100).optional().nullable();
@@ -27,6 +28,36 @@ const schema = z.object({
   }
 });
 
+async function readLimitedJson(request: NextRequest): Promise<unknown> {
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
+  if (!request.body) throw new Error("INVALID_JSON");
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        throw new Error("BODY_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
@@ -35,7 +66,14 @@ export async function POST(request: NextRequest) {
   const device = await prisma.soilSensorDevice.findUnique({ where: { secretHash }, select: { id: true, status: true } });
   if (!device || device.status !== "ACTIVE") return NextResponse.json({ error: "Unknown or inactive sensor device." }, { status: 401 });
   let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
+  try {
+    body = await readLimitedJson(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "BODY_TOO_LARGE") {
+      return NextResponse.json({ error: "Sensor payload exceeds the 8 KB limit." }, { status: 413 });
+    }
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid sensor reading.", details: parsed.error.flatten() }, { status: 400 });
   const value = parsed.data;
