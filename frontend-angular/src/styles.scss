@@ -96,3 +96,32 @@
 
 .heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:760px){.heading-actions{width:100%}.heading-actions .btn{flex:1}}
+
+/* Soil tests and connected sensor management */
+.soil-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 14px}
+.soil-section-heading h2{margin:0 0 5px;font-size:16px}
+.soil-section-heading .btn{white-space:nowrap}
+.sensor-heading{margin-top:30px}
+.soil-empty{padding:24px 18px;margin-bottom:14px}
+.measurement-input{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:7px}
+.measurement-input .form-control,.sensor-token-panel .form-control{width:100%;height:42px;border:1px solid #cad1d7;border-radius:6px;padding:0 10px;color:#111;background:#fff;font-size:12px}
+.sensor-token-panel{margin-bottom:18px}
+.token-warning{display:grid;gap:5px;margin-bottom:14px;padding:12px;border-left:3px solid #f0ad4e;background:#fff8e8;color:#684d12;font-size:11px}
+.token-warning span{line-height:1.5}
+.sensor-token-panel .form-control{margin:5px 0 13px}
+.sensor-token-panel .token-value{height:auto;padding:10px;resize:vertical;font-family:monospace;overflow-wrap:anywhere}
+.sensor-token-panel p{margin-top:2px}
+.sensor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sensor-card{padding:18px;min-width:0}
+.sensor-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sensor-card-top h3{margin:0 0 5px;font-size:14px;color:#111}
+.sensor-card-top .muted{font-size:10px}
+.sensor-status{flex:0 0 auto;border-radius:20px;padding:5px 9px;background:#f6f9fc;color:#8898aa;font-size:10px}
+.sensor-status.live{background:#eafaf3;color:#16794a}
+.sensor-meta,.sensor-footnote,.sensor-no-reading{font-size:10px;color:#8898aa;line-height:1.6;margin:12px 0}
+.sensor-readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.sensor-readings>div{min-width:0;padding:9px 8px;border:1px solid #e9ecef;border-radius:6px}
+.sensor-readings small,.sensor-readings strong{display:block}
+.sensor-readings small{font-size:9px;color:#8898aa;margin-bottom:5px}
+.sensor-readings strong{font-size:12px;color:#111;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:760px){.soil-section-heading{align-items:flex-start;flex-direction:column}.soil-section-heading .btn{width:100%}.sensor-grid{grid-template-columns:1fr}.sensor-readings{grid-template-columns:repeat(2,minmax(0,1fr))}.sensor-card{padding:15px}.sensor-card-top{flex-direction:column}.sensor-status{align-self:flex-start}}
