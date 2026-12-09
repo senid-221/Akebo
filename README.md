@@ -42,13 +42,14 @@ AKEBO is being built as a practical farm workspace for Rwanda, combining farm re
 - Weather is currently a district-centre seven-day Open-Meteo forecast. It is not a farm sensor reading or an official Meteo Rwanda warning. Commercial deployment requires a valid `OPEN_METEO_API_KEY` subscription.
 - Crop cycles and due-dated tasks can be recorded and displayed in a monthly farm calendar. User-defined reusable season templates can be saved and applied to fields with a farmer-selected anchor date. Week view and verified crop-specific task schedule templates remain outstanding.
 - Finance summary is based only on recorded sales and expenses; it is not a complete accounting or tax report. Inventory, sales orders, and payment workflow are not yet implemented.
-- Email verification and password reset routes/UI are implemented in code but need live email-provider/database testing before production use. Admin user/account management, role-based admin permissions beyond the configured allowlist, operational monitoring and alerting still need implementation.
+- Email verification and password reset routes/UI are implemented in code but need live email-provider/database testing before production use. Full user/account management and a general-purpose role-management console are not implemented. The current `/admin` dashboard is limited to agriculture review/advisories/intelligence and soil-sensor operations, each protected by its own email allowlist. Operational monitoring and background alert delivery still need implementation.
 - AI advice is not a substitute for a qualified agronomist; crop-photo output is triage, not a confirmed diagnosis.
 
 ## Additional configuration
 
 - `OPEN_METEO_API_KEY`: optional commercial Open-Meteo customer API key. The public endpoint is for non-commercial use only.
-- `AKEBO_AGRI_INTELLIGENCE_ADMINS`: comma-separated allowlist of authorized agriculture-review and analytics accounts.
+- `AKEBO_ADMIN_EMAILS`: comma-separated allowlist for soil-sensor device administration.
+- `AKEBO_AGRI_INTELLIGENCE_ADMINS`: comma-separated allowlist for agriculture observation review, district advisories and national intelligence. These permissions are separate; either allowlist grants access to its own section of `/admin`.
 
 ## Technology
 
@@ -73,6 +74,19 @@ Agricultural guidance should be localized and evidence-based. AKEBO should commu
 
 GitHub Actions currently runs Prisma client generation, ESLint, and a Next.js production build on pushes and pull requests to `main`. Check the latest run in the [Actions tab](https://github.com/senid-221/Akebo/actions) before treating a commit as verified. CI does not deploy the app or apply production database migrations.
 
+
+## Admin dashboard and access
+
+The protected dashboard is available at `/admin`. It displays only the sections permitted by the signed-in account's email allowlists:
+
+```env
+AKEBO_ADMIN_EMAILS=soil-admin@example.org
+AKEBO_AGRI_INTELLIGENCE_ADMINS=agriculture-official@example.org,analyst@example.org
+```
+
+`AKEBO_ADMIN_EMAILS` grants soil-sensor administration (including `/admin/soil-sensors`). `AKEBO_AGRI_INTELLIGENCE_ADMINS` grants the agriculture observation review queue, district agriculture advisories and national agriculture intelligence. The lists are independent; a sensor administrator is not automatically an agriculture reviewer. Values are comma-separated, matched case-insensitively, and must be configured only as server-side environment variables (never `NEXT_PUBLIC_`).
+
+The farmer notification inbox is available at `/notifications`; users can view their own notifications and mark them as read. All database-backed pages require the production database migrations to be applied.
 
 ## National Agriculture Intelligence access
 
