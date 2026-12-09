@@ -27,7 +27,7 @@ Use this compact structure with clear headings:
 6. When to get local help: advise contacting a district/sector agronomist or extension officer when damage is severe, spreading, or uncertain.
 Do not invent Rwanda-specific disease prevalence, local outbreaks, weather, lab results, citations, or treatment efficacy. Never recommend pesticide brands, chemical mixing, or dosage from an image. Do not claim that an image confirms a disease. Mention that nutrient, water, heat, physical, herbicide injury and normal variation can resemble disease. If no plant or symptom is visible, say so plainly and request a usable photo.`;
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
