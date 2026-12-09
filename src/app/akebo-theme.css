@@ -1070,3 +1070,9 @@ body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !imp
 .akebo-gps-capture span { color:var(--akebo-muted); font-size:12px; overflow-wrap:anywhere; }
 .akebo-gps-capture button { flex-shrink:0; }
 @media(max-width:560px) { .akebo-gps-capture { align-items:stretch; flex-direction:column; } .akebo-gps-capture button { width:100%; } }
+
+
+.akebo-farm-gps-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:11px; padding-top:10px; border-top:1px solid var(--akebo-line); }
+.akebo-farm-gps-row>span { color:var(--akebo-muted); font-size:12px; }
+.akebo-farm-gps-row button { min-height:31px !important; padding:5px 9px !important; font-size:12px !important; }
+@media(max-width:480px) { .akebo-farm-gps-row { align-items:flex-start; flex-direction:column; } .akebo-farm-gps-row button { width:100%; } }
