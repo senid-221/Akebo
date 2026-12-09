@@ -42,7 +42,7 @@ export function AuthShell({ children, showWorkspace = true }: { children: ReactN
         body: JSON.stringify(mode === "register" ? { name, email, password } : mode === "forgot" ? { email } : { email, password }),
       });
       const data = await response.json();
-      if (!response.ok) { setVerificationNeeded(data.code === "EMAIL_NOT_VERIFIED"); throw new Error(data.error || "Authentication failed."); }
+      if (!response.ok) { setVerificationNeeded(data.code === "EMAIL_NOT_VERIFIED" || (mode === "register" && response.status === 503)); throw new Error(data.error || "Authentication failed."); }
       if (mode === "register" || mode === "forgot") { setNotice(data.message || "Please check your email."); setPassword(""); setMode("login"); return; }
       setUser(data.user); setStatus("signed-in"); setPassword("");
     } catch (err) { setError(err instanceof Error ? err.message : "Could not sign in."); }
