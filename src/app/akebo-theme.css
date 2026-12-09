@@ -635,3 +635,14 @@ input::placeholder, textarea::placeholder { color: #555555; opacity: 1; }
 /* Compact system copy; retain labels, validation and real data. */
 .akebo-page-foot,.auth-small,.ai-disclaimer,.weather-source,
 .task-help,.akebo-system-reference { font-size: 12px; }
+
+
+/* Icons use black strokes/fills, never green; keep red reserved for text accents. */
+:where(svg,.lucide,.icon) { color: #000000 !important; }
+:where(.staticon,.farm-list-icon,.akebo-page-symbol,.akebo-farm-card-icon,
+.route-launch-icon,.notification-icon,.ai-tool-icon,.disease-warning-icon,
+.soil-live-device,.weather-day) :where(svg,.lucide,.icon) {
+  color: #000000 !important;
+  stroke: #000000;
+}
+.navitem svg,.navgroup svg,.brand svg { color:#000000 !important; stroke:#000000; }
