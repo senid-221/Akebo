@@ -57,6 +57,11 @@ function WeatherContent() {
  }
  useEffect(()=>{if(farmId)void load(farmId);},[farmId]);
  useEffect(()=>{if(!farmId)return;const timer=window.setInterval(()=>void load(farmId,true),10*60*1000);return()=>window.clearInterval(timer);},[farmId,deviceLocation]);
+ function useFarmLocation(){
+  setDeviceLocation(null);
+  setLocationMessage("Weather will use saved farm GPS, or the district centre if no farm GPS is saved.");
+  if(farmId)void load(farmId,true,null);
+ }
  function useMyLocation(){
   if(!navigator.geolocation){setLocationMessage("This device does not support location.");return;}
   setLocationMessage("Getting your location…");
@@ -65,7 +70,7 @@ function WeatherContent() {
  const fmt=(v:number|null,suffix:string)=>v===null?"—":`${Math.round(v*10)/10}${suffix}`;
  return <main className="akebo-page">
   <header className="akebo-page-head"><div><Link href="/" className="akebo-back"><ArrowLeft size={15}/> Overview</Link><div className="akebo-eyebrow">LIVE WEATHER</div><h1>Weather & forecast</h1></div><div className="akebo-page-symbol"><CloudSun size={22}/></div></header>
-  <section className="akebo-farm-panel weather-selector"><label>Choose farm<select value={farmId} onChange={e=>setFarmId(e.target.value)} disabled={farmsLoading||!farms.length}><option value="">Select a farm</option>{farms.map(f=><option key={f.id} value={f.id}>{f.name}{f.district? ` · ${f.district}`:" · District missing"}</option>)}</select></label><div className="weather-actions"><button className="akebo-secondary" disabled={!farmId||refreshing||loading} onClick={()=>void load(farmId,true)}><RefreshCw size={14}/>{refreshing?"Updating…":"Refresh weather"}</button><button className="akebo-primary" disabled={!farmId||refreshing} onClick={useMyLocation}>Use my location</button></div></section>{locationMessage&&<p className="weather-location-message" role="status">{locationMessage}</p>}
+  <section className="akebo-farm-panel weather-selector"><label>Choose farm<select value={farmId} onChange={e=>setFarmId(e.target.value)} disabled={farmsLoading||!farms.length}><option value="">Select a farm</option>{farms.map(f=><option key={f.id} value={f.id}>{f.name}{f.district? ` · ${f.district}`:" · District missing"}</option>)}</select></label><div className="weather-actions"><button className="akebo-secondary" disabled={!farmId||refreshing||loading} onClick={()=>void load(farmId,true)}><RefreshCw size={14}/>{refreshing?"Updating…":"Refresh weather"}</button><button className="akebo-primary" disabled={!farmId||refreshing} onClick={useMyLocation}>Use my location</button><button className="akebo-secondary" disabled={!farmId||refreshing} onClick={useFarmLocation}>Use farm location</button></div></section>{locationMessage&&<p className="weather-location-message" role="status">{locationMessage}</p>}
   {error&&<p className="akebo-error" role="alert">{error}</p>}
   {farmsLoading||loading?<section className="akebo-farm-panel"><div className="akebo-empty">Loading live weather…</div></section>:forecast?<>
    <section className="weather-summary"><div><span>Forecast location</span><strong>{forecast.location.label}</strong><small>{forecast.farm.name}{forecast.farm.district?`, ${forecast.farm.district}`:""}</small><small className="weather-location-source">Location source: {forecast.location.source==="DEVICE_GPS"?"Device GPS":forecast.location.source==="FARM_GPS"?"Saved farm GPS":"District centre"}</small></div><div><span>Provider update time</span><strong>{new Date(forecast.generatedAt).toLocaleString("en-RW",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Kigali"})}</strong><small>Local time · Auto-refresh every 10 minutes</small></div><div><span>District comparison</span><strong>{forecast.location.estimatedDistrict||"Not available"}</strong><small>{forecast.location.districtMatch===null||forecast.location.districtMatch===undefined?"District comparison unavailable":forecast.location.districtMatch?"Matches farm district":"Does not match farm district"}{forecast.location.nearestDistrictDistanceKm!=null? ` · ${forecast.location.nearestDistrictDistanceKm} km from district centre`:""}</small></div></section>
