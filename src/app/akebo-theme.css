@@ -1032,3 +1032,28 @@ body:not(:has(.shell)) .accountbar > button { background:var(--akebo-green) !imp
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+
+/* Live weather presentation */
+.weather-live-card { display:grid; grid-template-columns:minmax(220px,1fr) minmax(0,2fr); gap:18px; margin:14px 0; padding:18px; border:1px solid var(--akebo-line); border-radius:12px; background:var(--akebo-surface); }
+.weather-live-main { display:flex; align-items:center; gap:15px; color:#536d4b; }
+.weather-live-main>div { display:grid; gap:4px; }
+.weather-live-main span { color:#788474; font-size:12px; }
+.weather-live-main strong { color:#344333; font-size:38px; line-height:1.1; font-weight:700; }
+.weather-live-main b { color:#536d4b; font-size:13px; font-weight:600; }
+.weather-live-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.weather-live-stats>div { display:grid; grid-template-columns:16px 1fr; align-items:center; gap:5px 7px; padding:10px; border-radius:8px; background:var(--akebo-muted,#f5f7f1); color:#6d8064; }
+.weather-live-stats span { color:#7d8977; font-size:11px; }
+.weather-live-stats strong { grid-column:2; color:#344333; font-size:15px; }
+.weather-hourly { margin:16px 0; }
+.weather-section-title { margin:0 0 10px; color:#344333; font-size:16px; font-weight:700; }
+.weather-hourly-strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(72px,1fr); gap:8px; overflow-x:auto; padding:2px 1px 10px; }
+.weather-hour { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:72px; padding:11px 8px; border:1px solid var(--akebo-line); border-radius:9px; background:var(--akebo-surface); color:#6f8069; }
+.weather-hour>span,.weather-hour small { color:#788474; font-size:11px; }
+.weather-hour strong { color:#344333; font-size:15px; }
+.weather-hour small { display:flex; align-items:center; gap:3px; }
+@media(max-width:760px) {
+ .weather-live-card { grid-template-columns:1fr; }
+ .weather-live-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .weather-live-main strong { font-size:32px; }
+}
