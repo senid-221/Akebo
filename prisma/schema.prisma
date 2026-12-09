@@ -22,7 +22,7 @@ model User {
   notifications FarmNotification[]
   seasonTemplates FarmSeasonTemplate[]
   soilInspectorAssignments SoilFieldInspector[]
-  recordedSoilTests SoilTestRecord[]
+  recordedSoilTests SoilTestRecord[] @relation("SoilTestRecordedBy")
 
   @@index([createdAt])
 }
