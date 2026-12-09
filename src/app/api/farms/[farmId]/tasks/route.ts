@@ -27,7 +27,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ fa
   }
 }
 
-export async function POST(request: Request, context: { params: Promise<{ farmId: string }> }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ farmId: string }> }) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
@@ -52,7 +52,7 @@ const updateSchema = z.object({
   status: z.enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"]),
 });
 
-export async function PATCH(request: Request, context: { params: Promise<{ farmId: string }> }) {
+export async function PATCH(request: NextRequest, context: { params: Promise<{ farmId: string }> }) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
