@@ -1258,3 +1258,49 @@ body:not(:has(.shell)) :where(.farm-list-item,.task-record,.notification-item,.s
     transition:none !important;
   }
 }
+
+
+/* Step 4 — Caremed-inspired authentication layout and form states. */
+.auth-screen {
+  min-height:100vh; display:grid; place-items:center; padding:28px 16px;
+  background:#f4f5fb !important;
+}
+.auth-card {
+  width:min(100%,480px); padding:clamp(24px,4vw,40px);
+  border:1px solid #e7e8f1 !important; border-radius:8px !important;
+  background:#fff !important; box-shadow:0 14px 38px rgb(40 50 144 / 9%) !important;
+}
+.auth-card h1 { margin:14px 0 10px; color:#283290 !important; font-size:clamp(25px,3vw,31px); line-height:1.2; letter-spacing:-.45px; }
+.auth-card .auth-eyebrow { color:#8b8da2 !important; font-size:11px; font-weight:700; letter-spacing:1.1px; }
+.auth-card .auth-muted { color:#77798c !important; font-size:13.5px; line-height:1.65; }
+.auth-form { gap:15px; margin-top:20px; }
+.auth-form label { display:grid; gap:7px; color:#55576c !important; font-size:13px; font-weight:600; }
+.auth-form input {
+  width:100%; min-height:44px; padding:11px 13px;
+  border:1px solid #e2e4ee !important; border-radius:5px !important;
+  background:#fff !important; color:#33354b !important; font:inherit; font-size:14px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.auth-form input::placeholder { color:#a1a3b2; }
+.auth-form input:focus { outline:none; border-color:#283290 !important; box-shadow:0 0 0 3px rgb(40 50 144 / 10%) !important; }
+.auth-card .auth-submit {
+  width:100%; min-height:44px; margin-top:3px; border:0 !important;
+  border-radius:5px !important; background:#283290 !important; color:#fff !important;
+  font-size:14px; font-weight:700; transition:background-color .18s ease,transform .18s ease;
+}
+.auth-card .auth-submit:hover:not(:disabled) { background:#ff0030 !important; }
+.auth-card .auth-submit:disabled { opacity:.65; cursor:wait; }
+.auth-card .auth-submit.compact { min-height:40px; }
+.auth-card .auth-switch { margin:18px 0 0; color:#77798c !important; text-align:center; font-size:13px; }
+.auth-card .auth-switch button { border:0; padding:0; background:transparent !important; color:#283290 !important; font:inherit; font-weight:700; cursor:pointer; }
+.auth-card .auth-switch button:hover { color:#ff0030 !important; text-decoration:underline; }
+.auth-card .auth-error { padding:11px 12px; border:1px solid #f1c8cf; border-radius:5px; background:#fff4f5; color:#b42338 !important; font-size:13px; line-height:1.5; }
+.auth-loading { min-height:100vh; display:flex; align-items:center; justify-content:center; gap:12px; background:#f4f5fb; color:#55576c; }
+.auth-loading span { font-size:14px; }
+@media(max-width:480px) {
+  .auth-screen { padding:14px 12px; }
+  .auth-card { padding:23px 19px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-form input,.auth-card .auth-submit { transition:none !important; }
+}
