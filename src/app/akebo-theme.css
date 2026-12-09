@@ -1413,3 +1413,44 @@ body:not(:has(.shell)) :where(.akebo-page-head h1,.akebo-panel-head h2,.akebo-fo
   body:has(.shell) .farmname { font-size:13.5px; overflow-wrap:anywhere; }
   body:has(.shell) .farmmeta,body:has(.shell) .taskmeta { font-size:11.5px; overflow-wrap:anywhere; }
 }
+
+
+/* User preference: keep all UI text black; retain green only for surfaces/icons.
+   Reduce heavy label weight inside form fields and form panels. */
+body :where(.navitem.active,.textlink,.akebo-back,.akebo-back-link,
+  .accountbar-nav a:hover,.accountbar-nav a.active,.accountbar-nav a[aria-current="page"],
+  .accountbar > span strong,.weather-date,.weather-source a,.weather-live-main,
+  .weather-live-main b,.weather-location-message,.input-form-total strong,
+  .input-stock-top>strong,.input-expense-row>strong,.harvest-crop-card>strong,
+  .route-launch-card small,.akebo-metrics article small,.akebo-page-head p,
+  .akebo-panel-head p,.farm-workspace-head p) {
+  color:#111111 !important;
+}
+body :where(a,.textlink,.akebo-back,.akebo-back-link,.auth-switch button):not(
+  .akebo-primary,.akebo-admin-primary,.soil-save,.primary,.auth-submit) {
+  color:#111111 !important;
+}
+body:has(.shell) .navitem.active { color:#111111 !important; }
+body:has(.shell) .accountbar-nav a:hover,
+body:has(.shell) .accountbar-nav a.active,
+body:has(.shell) .accountbar-nav a[aria-current="page"] {
+  color:#111111 !important;
+}
+body :where(.auth-form label,.farm-form label,.akebo-form-grid label,
+  .task-toolbar label,.weather-selector label,.input-toolbar label,
+  .harvest-toolbar label,.form-field label) {
+  color:#111111 !important;
+  font-weight:400 !important;
+}
+body :where(.auth-form input,.auth-form select,.auth-form textarea,
+  .farm-form input,.farm-form select,.farm-form textarea,
+  .akebo-form-grid input,.akebo-form-grid select,.akebo-form-grid textarea,
+  .task-toolbar input,.task-toolbar select,.weather-selector select,
+  .input-toolbar select) {
+  color:#111111 !important;
+  font-weight:400 !important;
+}
+body :where(.auth-card h1,.akebo-form h2,.akebo-panel-head h2,
+  .farm-workspace-head h2,.farm-workspace-head h3) {
+  font-weight:500 !important;
+}
