@@ -8,6 +8,28 @@ function keyDigest(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+let rateLimitTableReady: Promise<void> | undefined;
+
+/** Ensure the operational limiter table exists in the runtime database. */
+async function ensureRateLimitTable() {
+  if (!rateLimitTableReady) {
+    rateLimitTableReady = (async () => {
+      await prisma.$executeRaw`CREATE TABLE IF NOT EXISTS "public"."AuthRateLimit" (
+        "key" TEXT NOT NULL PRIMARY KEY,
+        "count" INTEGER NOT NULL DEFAULT 0,
+        "windowStart" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`;
+      await prisma.$executeRaw`CREATE INDEX IF NOT EXISTS "AuthRateLimit_updatedAt_idx"
+        ON "public"."AuthRateLimit" ("updatedAt")`;
+    })().catch((error) => {
+      rateLimitTableReady = undefined;
+      throw error;
+    });
+  }
+  await rateLimitTableReady;
+}
+
 function requestAddress(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || request.headers.get("x-real-ip") || "unknown";
@@ -22,6 +44,7 @@ export async function enforceAuthRateLimit(
   email: string,
   action: AuthRateLimitAction,
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  await ensureRateLimitTable();
   const windowMinutes = action === "login" || action === "password-reset-complete" ? 15 : action === "register" || action === "verify-resend" ? 60 : 30;
   const limits =
     action === "login"
@@ -40,7 +63,7 @@ export async function enforceAuthRateLimit(
   for (const item of keys) {
     const key = keyDigest(`akebo-auth:${action}:${item.type}:${item.value}`);
     const rows = await prisma.$queryRaw<RateLimitRow[]>`
-      INSERT INTO "AuthRateLimit" ("key", "count", "windowStart", "updatedAt")
+      INSERT INTO "public"."AuthRateLimit" AS rate_limit ("key", "count", "windowStart", "updatedAt")
       VALUES (${key}, 1, NOW(), NOW())
       ON CONFLICT ("key") DO UPDATE SET
         "count" = CASE
@@ -69,6 +92,7 @@ export async function enforceAIUsageLimit(
   userId: string,
   action: AILimitAction,
 ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  await ensureRateLimitTable();
   const windowMinutes = 60;
   const userLimit = action === "ai-advisor" ? 20 : action === "ai-crop-doctor" ? 6 : 10;
   const ipLimit = action === "ai-advisor" ? 40 : action === "ai-crop-doctor" ? 12 : 20;
@@ -81,7 +105,7 @@ export async function enforceAIUsageLimit(
   for (const item of keys) {
     const key = keyDigest(`akebo-ai:${action}:${item.type}:${item.value}`);
     const rows = await prisma.$queryRaw<RateLimitRow[]> `
-      INSERT INTO "AuthRateLimit" ("key", "count", "windowStart", "updatedAt")
+      INSERT INTO "public"."AuthRateLimit" AS rate_limit ("key", "count", "windowStart", "updatedAt")
       VALUES (${key}, 1, NOW(), NOW())
       ON CONFLICT ("key") DO UPDATE SET
         "count" = CASE
